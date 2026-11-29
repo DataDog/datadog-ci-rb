@@ -461,17 +461,26 @@ RSpec.describe Datadog::CI::TestImpactAnalysis::Coverage::LineCoverage do
       described_class.stop_collector
     end
 
-    # In a child process, so that GC.stress and GC.auto_compact stay out of this process.
-    it "records every nested line, with and without GC.stress, and leaves the collection in progress" do
-      Dir.mktmpdir("lc", root) do |directory|
-        stdout, stderr, status = Open3.capture3(RbConfig.ruby, "-I", File.join(root, "lib"), script, root, directory)
+    # In a child process, so that GC.stress and GC.auto_compact stay out of this process. The
+    # public-line start allocates its TracePoint once the file is armed, with the GC on. Depending
+    # on the Ruby version and the heap, that allocation may finish the marking, as the file's own
+    # first allocation would just after.
+    %w[full public-line-fallback].each do |mode|
+      it "records every nested line, with and without GC.stress, and leaves arming to the collection (#{mode})" do
+        marking = (mode == "full") ? 5 : anything
+        Dir.mktmpdir("lc", root) do |directory|
+          stdout, stderr, status = Open3.capture3(
+            {"DIAG_LINE_COVERAGE_START" => mode},
+            RbConfig.ruby, "-I", File.join(root, "lib"), script, root, directory
+          )
 
-        expect(status).to be_success, stderr
-        expect(JSON.parse(stdout)).to eq(
-          "run" => {"complete" => 10, "marking after the second load" => 5},
-          "stress" => {"complete" => 10, "marking after the second load" => 5},
-          "gc_disable_no_rest" => true
-        )
+          expect(status).to be_success, stderr
+          expect(JSON.parse(stdout)).to match(
+            "run" => {"complete" => 10, "marking after the second load" => marking},
+            "stress" => {"complete" => 10, "marking after the second load" => marking},
+            "gc_disable_no_rest" => true
+          )
+        end
       end
     end
   end

@@ -1656,12 +1656,17 @@ static void attach_local_trap(const rb_iseq_t *top, size_t first_record) {
     const struct rb_iseq_constant_body *body = ISEQ_BODY(record->iseq);
     VALUE *encoded = (VALUE *)body->iseq_encoded;
     if (before[r]) {
-      for (unsigned int pos = 0; pos < body->iseq_size; pos++) {
+      /* Opcodes only: making the TracePoint allocates, and a compacting collection then updates
+       * the operands that point to objects it moved. */
+      bool had_original = ISEQ_ORIGINAL_ISEQ(record->iseq) != NULL;
+      VALUE *original = rb_iseq_original_iseq(record->iseq);
+      for (unsigned int pos = 0; pos < body->iseq_size; pos += rb_vm_insn_len_info[original[pos]]) {
         if (encoded[pos] != before[r][pos] && find_site(record, pos) < 0) {
           encoded[pos] = before[r][pos];
           local_trap_stats.put_back++;
         }
       }
+      if (!had_original) ISEQ_ORIGINAL_ISEQ_CLEAR(record->iseq);
     }
     free(before[r]);
   }
