@@ -170,6 +170,30 @@ RSpec.describe Datadog::CI::TestImpactAnalysis::Coverage::LineCoverage do
       end
     end
 
+    # A file's last line is the one after its last newline, if text follows it. The string
+    # evaluated before the start is armed from the heap, the other one when it compiles.
+    it "records no line of eval code past the end of the repository file that it names" do
+      Dir.mktmpdir("lc", root) do |directory|
+        without_newline = File.join(directory, "without_newline.rb")
+        with_newline = File.join(directory, "with_newline.rb")
+        File.write(without_newline, "# 1\n# 2\n# 3")
+        File.write(with_newline, "# 1\n# 2\n")
+        source = ->(name) { "def self.#{name}\n  a = 2\n  b = 3\n  c = 4\n  [a, b, c]\nend\n" }
+
+        LineCoverageSpecFiles.module_eval(source.call("without_newline"), without_newline, 1)
+        line_coverage = described_class.start(root: root, ignored_paths: [])
+        LineCoverageSpecFiles.module_eval(source.call("with_newline"), with_newline, 1)
+        line_coverage.start_test(1)
+        LineCoverageSpecFiles.without_newline
+        LineCoverageSpecFiles.with_newline
+        _count, packed = line_coverage.finish_test(1, [])
+
+        lines = lines_in(directory, packed)
+        expect(lines.fetch("without_newline.rb")).to eq([2, 3])
+        expect(lines.fetch("with_newline.rb")).to eq([2])
+      end
+    end
+
     # Before Ruby 3.3, a rescue clause compiles to an iseq without events.
     it "counts the line of an empty rescue clause that runs" do
       Dir.mktmpdir("lc", root) do |directory|

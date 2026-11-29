@@ -177,6 +177,9 @@ typedef struct {
   /* initialiser lines of a file loaded before a start that may not have run */
   line_bitmap_t initialisers_left;
   uint32_t scratch_epoch;
+  /* the file's lines, read when eval code first names the file (see file_line_count) */
+  uint32_t line_count;
+  bool line_count_known;
   /* the collector saw the file load, or credited its initialisers at a start */
   bool initialisers_known;
 } file_t;
@@ -791,6 +794,46 @@ static bool add_spare_branch_counter(const rb_iseq_t *iseq) {
 
 /* ---- arming --------------------------------------------------------------- */
 
+/* The number of lines in a repository file as the accuracy reference counts them: its
+ * newlines, plus one for text after the last newline. UINT32_MAX, which limits nothing,
+ * when the file cannot be read. Allocates no Ruby object, since arm_tree must not. */
+static uint32_t file_line_count(file_t *file) {
+  if (file->line_count_known) return file->line_count;
+  size_t root_length = (size_t)RSTRING_LEN(st.root);
+  size_t path_length = (size_t)RSTRING_LEN(file->path);
+  char *path = malloc(root_length + path_length + 1);
+  if (!path) {
+    st.stats.allocation_failures++;
+    return UINT32_MAX;
+  }
+  memcpy(path, RSTRING_PTR(st.root), root_length);
+  memcpy(path + root_length, RSTRING_PTR(file->path), path_length);
+  path[root_length + path_length] = '\0';
+  int fd = open(path, O_RDONLY | O_CLOEXEC);
+  free(path);
+
+  uint64_t lines = UINT32_MAX;
+  if (fd >= 0) {
+    char buffer[16384];
+    uint64_t newlines = 0;
+    bool open_line = false;
+    for (;;) {
+      ssize_t count = read(fd, buffer, sizeof(buffer));
+      if (count < 0 && errno == EINTR) continue;
+      if (count <= 0) {
+        if (count == 0) lines = newlines + (open_line ? 1 : 0);
+        break;
+      }
+      for (ssize_t i = 0; i < count; i++) newlines += buffer[i] == '\n';
+      open_line = buffer[count - 1] != '\n';
+    }
+    close(fd);
+  }
+  file->line_count = lines < UINT32_MAX ? (uint32_t)lines : UINT32_MAX;
+  file->line_count_known = true;
+  return file->line_count;
+}
+
 static bool add_site(uint32_t pos, struct iseq_insn_info_entry *entry, uint32_t record, uint32_t line, uint8_t flags) {
   size_t capacity = st.site_capacity;
   if (!grow((void **)&st.sites, &capacity, st.site_count + 1, sizeof(site_t))) return false;
@@ -911,6 +954,11 @@ static void arm_iseq(const rb_iseq_t *iseq, long file, bool initialiser, pending
   }
   mark_entry_points(body, original, entry_point);
 
+  /* Eval code given a repository file's name can claim lines past that file's end, which
+   * the accuracy definition drops: they get no site. Code that Ruby compiled from the file
+   * has a stored realpath, and its lines are the file's. */
+  uint32_t last_line = stored_realpath(rb_iseq_realpath(iseq)) ? UINT32_MAX : file_line_count(&st.files[file]);
+
   /* rb_iseq_line_no(iseq, pos) returns the line of the entry covering pos; numbering
    * the entries first turns it into the entry lookup, whatever the table encoding. No
    * Ruby code runs while the numbers are swapped. */
@@ -930,7 +978,7 @@ static void arm_iseq(const rb_iseq_t *iseq, long file, bool initialiser, pending
       line = lines[k - 1];
       if (entries[k - 1].events == 0) plain_learn(insn, encoded[pos]);
     }
-    if (line > 0 && insn < INSN_TABLE_SIZE && (line != previous_line || entry_point[pos])) {
+    if (line > 0 && (uint32_t)line <= last_line && insn < INSN_TABLE_SIZE && (line != previous_line || entry_point[pos])) {
       if (!add_site(pos, &entries[k - 1], (uint32_t)st.record_count, (uint32_t)line, base_flags)) break;
       st.sites[st.site_count - 1].insn = (uint16_t)insn;
     }
