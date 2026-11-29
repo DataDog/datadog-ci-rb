@@ -365,6 +365,26 @@ static VALUE gc_disable_no_rest(void) {
   return gc_disable_no_rest_function ? gc_disable_no_rest_function() : rb_gc_disable();
 }
 
+static bool vm_functions_looked_up = false;
+
+static void look_up_vm_functions(void) {
+  if (vm_functions_looked_up) return;
+  vm_functions_looked_up = true;
+#if RUBY_API_VERSION_MAJOR == 3 && RUBY_API_VERSION_MINOR < 3
+  yjit_enabled_function = (bool (*)(void))dlsym(RTLD_DEFAULT, "rb_yjit_enabled_p");
+#else
+  yjit_enabled_variable = (const bool *)dlsym(RTLD_DEFAULT, "rb_yjit_enabled_p");
+#endif
+  yjit_invalidate_all = (void (*)(void))dlsym(RTLD_DEFAULT, "rb_yjit_tracing_invalidate_all");
+  gc_disable_no_rest_function = (VALUE (*)(void))dlsym(RTLD_DEFAULT, "rb_gc_disable_no_rest");
+}
+
+/* Sets up what the collector needs at its first start, so that loading the extension runs
+ * no line-coverage code. */
+static void prepare_state(const char *caller);
+/* The call that prepared the state: "start" or "record"; NULL until then. */
+static const char *prepared_by = NULL;
+
 /* ---- small containers --------------------------------------------------- */
 
 static bool grow(void **items, size_t *capacity, size_t needed, size_t item_size) {
@@ -751,6 +771,16 @@ static bool lazy_armed = false;
 static bool public_line_fallback = false;
 static const char *fallback_reason = NULL;
 static double fallback_seconds = 0;
+
+/* The discovery of the code live at a start waits for a later trigger. */
+static bool discovery_pending = false;
+/* What the latest start did about that code: "pending", "none" (nothing to find), the trigger
+ * that ran the discovery ("start", "compile", "context", "record" or "shared"), or "stopped"
+ * when the collector stopped first. NULL before the first start. */
+static const char *discovery_state = NULL;
+/* DIAG_LINE_COVERAGE_DISCOVERY=start (diagnostic): the discovery runs at every start. */
+static bool eager_discovery = false;
+static void discover_loaded_code(const char *trigger);
 
 /* Whether the iseq was compiled under Ruby's branch coverage. */
 static bool branch_coverage_p(const rb_iseq_t *iseq) {
@@ -1466,6 +1496,8 @@ static void read_start_mode(void) {
   struct timespec now;
   clock_gettime(CLOCK_MONOTONIC, &now);
   image_token = (unsigned long long)now.tv_sec * 1000000000ULL + (unsigned long long)now.tv_nsec;
+  const char *discovery = getenv("DIAG_LINE_COVERAGE_DISCOVERY");
+  eager_discovery = discovery && strcmp(discovery, "start") == 0;
   const char *value = getenv("DIAG_LINE_COVERAGE_START");
   if (!value || !*value) return;
   for (size_t i = 0; i < sizeof(start_mode_names) / sizeof(start_mode_names[0]); i++) {
@@ -1648,6 +1680,8 @@ static void on_script_compiled(VALUE data, const rb_trace_arg_t *trace_arg) {
     long file = classify_iseq_path(iseq);
     if (file >= 0) st.files[file].initialisers_known = true;
   }
+  /* After this file is armed: the discovery allocates, and skips what is armed. */
+  if (compiled_file >= 0) discover_loaded_code("compile");
 }
 
 static void on_event(VALUE data, const rb_trace_arg_t *trace_arg) {
@@ -2144,6 +2178,75 @@ static void check_line_observers(const rb_trace_arg_t *trace_arg, VALUE own) {
   }
 }
 
+/* ---- the discovery of code loaded before a start ---------------------------- */
+
+/* Whether a repository file is in $LOADED_FEATURES; with `uncredited`, one whose initialisers
+ * the collector has neither credited nor seen run. */
+static bool repository_feature_loaded(bool uncredited) {
+  VALUE features = rb_gv_get("$LOADED_FEATURES");
+  for (long i = 0; RB_TYPE_P(features, T_ARRAY) && i < RARRAY_LEN(features); i++) {
+    VALUE path = RARRAY_AREF(features, i);
+    if (!RB_TYPE_P(path, T_STRING) || !repository_path_p(RSTRING_PTR(path), (size_t)RSTRING_LEN(path))) continue;
+    long file = classify_path(path);
+    if (file >= 0 && (!uncredited || !st.files[file].initialisers_known)) return true;
+  }
+  RB_GC_GUARD(features);
+  return false;
+}
+
+/* Whether the current thread runs repository code, such as a test helper that starts the
+ * collector while it loads. */
+static bool repository_frame_on_stack(void) {
+  const rb_execution_context_t *ec = current_ec();
+  if (!ec) return false;
+  const rb_control_frame_t *end = RUBY_VM_END_CONTROL_FRAME(ec);
+  for (const rb_control_frame_t *cfp = ec->cfp; cfp < end; cfp = RUBY_VM_PREVIOUS_CONTROL_FRAME(cfp)) {
+    if (VM_FRAME_RUBYFRAME_P(cfp) && cfp->iseq && classify_iseq_path(cfp->iseq) >= 0) return true;
+  }
+  return false;
+}
+
+/* Arms the repository code live now, then credits the initialisers of the repository files
+ * that loaded while the collector did not run. */
+static void discover_loaded_code(const char *trigger) {
+  if (!discovery_pending) return;
+  discovery_pending = false;
+  discovery_state = trigger;
+  double started_at = now_seconds();
+  VALUE gc_was_disabled = rb_gc_disable();
+  arm_loaded_code();
+  if (gc_was_disabled == Qfalse) rb_gc_enable();
+  double armed_at = now_seconds();
+  st.stats.discovery_seconds += armed_at - started_at;
+  /* After the discovery, which would arm the iseqs it compiles. */
+  credit_loaded_files();
+  diag_log("discovery %s arm_seconds=%.6f credit_seconds=%.6f", trigger, armed_at - started_at,
+           now_seconds() - armed_at);
+}
+
+/* Finding the code live at a start walks the whole heap. The discovery runs at the start when
+ * the start runs inside repository code, whose next lines must trap. It waits for the first
+ * repository compile, context, record or read of the shared lines when a repository file loaded
+ * before the start, since that file's code can run again. Otherwise no repository code is
+ * known to be live, as in the image of `bundle exec`, and it never runs. Code that a string
+ * evaluated with a repository path before the start, or a file that loaded then through a
+ * symlink from outside the root, is then not armed. */
+static void plan_discovery(void) {
+  double started_at = now_seconds();
+  discovery_pending = true;
+  if (eager_discovery || repository_frame_on_stack()) {
+    discover_loaded_code("start");
+    return;
+  }
+  if (repository_feature_loaded(true)) {
+    discovery_state = "pending";
+  } else {
+    discovery_pending = false;
+    discovery_state = "none";
+  }
+  diag_log("discovery %s check_seconds=%.6f", discovery_state, now_seconds() - started_at);
+}
+
 /* ---- the lazy start (diagnostic) -------------------------------------------- */
 
 static void rearm_known_sites(void);
@@ -2161,17 +2264,6 @@ static void arm_lazily(const char *trigger) {
   if (gc_was_disabled == Qfalse) rb_gc_enable();
   credit_loaded_files();
   diag_log("lazy-armed %s", trigger);
-}
-
-/* Whether a repository file is in $LOADED_FEATURES. */
-static bool repository_feature_loaded(void) {
-  VALUE features = rb_gv_get("$LOADED_FEATURES");
-  for (long i = 0; RB_TYPE_P(features, T_ARRAY) && i < RARRAY_LEN(features); i++) {
-    VALUE path = RARRAY_AREF(features, i);
-    if (!RB_TYPE_P(path, T_STRING) || !repository_path_p(RSTRING_PTR(path), (size_t)RSTRING_LEN(path))) continue;
-    if (classify_path(path) >= 0) return true;
-  }
-  return false;
 }
 
 /* ---- contexts --------------------------------------------------------------- */
@@ -2208,6 +2300,7 @@ static VALUE line_collector_open_context(int argc, VALUE *argv, VALUE self) {
   VALUE fixture;
   rb_scan_args(argc, argv, "01", &fixture);
   if (!st.started) return Qnil;
+  discover_loaded_code("context");
   if (public_line_fallback && public_line_p() && observer_hook_p(current_ec())) {
     switch_to_global_trap("global line or thread hook at a context open");
   }
@@ -2427,6 +2520,7 @@ static void fill_scratch_with_unowned_lines(void) {
 
 /* Shared, in its three parts: init, suiteSetup, unowned. */
 static VALUE line_collector_shared(VALUE self) {
+  discover_loaded_code("shared");
   VALUE result = rb_hash_new();
   rb_hash_aset(result, rb_utf8_str_new_cstr("init"), bitmaps_hash(select_init));
   rb_hash_aset(result, rb_utf8_str_new_cstr("suiteSetup"), bitmaps_hash(select_suite_setup));
@@ -2878,6 +2972,9 @@ static VALUE line_collector_write_record_at_exit(VALUE self, VALUE prefix, VALUE
   if (!RB_TYPE_P(prefix, T_STRING) || !FIXNUM_P(serial)) return Qfalse;
   size_t prefix_length = (size_t)RSTRING_LEN(prefix);
   if (memchr(RSTRING_PTR(prefix), 0, prefix_length)) return Qfalse;
+  prepare_state("record");
+  /* Before the record copies the lines outside contexts, which the credit adds to. */
+  discover_loaded_code("record");
   if (!st.exit_bang_hooked) {
     hook_exit_bang();
     st.exit_bang_hooked = true;
@@ -2922,6 +3019,7 @@ static VALUE line_collector_start(VALUE self, VALUE root, VALUE ignored_paths) {
   Check_Type(root, T_STRING);
   Check_Type(ignored_paths, T_ARRAY);
 
+  prepare_state("start");
   read_start_mode();
   if (public_line_fallback && public_line_p() && observer_hook_p(current_ec())) {
     start_mode = START_FULL;
@@ -2973,21 +3071,21 @@ static VALUE line_collector_start(VALUE self, VALUE root, VALUE ignored_paths) {
     /* Tests live in repository files, so no test runs before one compiles. Repository files
      * loaded before the start, such as a version file a gemspec requires, are armed and
      * credited when the first repository file compiles. */
-    diag_log("lazy-deferred repository_feature_loaded=%d", repository_feature_loaded() ? 1 : 0);
+    diag_log("lazy-deferred repository_feature_loaded=%d", repository_feature_loaded(false) ? 1 : 0);
     st.stats.discovery_seconds = now_seconds() - started_at;
     return Qtrue;
   }
   watch_ractors();
 
-  VALUE gc_was_disabled = rb_gc_disable();
-  rearm_known_sites();
-  arm_loaded_code();
   /* YJIT guards wait for the first context: until then every site still traps on its
    * first execution, which YJIT cannot compile past. */
-  if (gc_was_disabled == Qfalse) rb_gc_enable();
+  if (st.site_count > 0) {
+    VALUE gc_was_disabled = rb_gc_disable();
+    rearm_known_sites();
+    if (gc_was_disabled == Qfalse) rb_gc_enable();
+  }
   st.stats.discovery_seconds = now_seconds() - started_at;
-  /* After the discovery, which would arm the iseqs it compiles. */
-  credit_loaded_files();
+  plan_discovery();
   return Qtrue;
 }
 
@@ -3016,6 +3114,10 @@ static VALUE line_collector_stop(VALUE self) {
   }
   st.dirty.count = 0;
   lazy_armed = false;
+  if (discovery_pending) {
+    discovery_pending = false;
+    discovery_state = "stopped";
+  }
   for (size_t i = 0; i < st.open_count; i++) st.contexts[st.open_contexts[i]].open = false;
   st.open_count = 0;
   st.started = false;
@@ -3023,8 +3125,11 @@ static VALUE line_collector_stop(VALUE self) {
 }
 
 static VALUE line_collector_stats(VALUE self) {
+  look_up_vm_functions();
   VALUE result = rb_hash_new();
 #define STAT(name, value) rb_hash_aset(result, ID2SYM(rb_intern(name)), value)
+  STAT("prepared_by", prepared_by ? rb_str_new_cstr(prepared_by) : Qnil);
+  STAT("discovery", discovery_state ? rb_str_new_cstr(discovery_state) : Qnil);
   STAT("sites", ULONG2NUM(st.site_count));
   STAT("iseqs", ULONG2NUM(st.record_count));
   STAT("files", ULONG2NUM(st.file_count));
@@ -3096,6 +3201,7 @@ static VALUE line_collector_diag_set_trap_flag(VALUE self) {
 /* Whether the collector can keep repository code out of YJIT in this Ruby. False also
  * when Ruby is built without YJIT. */
 static VALUE yjit_supported_p(VALUE self) {
+  look_up_vm_functions();
 #if RUBY_API_VERSION_MAJOR == 3 && RUBY_API_VERSION_MINOR < 3
   bool found = yjit_enabled_function != NULL;
 #else
@@ -3125,30 +3231,18 @@ static const rb_data_type_t state_type = {
     .flags = RUBY_TYPED_FREE_IMMEDIATELY,
 };
 
-void Init_dd_ci_line_coverage(void) {
-  VALUE mDatadog = rb_define_module("Datadog");
-  VALUE mCI = rb_define_module_under(mDatadog, "CI");
-  VALUE mTIA = rb_define_module_under(mCI, "TestImpactAnalysis");
-  VALUE mCoverage = rb_define_module_under(mTIA, "Coverage");
-  VALUE mLineCollector = rb_define_module_under(mCoverage, "LineCollector");
-
+static void prepare_state(const char *caller) {
+  if (prepared_by) return;
+  prepared_by = caller;
+  look_up_vm_functions();
   st.root = Qnil;
   st.ignored_paths = Qnil;
   st.path_cache = Qnil;
-  st.context_key = ID2SYM(rb_intern("__datadog_ci_coverage_context"));
   st.spare_counters = st_init_numtable();
 #if RUBY_API_VERSION_MAJOR < 4
   gc_state_key = ID2SYM(rb_intern("state"));
   gc_state_none = ID2SYM(rb_intern("none"));
 #endif
-
-#if RUBY_API_VERSION_MAJOR == 3 && RUBY_API_VERSION_MINOR < 3
-  yjit_enabled_function = (bool (*)(void))dlsym(RTLD_DEFAULT, "rb_yjit_enabled_p");
-#else
-  yjit_enabled_variable = (const bool *)dlsym(RTLD_DEFAULT, "rb_yjit_enabled_p");
-#endif
-  yjit_invalidate_all = (void (*)(void))dlsym(RTLD_DEFAULT, "rb_yjit_tracing_invalidate_all");
-  gc_disable_no_rest_function = (VALUE (*)(void))dlsym(RTLD_DEFAULT, "rb_gc_disable_no_rest");
 
   state_holder = TypedData_Wrap_Struct(rb_cObject, &state_type, &st);
   rb_gc_register_mark_object(state_holder);
@@ -3171,7 +3265,16 @@ void Init_dd_ci_line_coverage(void) {
     if (memcmp(RSTRING_PTR(name), "leave", 5) == 0) insn_leave = i;
     if (memcmp(RSTRING_PTR(name), "throw", 5) == 0) insn_throw = i;
   }
+}
 
+void Init_dd_ci_line_coverage(void) {
+  VALUE mDatadog = rb_define_module("Datadog");
+  VALUE mCI = rb_define_module_under(mDatadog, "CI");
+  VALUE mTIA = rb_define_module_under(mCI, "TestImpactAnalysis");
+  VALUE mCoverage = rb_define_module_under(mTIA, "Coverage");
+  VALUE mLineCollector = rb_define_module_under(mCoverage, "LineCollector");
+
+  st.context_key = ID2SYM(rb_intern("__datadog_ci_coverage_context"));
   rb_define_const(mLineCollector, "CONTEXT_KEY", st.context_key);
   rb_define_const(mLineCollector, "EXIT_WRITE_DEADLINE_SECONDS", INT2FIX(EXIT_WRITE_DEADLINE_SECONDS));
   rb_define_singleton_method(mLineCollector, "supported?", supported_p, 0);

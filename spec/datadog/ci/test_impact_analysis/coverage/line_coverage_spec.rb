@@ -473,4 +473,164 @@ RSpec.describe Datadog::CI::TestImpactAnalysis::Coverage::LineCoverage do
       end
     end
   end
+
+  # Finding the code that loaded before a start walks the whole heap, so the collector walks it
+  # at the start only when the start runs inside repository code, later when a repository file
+  # loaded before the start, and never when neither.
+  describe "when the collector starts outside repository code" do
+    let(:root) { File.realpath(Datadog::CI::Git::LocalRepository.root) }
+
+    before do
+      require "datadog_ci_native.#{RUBY_VERSION}_#{RUBY_PLATFORM}"
+      skip "per-test line coverage is not supported on this Ruby" unless described_class.supported?
+
+      # So that the child does not load the bootstrap of child processes.
+      described_class.stop_collector
+    end
+
+    def write_files(directory)
+      File.write(File.join(directory, "loaded.rb"), <<~RUBY)
+        module DiscoveryLoaded
+          ANSWER = 6 * 7
+
+          def self.run
+            ANSWER + 1
+          end
+        end
+      RUBY
+      File.write(File.join(directory, "later.rb"), <<~RUBY)
+        module DiscoveryLater
+          def self.run
+            :later
+          end
+        end
+      RUBY
+      File.write(File.join(directory, "starts.rb"), <<~RUBY)
+        Datadog::CI::TestImpactAnalysis::Coverage::LineCollector.start(ARGV[0], [])
+        module DiscoveryStarts
+          AFTER_START = 6 * 7
+        end
+      RUBY
+    end
+
+    # Runs the steps in a child process started from a copy of the driver outside the root,
+    # without Bundler, whose setup evaluates the gemspec, which requires a repository file.
+    def run_steps(directory, *steps, env: {})
+      Dir.mktmpdir do |outside|
+        driver = File.join(outside, "discovery_driver.rb")
+        FileUtils.cp(File.join(__dir__, "fixtures", "line_coverage", "discovery_driver.rb"), driver)
+        stdout, stderr, status = Open3.capture3(
+          {"RUBYOPT" => nil, "RUBYLIB" => nil, "BUNDLER_SETUP" => nil}.merge(env),
+          RbConfig.ruby, "-I", File.join(root, "lib"), driver, root, directory, File.join(outside, "record"), *steps
+        )
+        expect(status).to be_success, stderr
+        JSON.parse(stdout)
+      end
+    end
+
+    def shared_lines(output, part, directory)
+      prefix = File.join(directory.delete_prefix(File.join(root, "")), "")
+      output.fetch("shared").fetch(part).each_with_object({}) do |(file, bitmap), lines|
+        next unless file.start_with?(prefix)
+
+        lines[file.delete_prefix(prefix)] =
+          Datadog::CI::TestImpactAnalysis::Coverage::LineFiles.lines(bitmap.unpack1("m0"))
+      end
+    end
+
+    it "prepares nothing before its first start, and walks no heap when no repository code loaded before it" do
+      Dir.mktmpdir("lc", root) do |directory|
+        write_files(directory)
+        output = run_steps(directory, "idle", "start", "require_later", "open", "run_later", "coverage")
+
+        expect(output.fetch("states")).to eq(
+          [
+            ["idle", nil, nil],
+            ["start", "start", "none"],
+            ["require_later", "start", "none"],
+            ["open", "start", "none"],
+            ["run_later", "start", "none"],
+            ["coverage", "start", "none"]
+          ]
+        )
+        expect(lines_in(directory, output.fetch("coverage").unpack1("m0"))).to eq("later.rb" => [1, 2, 3, 4, 5])
+      end
+    end
+
+    %w[full public-line-fallback].each do |mode|
+      it "arms the code of a file that loaded before it at the first repository compile (#{mode})" do
+        Dir.mktmpdir("lc", root) do |directory|
+          write_files(directory)
+          env = (mode == "full") ? {} : {"DIAG_LINE_COVERAGE_START" => mode}
+          output = run_steps(
+            directory, "require_loaded", "start", "require_later", "open", "run_loaded", "coverage", env: env
+          )
+
+          expect(output.fetch("states").first(3)).to eq(
+            [["require_loaded", nil, nil], ["start", "start", "pending"], ["require_later", "start", "compile"]]
+          )
+          # The initialisers it credits, and the method.
+          expect(lines_in(directory, output.fetch("coverage").unpack1("m0"))).to eq("loaded.rb" => [1, 2, 4, 5, 6, 7])
+        end
+      end
+    end
+
+    it "arms that code at the first context, record or read of the lines outside tests, if no repository file compiles first" do
+      Dir.mktmpdir("lc", root) do |directory|
+        write_files(directory)
+
+        output = run_steps(directory, "require_loaded", "start", "open", "run_loaded", "coverage")
+        expect(output.fetch("states")[2]).to eq(["open", "start", "context"])
+        expect(lines_in(directory, output.fetch("coverage").unpack1("m0"))).to eq("loaded.rb" => [1, 2, 4, 5, 6, 7])
+
+        output = run_steps(directory, "require_loaded", "start", "record")
+        expect(output.fetch("states")[2]).to eq(["record", "start", "record"])
+
+        output = run_steps(directory, "require_loaded", "start", "shared")
+        expect(output.fetch("states")[2]).to eq(["shared", "start", "shared"])
+        expect(shared_lines(output, "init", directory)).to eq("loaded.rb" => [1, 2, 4, 7])
+      end
+    end
+
+    it "drops a waiting discovery when it stops" do
+      Dir.mktmpdir("lc", root) do |directory|
+        write_files(directory)
+        output = run_steps(directory, "require_loaded", "start", "stop")
+
+        expect(output.fetch("states").last).to eq(["stop", "start", "stopped"])
+      end
+    end
+
+    it "arms the code live at the start when the start runs inside a repository file that loads" do
+      Dir.mktmpdir("lc", root) do |directory|
+        write_files(directory)
+        output = run_steps(directory, "require_starts", "shared")
+
+        expect(output.fetch("states").first).to eq(["require_starts", "start", "start"])
+        # The lines of the file that run after the start.
+        expect(shared_lines(output, "init", directory).fetch("starts.rb")).to include(2, 3)
+      end
+    end
+
+    it "arms the code live at every start with DIAG_LINE_COVERAGE_DISCOVERY=start" do
+      Dir.mktmpdir("lc", root) do |directory|
+        write_files(directory)
+        output = run_steps(directory, "start", env: {"DIAG_LINE_COVERAGE_DISCOVERY" => "start"})
+
+        expect(output.fetch("states")).to eq([["start", "start", "start"]])
+      end
+    end
+
+    it "prepares its state for a record registered before any start" do
+      Dir.mktmpdir("lc", root) do |directory|
+        write_files(directory)
+        output = run_steps(directory, "record", "gc", "start", "require_later", "open", "run_later", "coverage")
+
+        expect(output.fetch("states").first(3)).to eq(
+          [["record", "record", nil], ["gc", "record", nil], ["start", "record", "none"]]
+        )
+        expect(lines_in(directory, output.fetch("coverage").unpack1("m0"))).to eq("later.rb" => [1, 2, 3, 4, 5])
+      end
+    end
+  end
 end
