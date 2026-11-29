@@ -86,6 +86,7 @@ void Init_dd_ci_line_coverage(void) {
 #include <limits.h>
 #include <pthread.h>
 #include <signal.h>
+#include <stdarg.h>
 #include <stdbool.h>
 #include <stdint.h>
 #include <stdio.h>
@@ -711,6 +712,26 @@ static void push_child(const rb_iseq_t *child, void *data) {
 
 #define TRAP_EVENT RUBY_EVENT_COVERAGE_BRANCH
 
+/* Start modes of a local diagnostic build, never product code; read_start_mode lists them. */
+typedef enum {
+  START_FULL,
+  START_RETURN,
+  START_TRACE_SET_ALL,
+  START_HOOK_ONLY,
+  START_LOCAL_HOOKS,
+  START_WALK_ONLY,
+  START_PUBLIC_LINE,
+  START_LAZY
+} start_mode_t;
+static start_mode_t start_mode = START_FULL;
+/* The event the traps carry: the line event in the public-line mode. */
+static rb_event_flag_t trap_event = TRAP_EVENT;
+static inline bool public_line_p(void) { return start_mode == START_PUBLIC_LINE; }
+/* Traps dispatched by a TracePoint enabled with target: on each armed tree. */
+static inline bool local_traps_p(void) { return start_mode == START_LOCAL_HOOKS || start_mode == START_PUBLIC_LINE; }
+/* The lazy start's deferred part ran. */
+static bool lazy_armed = false;
+
 /* Whether the iseq was compiled under Ruby's branch coverage. */
 static bool branch_coverage_p(const rb_iseq_t *iseq) {
   VALUE coverage = ISEQ_COVERAGE(iseq);
@@ -854,7 +875,7 @@ static void arm_iseq(const rb_iseq_t *iseq, long file, bool initialiser, pending
     if (!has_events) goto done;
   }
 
-  if (branch_coverage_p(iseq) && !add_spare_branch_counter(iseq)) {
+  if (trap_event == RUBY_EVENT_COVERAGE_BRANCH && branch_coverage_p(iseq) && !add_spare_branch_counter(iseq)) {
     st.stats.iseqs_skipped++;
     goto done;
   }
@@ -918,12 +939,12 @@ static void arm_iseq(const rb_iseq_t *iseq, long file, bool initialiser, pending
     site->slot = &encoded[site->pos];
     site->plain = *site->slot;
     if (i > first && st.sites[i - 1].entry == site->entry) st.stats.entry_aliases++;
-    if (site->entry->events & TRAP_EVENT) site->flags |= SITE_SHARED;
+    if (site->entry->events & trap_event) site->flags |= SITE_SHARED;
   }
   for (size_t i = first; i < st.site_count; i++) {
     site_t *site = &st.sites[i];
     if (site->flags & SITE_SHARED) continue;
-    site->entry->events |= TRAP_EVENT;
+    site->entry->events |= trap_event;
     site->flags |= SITE_ENTRY_FLAGGED;
   }
 
@@ -934,7 +955,9 @@ static void arm_iseq(const rb_iseq_t *iseq, long file, bool initialiser, pending
   rb_iseq_t *mutable_iseq = (rb_iseq_t *)iseq;
   rb_event_flag_t global_events = mutable_iseq->aux.exec.global_trace_events;
   mutable_iseq->aux.exec.global_trace_events = 0;
-  rb_iseq_trace_set(iseq, global_events | TRAP_EVENT);
+  rb_iseq_trace_set(iseq, global_events | trap_event);
+  /* Line traps are dispatched by the targeted TracePoint, not by a global hook. */
+  if (public_line_p()) mutable_iseq->aux.exec.global_trace_events = global_events;
   size_t next_site = first;
   for (unsigned int pos = 0; pos < size;) {
     if (next_site < st.site_count && st.sites[next_site].pos == pos) {
@@ -1026,7 +1049,13 @@ static rb_event_flag_t local_hook_events(const rb_iseq_t *iseq) {
 static void untrace_if_unneeded(site_t *site, const rb_iseq_t *iseq) {
   if ((site->flags & SITE_GUARD) || *site->slot != site->trace) return;
   rb_event_flag_t needed = iseq->aux.exec.global_trace_events | local_hook_events(iseq);
-  if (site->entry->events & needed & ~TRAP_EVENT) return;
+  if (public_line_p()) {
+    /* The targeted TracePoint is the collector's; a global line hook still needs the line event. */
+    needed = iseq->aux.exec.global_trace_events | (local_hook_events(iseq) & ~trap_event);
+    if (site->entry->events & needed) return;
+  } else if (site->entry->events & needed & ~trap_event) {
+    return;
+  }
   if (site->flags & SITE_PLAIN_UNKNOWN) {
     if (!plain_for(site, &site->plain)) return;
     site->flags &= ~SITE_PLAIN_UNKNOWN;
@@ -1054,9 +1083,12 @@ static bool disarm(site_t *site, const rb_iseq_t *iseq) {
   if (!(site->flags & SITE_ARMED)) return false;
   site->flags &= ~SITE_ARMED;
   st.stats.disarms++;
-  if (site->flags & SITE_SHARED) return true;
+  if (site->flags & SITE_SHARED) {
+    if (public_line_p()) untrace_if_unneeded(site, iseq);
+    return true;
+  }
   if (site->flags & SITE_ENTRY_FLAGGED) {
-    if (!entry_armed_elsewhere(site)) site->entry->events &= ~TRAP_EVENT;
+    if (!entry_armed_elsewhere(site)) site->entry->events &= ~trap_event;
     site->flags &= ~SITE_ENTRY_FLAGGED;
   }
   untrace_if_unneeded(site, iseq);
@@ -1066,9 +1098,12 @@ static bool disarm(site_t *site, const rb_iseq_t *iseq) {
 static void arm(site_t *site) {
   if (site->flags & SITE_ARMED) return;
   site->flags |= SITE_ARMED;
-  if (site->flags & SITE_SHARED) return;
+  if (site->flags & SITE_SHARED) {
+    if (public_line_p()) *site->slot = site->trace;
+    return;
+  }
   if (!(site->flags & SITE_ENTRY_FLAGGED)) {
-    site->entry->events |= TRAP_EVENT;
+    site->entry->events |= trap_event;
     site->flags |= SITE_ENTRY_FLAGGED;
   }
   *site->slot = site->trace;
@@ -1155,8 +1190,8 @@ static void guard_iseq(iseq_record_t *record) {
     /* Not a site: let the VM trace it through a passing event flag. */
     unsigned int k = rb_iseq_line_no(iseq, pc);
     if (k < 1 || k > entry_count) continue;
-    if (!(entries[k - 1].events & TRAP_EVENT)) {
-      entries[k - 1].events |= TRAP_EVENT;
+    if (!(entries[k - 1].events & trap_event)) {
+      entries[k - 1].events |= trap_event;
       flagged[k - 1] = true;
     }
     retrace = true;
@@ -1169,9 +1204,10 @@ static void guard_iseq(iseq_record_t *record) {
     rb_iseq_t *mutable_iseq = (rb_iseq_t *)iseq;
     rb_event_flag_t global_events = mutable_iseq->aux.exec.global_trace_events;
     mutable_iseq->aux.exec.global_trace_events = 0;
-    rb_iseq_trace_set(iseq, global_events | TRAP_EVENT);
+    rb_iseq_trace_set(iseq, global_events | trap_event);
+    if (public_line_p()) mutable_iseq->aux.exec.global_trace_events = global_events;
     for (unsigned int k = 0; k < entry_count; k++) {
-      if (flagged[k]) entries[k].events &= ~TRAP_EVENT;
+      if (flagged[k]) entries[k].events &= ~trap_event;
     }
     /* The VM traced every instruction of each entry that carries the trap event, armed
      * sites' entries included: only the guards keep the change. */
@@ -1267,7 +1303,7 @@ static void on_trap(const rb_trace_arg_t *trace_arg) {
   if (!(site->flags & SITE_ARMED)) {
     st.stats.idle_calls++;
     /* Ruby traces it again when it recomputes the iseq's trace instructions. */
-    if (!(site->flags & SITE_SHARED)) untrace_if_unneeded(site, iseq);
+    if (!(site->flags & SITE_SHARED) || public_line_p()) untrace_if_unneeded(site, iseq);
     return;
   }
   st.stats.traps++;
@@ -1313,6 +1349,182 @@ static void on_trap(const rb_trace_arg_t *trace_arg) {
   }
 }
 
+/* ---- start modes: a local diagnostic build, never product code -------------- */
+
+/* DIAG_LINE_COVERAGE_START selects what a start does, to split its cost:
+ *   unset or "full": the full start, with traps dispatched by the global trap hook;
+ *   "return": nothing, which leaves loading the library and the Ruby side of the start;
+ *   "trace-set-all": rb_iseq_trace_set_all(TRAP_EVENT) and nothing else: the VM's walk of the
+ *     heap and its trace pass over every live iseq, which the first global hook for an iseq
+ *     event runs, without the VM's flag of enabled events;
+ *   "hook-only": adds and removes a global hook for the trap event, which also sets that
+ *     flag, so the VM gives every iseq compiled afterwards a trace pass too;
+ *   "local-hooks": the full start without the global trap hook: a TracePoint enabled with
+ *     target: on each armed tree dispatches its traps;
+ *   "walk-only": the walk over the object space that rb_iseq_trace_set_all does, with its
+ *     per-object type checks and without its trace pass;
+ *   "public-line": as local-hooks with the line event as the trap event, which the VM
+ *     dispatches to targeted TracePoints on every Ruby version; no global hook for an iseq
+ *     event is ever added;
+ *   "lazy": the full start waits for the first compile of a repository file, or runs at the
+ *     start when a repository file is in $LOADED_FEATURES. Until then only the compile hook is
+ *     installed, and it sets no iseq flag. Code that loaded before the start otherwise, such
+ *     as a string evaluated with a repository path, is not seen.
+ * LineCollector.diag_set_trap_flag, the early arm, adds and removes a global hook for the trap
+ * event, which sets the VM's flag of enabled iseq events while the heap is small.
+ * DIAG_LINE_COVERAGE_START_LOG names a file that gets lines about each process image: its
+ * start, the code live at the start, its first repository compile, and the walk counts. */
+static const char *const start_mode_names[] = {"full",        "return",      "trace-set-all", "hook-only",
+                                               "local-hooks", "walk-only",   "public-line",   "lazy"};
+static bool start_mode_read = false;
+/* [iseqw, TracePoint] pairs; the TracePoints stay enabled for the process, as the records stay */
+static VALUE local_trap_points = Qnil;
+static ID id_enable;
+static VALUE sym_target;
+
+static struct {
+  unsigned long points;
+  unsigned long failures;
+  unsigned long put_back;
+} local_trap_stats;
+
+/* Tells the images of one pid apart: exec keeps the pid. */
+static unsigned long long image_token;
+
+static void read_start_mode(void) {
+  if (start_mode_read) return;
+  start_mode_read = true;
+  struct timespec now;
+  clock_gettime(CLOCK_MONOTONIC, &now);
+  image_token = (unsigned long long)now.tv_sec * 1000000000ULL + (unsigned long long)now.tv_nsec;
+  const char *value = getenv("DIAG_LINE_COVERAGE_START");
+  if (!value || !*value) return;
+  for (size_t i = 0; i < sizeof(start_mode_names) / sizeof(start_mode_names[0]); i++) {
+    if (strcmp(value, start_mode_names[i]) == 0) start_mode = (start_mode_t)i;
+  }
+  if (start_mode == START_PUBLIC_LINE) trap_event = RUBY_EVENT_LINE;
+}
+
+/* Appends "<pid> <image token> <message>" to DIAG_LINE_COVERAGE_START_LOG. */
+static void diag_log(const char *format, ...) __attribute__((format(printf, 1, 2)));
+static void diag_log(const char *format, ...) {
+  read_start_mode();
+  const char *path = getenv("DIAG_LINE_COVERAGE_START_LOG");
+  if (!path || !*path) return;
+  char line[1024];
+  int prefix = snprintf(line, sizeof(line), "%ld %llx ", (long)getpid(), image_token);
+  if (prefix < 0 || (size_t)prefix >= sizeof(line) - 2) return;
+  size_t room = sizeof(line) - (size_t)prefix - 1; /* one byte stays for the newline */
+  va_list arguments;
+  va_start(arguments, format);
+  int body = vsnprintf(line + prefix, room, format, arguments);
+  va_end(arguments);
+  if (body < 0) return;
+  size_t length = (size_t)prefix + ((size_t)body < room ? (size_t)body : room - 1);
+  line[length++] = '\n';
+  int fd = open(path, O_WRONLY | O_APPEND | O_CREAT | O_CLOEXEC, 0666);
+  if (fd < 0) return;
+  if (write(fd, line, length) != (ssize_t)length) {
+    /* a lost line shows as a missing record */
+  }
+  close(fd);
+}
+
+static void log_start_mode(void) {
+  VALUE script = rb_gv_get("$0");
+  diag_log("start %s ppid=%ld argv0=%s", start_mode_names[start_mode], (long)getppid(),
+           RB_TYPE_P(script, T_STRING) && !memchr(RSTRING_PTR(script), 0, (size_t)RSTRING_LEN(script))
+               ? StringValueCStr(script)
+               : "?");
+}
+
+static bool repository_compile_logged = false;
+
+static void note_repository_compile(const rb_iseq_t *iseq) {
+  if (repository_compile_logged) return;
+  repository_compile_logged = true;
+  VALUE path = rb_iseq_path(iseq);
+  /* classify_path accepted it, so it is a string without a NUL byte */
+  diag_log("first-repo-compile %s", StringValueCStr(path));
+}
+
+typedef struct {
+  unsigned long objects;
+  unsigned long iseqs;
+  unsigned long callcaches;
+} heap_counts_t;
+
+/* The per-object checks of the VM's trace_set_i, without their effects. */
+static int count_heap(void *start, void *end, size_t stride, void *data) {
+  heap_counts_t *counts = (heap_counts_t *)data;
+  for (VALUE v = (VALUE)start; v != (VALUE)end; v += stride) {
+    counts->objects++;
+    if (RBASIC(v)->flags == 0 || BUILTIN_TYPE(v) != T_IMEMO) continue;
+    if (imemo_type(v) == imemo_iseq) {
+      counts->iseqs++;
+    } else if (imemo_type(v) == imemo_callcache) {
+      counts->callcaches++;
+    }
+  }
+  return 0;
+}
+
+static void arm_lazily(const char *trigger);
+
+static void on_diag_noop(VALUE data, const rb_trace_arg_t *trace_arg) {}
+
+static void on_local_trap(VALUE tracepoint, void *data) { on_trap(rb_tracearg_from_tracepoint(tracepoint)); }
+
+static VALUE enable_for_target(VALUE pair) {
+  VALUE options = rb_hash_new();
+  rb_hash_aset(options, sym_target, RARRAY_AREF(pair, 0));
+  return rb_funcallv_kw(RARRAY_AREF(pair, 1), id_enable, 1, &options, RB_PASS_KEYWORDS);
+}
+
+/* Enables a TracePoint for the trap event on `top` and everything nested in it, once arm_tree
+ * armed the records from `first_record` on. Ruby traces every instruction that a flagged
+ * entry covers; the ones that are not sites are put back, as arm_iseq does. */
+static void attach_local_trap(const rb_iseq_t *top, size_t first_record) {
+  if (!local_traps_p() || first_record >= st.record_count) return;
+  size_t count = st.record_count - first_record;
+  VALUE **before = calloc(count, sizeof(VALUE *));
+  if (!before) {
+    st.stats.allocation_failures++;
+    return;
+  }
+  for (size_t r = 0; r < count; r++) {
+    const struct rb_iseq_constant_body *body = ISEQ_BODY(st.records[first_record + r].iseq);
+    before[r] = malloc(body->iseq_size * sizeof(VALUE));
+    if (before[r]) memcpy(before[r], body->iseq_encoded, body->iseq_size * sizeof(VALUE));
+  }
+
+  VALUE pair = rb_assoc_new(rb_iseqw_new(top), rb_tracepoint_new(Qnil, trap_event, on_local_trap, NULL));
+  int state = 0;
+  rb_protect(enable_for_target, pair, &state);
+  if (state) {
+    rb_set_errinfo(Qnil);
+    local_trap_stats.failures++;
+  } else {
+    rb_ary_push(local_trap_points, pair);
+    local_trap_stats.points++;
+  }
+
+  for (size_t r = 0; r < count; r++) {
+    const iseq_record_t *record = &st.records[first_record + r];
+    const struct rb_iseq_constant_body *body = ISEQ_BODY(record->iseq);
+    VALUE *encoded = (VALUE *)body->iseq_encoded;
+    if (before[r]) {
+      for (unsigned int pos = 0; pos < body->iseq_size; pos++) {
+        if (encoded[pos] != before[r][pos] && find_site(record, pos) < 0) {
+          encoded[pos] = before[r][pos];
+          local_trap_stats.put_back++;
+        }
+      }
+    }
+    free(before[r]);
+  }
+  free(before);
+}
 
 static void on_script_compiled(VALUE data, const rb_trace_arg_t *trace_arg) {
   /* What the collector compiles itself never runs. */
@@ -1325,10 +1537,18 @@ static void on_script_compiled(VALUE data, const rb_trace_arg_t *trace_arg) {
    * compact, which would move the iseqs that arm_tree holds as raw pointers. Classifying
    * the path first, with the GC on, leaves arm_tree nothing to allocate: nested iseqs
    * share the top iseq's path. */
-  classify_iseq_path(iseq);
+  long compiled_file = classify_iseq_path(iseq);
+  if (compiled_file >= 0) note_repository_compile(iseq);
+  if (start_mode == START_LAZY && !lazy_armed) {
+    if (compiled_file < 0) return;
+    /* Arms the loaded code, this file included. */
+    arm_lazily("compile");
+  }
+  size_t first_record = st.record_count;
   VALUE gc_was_disabled = gc_disable_no_rest();
   arm_tree(iseq);
   if (gc_was_disabled == Qfalse) rb_gc_enable();
+  attach_local_trap(iseq, first_record);
   /* The file loads now, so its initialiser lines trap. */
   if (initialiser_root_p(iseq)) {
     long file = classify_iseq_path(iseq);
@@ -1337,7 +1557,7 @@ static void on_script_compiled(VALUE data, const rb_trace_arg_t *trace_arg) {
 }
 
 static void on_event(VALUE data, const rb_trace_arg_t *trace_arg) {
-  if (trace_arg->event & TRAP_EVENT) {
+  if (trace_arg->event & trap_event) {
     on_trap(trace_arg);
   } else {
     on_script_compiled(data, trace_arg);
@@ -1370,7 +1590,7 @@ static bool add_compile_event_to_trap_hook(void) {
   if (!thread || !thread->ec) return false;
   rb_hook_list_t *list = rb_ec_ractor_hooks(thread->ec);
   event_hook_t *hook = (event_hook_t *)list->hooks;
-  if (!hook || hook->func != (rb_event_hook_func_t)on_event || hook->data != Qnil || hook->events != TRAP_EVENT ||
+  if (!hook || hook->func != (rb_event_hook_func_t)on_event || hook->data != Qnil || hook->events != trap_event ||
       hook->hook_flags != HOOK_FLAGS || hook->filter.th != NULL || hook->filter.target_line != 0) {
     return false;
   }
@@ -1424,8 +1644,12 @@ static void arm_loaded_code(void) {
     each_child(iseq, rb_iseq_original_iseq(iseq), add_to_set, nested);
     if (!had_original) ISEQ_ORIGINAL_ISEQ_CLEAR(iseq);
   }
+  diag_log("loaded-code live_iseqs=%zu repository_iseqs=%zu", list.count, repository_count);
   for (size_t i = 0; i < repository_count; i++) {
-    if (!st_is_member(nested, (st_data_t)list.items[i])) arm_tree(list.items[i]);
+    if (st_is_member(nested, (st_data_t)list.items[i])) continue;
+    size_t first_record = st.record_count;
+    arm_tree(list.items[i]);
+    attach_local_trap(list.items[i], first_record);
   }
   st_free_table(nested);
   free(list.items);
@@ -1654,8 +1878,12 @@ static VALUE gc_state_none;
 
 static void on_event_flag_sync(VALUE data, const rb_trace_arg_t *trace_arg) {}
 
+/* Adding or removing any hook sets the flags from the main Ractor's hooks. With local traps
+ * only the compile hook needs them, and a hook for the trap event would make the VM trace
+ * every iseq. */
 static void set_event_flags(void) {
-  rb_add_event_hook2((rb_event_hook_func_t)on_event_flag_sync, TRAP_EVENT, Qnil, HOOK_FLAGS);
+  rb_event_flag_t events = local_traps_p() || (start_mode == START_LAZY && !lazy_armed) ? RUBY_EVENT_SCRIPT_COMPILED : trap_event;
+  rb_add_event_hook2((rb_event_hook_func_t)on_event_flag_sync, events, Qnil, HOOK_FLAGS);
   rb_remove_event_hook((rb_event_hook_func_t)on_event_flag_sync);
 }
 
@@ -1732,6 +1960,36 @@ static void watch_ractors(void) {}
 static void unwatch_ractors(void) {}
 static void sync_event_flags(void) {}
 #endif
+
+/* ---- the lazy start (diagnostic) -------------------------------------------- */
+
+static void rearm_known_sites(void);
+
+/* What a full start does after installing its hooks. */
+static void arm_lazily(const char *trigger) {
+  if (lazy_armed) return;
+  lazy_armed = true;
+  rb_add_event_hook2((rb_event_hook_func_t)on_event, trap_event, Qnil, HOOK_FLAGS);
+  st.trap_hook_installed = true;
+  watch_ractors();
+  VALUE gc_was_disabled = rb_gc_disable();
+  rearm_known_sites();
+  arm_loaded_code();
+  if (gc_was_disabled == Qfalse) rb_gc_enable();
+  credit_loaded_files();
+  diag_log("lazy-armed %s", trigger);
+}
+
+/* Whether a repository file is in $LOADED_FEATURES. */
+static bool repository_feature_loaded(void) {
+  VALUE features = rb_gv_get("$LOADED_FEATURES");
+  for (long i = 0; RB_TYPE_P(features, T_ARRAY) && i < RARRAY_LEN(features); i++) {
+    VALUE path = RARRAY_AREF(features, i);
+    if (!RB_TYPE_P(path, T_STRING) || !repository_path_p(RSTRING_PTR(path), (size_t)RSTRING_LEN(path))) continue;
+    if (classify_path(path) >= 0) return true;
+  }
+  return false;
+}
 
 /* ---- contexts --------------------------------------------------------------- */
 
@@ -2478,6 +2736,28 @@ static VALUE line_collector_start(VALUE self, VALUE root, VALUE ignored_paths) {
   Check_Type(root, T_STRING);
   Check_Type(ignored_paths, T_ARRAY);
 
+  read_start_mode();
+  log_start_mode();
+  switch (start_mode) {
+    case START_RETURN:
+      return Qtrue;
+    case START_TRACE_SET_ALL:
+      rb_iseq_trace_set_all(trap_event);
+      return Qtrue;
+    case START_HOOK_ONLY:
+      rb_add_event_hook2((rb_event_hook_func_t)on_diag_noop, trap_event, Qnil, HOOK_FLAGS);
+      rb_remove_event_hook((rb_event_hook_func_t)on_diag_noop);
+      return Qtrue;
+    case START_WALK_ONLY: {
+      heap_counts_t counts = {0};
+      rb_objspace_each_objects(count_heap, &counts);
+      diag_log("walk objects=%lu iseqs=%lu callcaches=%lu", counts.objects, counts.iseqs, counts.callcaches);
+      return Qtrue;
+    }
+    default:
+      break;
+  }
+
   VALUE normalized_root = rb_str_dup(root);
   if (RSTRING_LEN(normalized_root) == 0 || RSTRING_PTR(normalized_root)[RSTRING_LEN(normalized_root) - 1] != '/') {
     rb_str_cat_cstr(normalized_root, "/");
@@ -2490,11 +2770,18 @@ static VALUE line_collector_start(VALUE self, VALUE root, VALUE ignored_paths) {
   double started_at = now_seconds();
   /* Enabling an iseq event for the first time makes the VM discard JIT code compiled
    * without trace instructions. */
-  rb_add_event_hook2((rb_event_hook_func_t)on_event, TRAP_EVENT, Qnil, HOOK_FLAGS);
-  st.trap_hook_installed = true;
-  if (!add_compile_event_to_trap_hook()) {
+  if (!local_traps_p() && start_mode != START_LAZY) {
+    rb_add_event_hook2((rb_event_hook_func_t)on_event, trap_event, Qnil, HOOK_FLAGS);
+    st.trap_hook_installed = true;
+  }
+  if (local_traps_p() || start_mode == START_LAZY || !add_compile_event_to_trap_hook()) {
     rb_add_event_hook2((rb_event_hook_func_t)on_script_compiled, RUBY_EVENT_SCRIPT_COMPILED, Qnil, HOOK_FLAGS);
     st.compile_hook_installed = true;
+  }
+  if (start_mode == START_LAZY) {
+    if (repository_feature_loaded()) arm_lazily("start");
+    st.stats.discovery_seconds = now_seconds() - started_at;
+    return Qtrue;
   }
   watch_ractors();
 
@@ -2526,14 +2813,15 @@ static VALUE line_collector_stop(VALUE self) {
     for (uint32_t i = 0; i < record->site_count; i++) {
       site_t *site = &st.sites[record->first_site + i];
       if (site->flags & SITE_ENTRY_FLAGGED) {
-        site->entry->events &= ~TRAP_EVENT;
+        site->entry->events &= ~trap_event;
         site->flags &= ~SITE_ENTRY_FLAGGED;
       }
       site->flags &= ~(SITE_ARMED | SITE_DIRTY);
-      if (!(site->flags & SITE_SHARED)) untrace_if_unneeded(site, record->iseq);
+      if (!(site->flags & SITE_SHARED) || public_line_p()) untrace_if_unneeded(site, record->iseq);
     }
   }
   st.dirty.count = 0;
+  lazy_armed = false;
   for (size_t i = 0; i < st.open_count; i++) st.contexts[st.open_contexts[i]].open = false;
   st.open_count = 0;
   st.started = false;
@@ -2587,11 +2875,26 @@ static VALUE line_collector_stats(VALUE self) {
   STAT("plain_unknown_sites", ULONG2NUM(unknown));
   STAT("shared_sites", ULONG2NUM(shared));
   STAT("init_sites", ULONG2NUM(init));
+  read_start_mode();
+  STAT("start_mode", rb_str_new_cstr(start_mode_names[start_mode]));
+  STAT("local_trap_points", ULONG2NUM(local_trap_stats.points));
+  STAT("local_trap_failures", ULONG2NUM(local_trap_stats.failures));
+  STAT("local_trap_put_back", ULONG2NUM(local_trap_stats.put_back));
+  STAT("lazy_armed", lazy_armed ? Qtrue : Qfalse);
 #undef STAT
   return result;
 }
 
 static VALUE supported_p(VALUE self) { return Qtrue; }
+
+/* The early arm (diagnostic): sets the VM's flag of enabled iseq events, as the first global
+ * hook for the trap event does, while the heap is still small. */
+static VALUE line_collector_diag_set_trap_flag(VALUE self) {
+  rb_add_event_hook2((rb_event_hook_func_t)on_diag_noop, TRAP_EVENT, Qnil, HOOK_FLAGS);
+  rb_remove_event_hook((rb_event_hook_func_t)on_diag_noop);
+  diag_log("early-flag");
+  return Qtrue;
+}
 
 /* Whether the collector can keep repository code out of YJIT in this Ruby. False also
  * when Ruby is built without YJIT. */
@@ -2652,6 +2955,10 @@ void Init_dd_ci_line_coverage(void) {
 
   state_holder = TypedData_Wrap_Struct(rb_cObject, &state_type, &st);
   rb_gc_register_mark_object(state_holder);
+  local_trap_points = rb_ary_new();
+  rb_gc_register_mark_object(local_trap_points);
+  id_enable = rb_intern("enable");
+  sym_target = ID2SYM(rb_intern("target"));
 
   st.files_by_path = rb_hash_new();
   /* Ruby's Coverage must not see the files the collector compiles. */
@@ -2681,6 +2988,7 @@ void Init_dd_ci_line_coverage(void) {
   rb_define_singleton_method(mLineCollector, "shared", line_collector_shared, 0);
   rb_define_singleton_method(mLineCollector, "write_record_at_exit", line_collector_write_record_at_exit, 3);
   rb_define_singleton_method(mLineCollector, "stats", line_collector_stats, 0);
+  rb_define_singleton_method(mLineCollector, "diag_set_trap_flag", line_collector_diag_set_trap_flag, 0);
 }
 
 #endif
