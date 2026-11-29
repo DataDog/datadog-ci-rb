@@ -572,9 +572,9 @@ RSpec.describe Datadog::CI::TestImpactAnalysis::Coverage::LineCoverage do
       it "arms the code of a file that loaded before it at the first repository compile (#{mode})" do
         Dir.mktmpdir("lc", root) do |directory|
           write_files(directory)
-          env = (mode == "full") ? {} : {"DIAG_LINE_COVERAGE_START" => mode}
           output = run_steps(
-            directory, "require_loaded", "start", "require_later", "open", "run_loaded", "coverage", env: env
+            directory, "require_loaded", "start", "require_later", "open", "run_loaded", "coverage",
+            env: {"DIAG_LINE_COVERAGE_START" => mode}
           )
 
           expect(output.fetch("states").first(3)).to eq(
@@ -584,6 +584,30 @@ RSpec.describe Datadog::CI::TestImpactAnalysis::Coverage::LineCoverage do
           expect(lines_in(directory, output.fetch("coverage").unpack1("m0"))).to eq("loaded.rb" => [1, 2, 4, 5, 6, 7])
         end
       end
+    end
+
+    # In child processes, because a process reads its start mode once.
+    it "takes the public-line route with its fallback unless DIAG_LINE_COVERAGE_START names another start" do
+      script = <<~RUBY
+        require "datadog_ci_native.\#{RUBY_VERSION}_\#{RUBY_PLATFORM}"
+        stats = Datadog::CI::TestImpactAnalysis::Coverage::LineCollector.stats
+        print stats.values_at(:start_mode, :public_line_fallback, :fallback_reason).inspect
+      RUBY
+      modes = [nil, "", "full", "public-line-fallback"].map do |mode|
+        stdout, stderr, status = Open3.capture3(
+          {"RUBYOPT" => nil, "RUBYLIB" => nil, "BUNDLER_SETUP" => nil, "DIAG_LINE_COVERAGE_START" => mode},
+          RbConfig.ruby, "-I", File.join(root, "lib"), "-e", script
+        )
+        expect(status).to be_success, stderr
+        stdout
+      end
+
+      expect(modes).to eq(
+        [
+          '["public-line", true, nil]', '["public-line", true, nil]',
+          '["full", false, nil]', '["public-line", true, nil]'
+        ]
+      )
     end
 
     it "arms that code at the first context, record or read of the lines outside tests, if no repository file compiles first" do

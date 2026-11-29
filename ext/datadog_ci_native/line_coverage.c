@@ -771,7 +771,8 @@ static void push_child(const rb_iseq_t *child, void *data) {
 
 #define TRAP_EVENT RUBY_EVENT_COVERAGE_BRANCH
 
-/* Start modes of a local diagnostic build, never product code; read_start_mode lists them. */
+/* Start modes; read_start_mode lists them. Without DIAG_LINE_COVERAGE_START the start is public-line
+ * with its fallback; the other modes are diagnostics of a local build. */
 typedef enum {
   START_FULL,
   START_RETURN,
@@ -1476,10 +1477,11 @@ static void on_trap(const rb_trace_arg_t *trace_arg) {
   }
 }
 
-/* ---- start modes: a local diagnostic build, never product code -------------- */
+/* ---- start modes ------------------------------------------------------------ */
 
-/* DIAG_LINE_COVERAGE_START selects what a start does, to split its cost:
- *   unset or "full": the full start, with traps dispatched by the global trap hook;
+/* DIAG_LINE_COVERAGE_START selects what a start does, to split its cost; unset, the start is
+ * "public-line-fallback", which needs no variable:
+ *   "full": the full start, with traps dispatched by the global trap hook;
  *   "return": nothing, which leaves loading the library and the Ruby side of the start;
  *   "trace-set-all": rb_iseq_trace_set_all(TRAP_EVENT) and nothing else: the VM's walk of the
  *     heap and its trace pass over every live iseq, which the first global hook for an iseq
@@ -1531,7 +1533,7 @@ static void read_start_mode(void) {
   const char *discovery = getenv("DIAG_LINE_COVERAGE_DISCOVERY");
   eager_discovery = discovery && strcmp(discovery, "start") == 0;
   const char *value = getenv("DIAG_LINE_COVERAGE_START");
-  if (!value || !*value) return;
+  if (!value || !*value) value = "public-line-fallback";
   for (size_t i = 0; i < sizeof(start_mode_names) / sizeof(start_mode_names[0]); i++) {
     if (strcmp(value, start_mode_names[i]) == 0) start_mode = (start_mode_t)i;
   }
