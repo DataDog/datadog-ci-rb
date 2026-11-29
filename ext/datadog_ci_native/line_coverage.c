@@ -731,6 +731,11 @@ static inline bool public_line_p(void) { return start_mode == START_PUBLIC_LINE;
 static inline bool local_traps_p(void) { return start_mode == START_LOCAL_HOOKS || start_mode == START_PUBLIC_LINE; }
 /* The lazy start's deferred part ran. */
 static bool lazy_armed = false;
+/* "public-line-fallback": public-line until another hook could see the line events it adds,
+ * then the global trap hook for the rest of the process. */
+static bool public_line_fallback = false;
+static const char *fallback_reason = NULL;
+static double fallback_seconds = 0;
 
 /* Whether the iseq was compiled under Ruby's branch coverage. */
 static bool branch_coverage_p(const rb_iseq_t *iseq) {
@@ -1366,6 +1371,10 @@ static void on_trap(const rb_trace_arg_t *trace_arg) {
  *   "public-line": as local-hooks with the line event as the trap event, which the VM
  *     dispatches to targeted TracePoints on every Ruby version; no global hook for an iseq
  *     event is ever added;
+ *   "public-line-fallback": public-line until another hook could see the line events it adds:
+ *     a global line or thread hook at the start, a context open, a compile or a trap, or another
+ *     targeted hook on a trapped iseq; then the full start's global trap hook for the rest of the
+ *     process;
  *   "lazy": the full start waits for the first compile of a repository file, or runs at the
  *     start when a repository file is in $LOADED_FEATURES. Until then only the compile hook is
  *     installed, and it sets no iseq flag. Code that loaded before the start otherwise, such
@@ -1402,6 +1411,10 @@ static void read_start_mode(void) {
   for (size_t i = 0; i < sizeof(start_mode_names) / sizeof(start_mode_names[0]); i++) {
     if (strcmp(value, start_mode_names[i]) == 0) start_mode = (start_mode_t)i;
   }
+  if (strcmp(value, "public-line-fallback") == 0) {
+    start_mode = START_PUBLIC_LINE;
+    public_line_fallback = true;
+  }
   if (start_mode == START_PUBLIC_LINE) trap_event = RUBY_EVENT_LINE;
 }
 
@@ -1432,7 +1445,8 @@ static void diag_log(const char *format, ...) {
 
 static void log_start_mode(void) {
   VALUE script = rb_gv_get("$0");
-  diag_log("start %s ppid=%ld argv0=%s", start_mode_names[start_mode], (long)getppid(),
+  diag_log("start %s%s ppid=%ld argv0=%s", start_mode_names[start_mode], public_line_fallback ? "-fallback" : "",
+           (long)getppid(),
            RB_TYPE_P(script, T_STRING) && !memchr(RSTRING_PTR(script), 0, (size_t)RSTRING_LEN(script))
                ? StringValueCStr(script)
                : "?");
@@ -1473,7 +1487,13 @@ static void arm_lazily(const char *trigger);
 
 static void on_diag_noop(VALUE data, const rb_trace_arg_t *trace_arg) {}
 
-static void on_local_trap(VALUE tracepoint, void *data) { on_trap(rb_tracearg_from_tracepoint(tracepoint)); }
+static void check_line_observers(const rb_trace_arg_t *trace_arg, VALUE own);
+
+static void on_local_trap(VALUE tracepoint, void *data) {
+  rb_trace_arg_t *trace_arg = rb_tracearg_from_tracepoint(tracepoint);
+  on_trap(trace_arg);
+  if (public_line_fallback && public_line_p()) check_line_observers(trace_arg, tracepoint);
+}
 
 static VALUE enable_for_target(VALUE pair) {
   VALUE options = rb_hash_new();
@@ -1501,7 +1521,8 @@ static void attach_local_trap(const rb_iseq_t *top, size_t first_record) {
   VALUE pair = rb_assoc_new(rb_iseqw_new(top), rb_tracepoint_new(Qnil, trap_event, on_local_trap, NULL));
   int state = 0;
   rb_protect(enable_for_target, pair, &state);
-  if (state) {
+  bool failed = state != 0;
+  if (failed) {
     rb_set_errinfo(Qnil);
     local_trap_stats.failures++;
   } else {
@@ -1524,11 +1545,24 @@ static void attach_local_trap(const rb_iseq_t *top, size_t first_record) {
     free(before[r]);
   }
   free(before);
+  /* Nothing receives these traps, and a stamped line event would only show to other hooks. */
+  if (failed && public_line_p()) {
+    for (size_t r = first_record; r < st.record_count; r++) {
+      const iseq_record_t *record = &st.records[r];
+      for (uint32_t i = 0; i < record->site_count; i++) disarm(&st.sites[record->first_site + i], record->iseq);
+    }
+  }
 }
+
+static void switch_to_global_trap(const char *reason);
+static bool observer_hook_p(const rb_execution_context_t *ec);
 
 static void on_script_compiled(VALUE data, const rb_trace_arg_t *trace_arg) {
   /* What the collector compiles itself never runs. */
   if (st.crediting_loaded_files) return;
+  if (public_line_fallback && public_line_p() && observer_hook_p(trace_arg->ec)) {
+    switch_to_global_trap("global line or thread hook at a compile");
+  }
   VALUE compiled = trace_arg->data;
   if (RB_TYPE_P(compiled, T_ARRAY)) compiled = RARRAY_AREF(compiled, 1);
   if (!RB_TYPE_P(compiled, T_IMEMO) || imemo_type(compiled) != imemo_iseq) return;
@@ -1961,6 +1995,95 @@ static void unwatch_ractors(void) {}
 static void sync_event_flags(void) {}
 #endif
 
+/* ---- the public-line fallback (diagnostic) --------------------------------- */
+
+static const rb_execution_context_t *current_ec(void) {
+  const rb_thread_t *thread = (const rb_thread_t *)RTYPEDDATA_DATA(rb_thread_current());
+  return thread ? thread->ec : NULL;
+}
+
+/* A global hook that sees, or is about to see, line events: a user's TracePoint(:line),
+ * set_trace_func, a debugger stepping, or the debug gem's session, which keeps thread_begin and
+ * thread_end TracePoints on from its require and places breakpoints from the line events that
+ * RubyVM::InstructionSequence#to_a shows. Public-line mode adds none of these. */
+static bool observer_hook_p(const rb_execution_context_t *ec) {
+  return ec && (rb_ec_ractor_hooks(ec)->events & (RUBY_EVENT_LINE | RUBY_EVENT_THREAD_BEGIN | RUBY_EVENT_THREAD_END));
+}
+
+/* A targeted hook on `iseq` other than the collector's TracePoint `own`, such as a debug gem
+ * breakpoint: line breakpoints see stamped line events, and call breakpoints mean a debugger
+ * is about to step. Ruby 4 keeps targeted hooks per Ractor, behind functions libruby does not
+ * export. */
+static bool foreign_local_hook_p(const rb_iseq_t *iseq, VALUE own) {
+#if RUBY_API_VERSION_MAJOR >= 4
+  return false;
+#else
+  const rb_hook_list_t *list = iseq->aux.exec.local_hooks;
+  if (!list) return false;
+  for (const event_hook_t *hook = (const event_hook_t *)list->hooks; hook; hook = hook->next) {
+    if (hook->data != own && !(hook->hook_flags & RUBY_EVENT_HOOK_FLAG_DELETED)) return true;
+  }
+  return false;
+#endif
+}
+
+/* Moves a public-line process to the global trap hook for good: clears the line stamps,
+ * disables the per-file TracePoints, and arms every known site again with the trap event.
+ * Sites keep their numbers, so what open contexts recorded stays valid. */
+static void switch_to_global_trap(const char *reason) {
+  if (!public_line_fallback || !public_line_p() || !st.started) return;
+  double started_at = now_seconds();
+  fallback_reason = reason;
+  for (size_t i = 0; i < st.site_count; i++) {
+    site_t *site = &st.sites[i];
+    if (site->flags & SITE_ENTRY_FLAGGED) site->entry->events &= ~RUBY_EVENT_LINE;
+    site->flags &= ~(SITE_ENTRY_FLAGGED | SITE_ARMED | SITE_DIRTY | SITE_SHARED);
+  }
+  st.dirty.count = 0;
+  /* Ruby recomputes each iseq's trace instructions without the stamps. */
+  for (long i = 0; i < RARRAY_LEN(local_trap_points); i++) {
+    rb_tracepoint_disable(RARRAY_AREF(RARRAY_AREF(local_trap_points, i), 1));
+  }
+  rb_ary_clear(local_trap_points);
+
+  start_mode = START_FULL;
+  trap_event = TRAP_EVENT;
+  /* Before any stamp: adding the hook makes the VM trace what carries the event, heap-wide. */
+  rb_add_event_hook2((rb_event_hook_func_t)on_event, trap_event, Qnil, HOOK_FLAGS);
+  st.trap_hook_installed = true;
+  VALUE gc_was_disabled = rb_gc_disable();
+  for (size_t r = 0; r < st.record_count; r++) {
+    iseq_record_t *record = &st.records[r];
+    if (branch_coverage_p(record->iseq) && !add_spare_branch_counter(record->iseq)) {
+      st.stats.iseqs_skipped++;
+      continue;
+    }
+    site_t *sites = &st.sites[record->first_site];
+    for (uint32_t i = 0; i < record->site_count; i++) {
+      if (sites[i].entry->events & trap_event) sites[i].flags |= SITE_SHARED;
+    }
+    for (uint32_t i = 0; i < record->site_count; i++) {
+      if ((sites[i].flags & SITE_INIT) && (sites[i].flags & SITE_INIT_SEEN)) continue;
+      arm(&sites[i]);
+    }
+    if (st.yjit_guarded) guard_iseq(record);
+  }
+  if (gc_was_disabled == Qfalse) rb_gc_enable();
+  if (st.yjit_guarded) invalidate_yjit_code();
+  fallback_seconds = now_seconds() - started_at;
+  diag_log("fallback %s seconds=%.6f records=%zu sites=%zu", reason, fallback_seconds, st.record_count, st.site_count);
+}
+
+/* Runs after each trap of a per-file TracePoint, so a hook that saw a stamped line event sees at
+ * most that one. */
+static void check_line_observers(const rb_trace_arg_t *trace_arg, VALUE own) {
+  if (observer_hook_p(trace_arg->ec)) {
+    switch_to_global_trap("global line or thread hook at a trap");
+  } else if (trace_arg->cfp && trace_arg->cfp->iseq && foreign_local_hook_p(trace_arg->cfp->iseq, own)) {
+    switch_to_global_trap("targeted hook at a trap");
+  }
+}
+
 /* ---- the lazy start (diagnostic) -------------------------------------------- */
 
 static void rearm_known_sites(void);
@@ -2025,6 +2148,9 @@ static VALUE line_collector_open_context(int argc, VALUE *argv, VALUE self) {
   VALUE fixture;
   rb_scan_args(argc, argv, "01", &fixture);
   if (!st.started) return Qnil;
+  if (public_line_fallback && public_line_p() && observer_hook_p(current_ec())) {
+    switch_to_global_trap("global line or thread hook at a context open");
+  }
 
   size_t index = st.context_count;
   for (size_t i = 0; i < st.context_count; i++) {
@@ -2737,6 +2863,11 @@ static VALUE line_collector_start(VALUE self, VALUE root, VALUE ignored_paths) {
   Check_Type(ignored_paths, T_ARRAY);
 
   read_start_mode();
+  if (public_line_fallback && public_line_p() && observer_hook_p(current_ec())) {
+    start_mode = START_FULL;
+    trap_event = TRAP_EVENT;
+    fallback_reason = "global line or thread hook at the start";
+  }
   log_start_mode();
   switch (start_mode) {
     case START_RETURN:
@@ -2884,6 +3015,9 @@ static VALUE line_collector_stats(VALUE self) {
   STAT("local_trap_failures", ULONG2NUM(local_trap_stats.failures));
   STAT("local_trap_put_back", ULONG2NUM(local_trap_stats.put_back));
   STAT("lazy_armed", lazy_armed ? Qtrue : Qfalse);
+  STAT("public_line_fallback", public_line_fallback ? Qtrue : Qfalse);
+  STAT("fallback_reason", fallback_reason ? rb_str_new_cstr(fallback_reason) : Qnil);
+  STAT("fallback_seconds", DBL2NUM(fallback_seconds));
 #undef STAT
   return result;
 }
