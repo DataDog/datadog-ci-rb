@@ -626,8 +626,20 @@ done:
   return result;
 }
 
+/* Whether the realpath Ruby stored for the code lies outside the root. Such code is never a
+ * repository file, because classify_path_uncached requires the root as a prefix of that same
+ * realpath; testing it first spares the cache, which hashes the path, for gems and the
+ * standard library. */
+static bool stored_realpath_outside_root_p(VALUE stored) {
+  const char *real = stored_realpath(stored);
+  if (!real) return false;
+  long root_length = RSTRING_LEN(st.root);
+  return RSTRING_LEN(stored) <= root_length || memcmp(real, RSTRING_PTR(st.root), (size_t)root_length) != 0;
+}
+
 static long classify_path_with_stored(VALUE path, VALUE stored) {
   if (!RB_TYPE_P(path, T_STRING)) return -1;
+  if (stored_realpath_outside_root_p(stored)) return -1;
   VALUE cached = rb_hash_lookup2(st.path_cache, path, Qundef);
   if (cached != Qundef) return cached == Qfalse ? -1 : FIX2LONG(cached);
   long file = classify_path_uncached(path, stored);
