@@ -154,12 +154,15 @@ RSpec.describe Datadog::CI::TestImpactAnalysis::Coverage::ChildProcesses do
       expect(coverage).to include(relative("leaf") => leaf_lines)
     end
 
-    # Ruby removes every event hook after the exit handlers, before it ends the other threads.
-    it "leaves out the lines that a child runs after its exit handlers" do
-      coverage = in_test { unbundled { system(ruby, fixture("exits_thread")) } }
+    # Ruby removes every global event hook after the exit handlers, before it ends the other
+    # threads. It keeps the TracePoints of the public-line start, which then record nothing.
+    %w[full public-line-fallback].each do |mode|
+      it "leaves out the lines that a child runs after its exit handlers (#{mode})" do
+        coverage = in_test { unbundled { system({"DIAG_LINE_COVERAGE_START" => mode}, ruby, fixture("exits_thread")) } }
 
-      expect(coverage).to include(relative("exits_thread") => [3, 4, 5, 6, 10])
-      expect(coverage).not_to have_key(relative("leaf"))
+        expect(coverage).to include(relative("exits_thread") => [3, 4, 5, 6, 10])
+        expect(coverage).not_to have_key(relative("leaf"))
+      end
     end
 
     # The children keep Bundler: changing the environment from two threads would race.

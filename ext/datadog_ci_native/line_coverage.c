@@ -1608,6 +1608,10 @@ static void check_line_observers(const rb_trace_arg_t *trace_arg, VALUE own);
 
 static void on_local_trap(VALUE tracepoint, void *data) {
   rb_trace_arg_t *trace_arg = rb_tracearg_from_tracepoint(tracepoint);
+  /* After the exit handlers Ruby removes every global hook, the compile hook and the global trap
+   * hook included, but keeps targeted ones. What runs later, such as the ensure clauses of the
+   * threads Ruby then ends, is recorded on neither route. */
+  if (st.compile_hook_installed && !(rb_ec_ractor_hooks(trace_arg->ec)->events & RUBY_EVENT_SCRIPT_COMPILED)) return;
   on_trap(trace_arg);
   if (public_line_fallback && public_line_p()) check_line_observers(trace_arg, tracepoint);
 }
