@@ -16,6 +16,7 @@ RSpec.describe Datadog::CI::Transport::Api::EvpProxy do
     )
   end
   let(:intake_http) { double(:http) }
+  let(:coverage_intake_http) { double(:http) }
   let(:api_http) { double(:http) }
 
   let(:container_id) { nil }
@@ -51,8 +52,19 @@ RSpec.describe Datadog::CI::Transport::Api::EvpProxy do
         ssl: agent_settings.ssl,
         timeout: agent_settings.timeout_seconds,
         compress: false,
+        compression_level: Zlib::DEFAULT_COMPRESSION,
         uds_path: agent_settings.uds_path
       ).and_return(intake_http, api_http)
+
+      expect(Datadog::CI::Transport::HTTP).to receive(:new).with(
+        host: agent_settings.hostname,
+        port: agent_settings.port,
+        ssl: agent_settings.ssl,
+        timeout: agent_settings.timeout_seconds,
+        compress: false,
+        compression_level: Zlib::BEST_SPEED,
+        uds_path: agent_settings.uds_path
+      ).and_return(coverage_intake_http)
     end
 
     describe "#citestcycle_request" do
@@ -185,7 +197,7 @@ RSpec.describe Datadog::CI::Transport::Api::EvpProxy do
       end
 
       it "produces correct headers, constructs multipart payload, and forwards request to HTTP layer" do
-        expect(intake_http).to receive(:request).with(
+        expect(coverage_intake_http).to receive(:request).with(
           path: "/evp_proxy/v2/path",
           payload: expected_payload,
           verb: "post",
@@ -279,6 +291,7 @@ RSpec.describe Datadog::CI::Transport::Api::EvpProxy do
         ssl: agent_settings.ssl,
         timeout: agent_settings.timeout_seconds,
         compress: true,
+        compression_level: Zlib::DEFAULT_COMPRESSION,
         uds_path: agent_settings.uds_path
       ).and_return(intake_http)
 
@@ -287,7 +300,18 @@ RSpec.describe Datadog::CI::Transport::Api::EvpProxy do
         port: agent_settings.port,
         ssl: agent_settings.ssl,
         timeout: agent_settings.timeout_seconds,
+        compress: true,
+        compression_level: Zlib::BEST_SPEED,
+        uds_path: agent_settings.uds_path
+      ).and_return(coverage_intake_http)
+
+      expect(Datadog::CI::Transport::HTTP).to receive(:new).with(
+        host: agent_settings.hostname,
+        port: agent_settings.port,
+        ssl: agent_settings.ssl,
+        timeout: agent_settings.timeout_seconds,
         compress: false,
+        compression_level: Zlib::DEFAULT_COMPRESSION,
         uds_path: agent_settings.uds_path
       ).and_return(api_http)
     end
@@ -339,6 +363,7 @@ RSpec.describe Datadog::CI::Transport::Api::EvpProxy do
         ssl: false,
         timeout: 42,
         compress: true,
+        compression_level: Zlib::DEFAULT_COMPRESSION,
         uds_path: "/var/run/datadog/apm.socket"
       ).and_return(intake_http)
       expect(Datadog::CI::Transport::HTTP).to receive(:new).with(
@@ -346,7 +371,17 @@ RSpec.describe Datadog::CI::Transport::Api::EvpProxy do
         port: nil,
         ssl: false,
         timeout: 42,
+        compress: true,
+        compression_level: Zlib::BEST_SPEED,
+        uds_path: "/var/run/datadog/apm.socket"
+      ).and_return(coverage_intake_http)
+      expect(Datadog::CI::Transport::HTTP).to receive(:new).with(
+        host: nil,
+        port: nil,
+        ssl: false,
+        timeout: 42,
         compress: false,
+        compression_level: Zlib::DEFAULT_COMPRESSION,
         uds_path: "/var/run/datadog/apm.socket"
       ).and_return(api_http)
 

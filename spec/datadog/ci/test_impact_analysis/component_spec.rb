@@ -630,6 +630,38 @@ RSpec.describe Datadog::CI::TestImpactAnalysis::Component do
     end
   end
 
+  describe "#shutdown!" do
+    let(:test_tracer_span) { Datadog::Tracing::SpanOperation.new("test") }
+    let(:test_span) { Datadog::CI::Test.new(test_tracer_span) }
+    let(:tests_skipping_enabled) { false }
+    let(:context) { instance_double(Datadog::CI::TestTracing::Context, incr_tests_skipped_by_tia_count: nil) }
+
+    before do
+      configure
+
+      allow(test_span).to receive(:id).and_return(1)
+      allow(test_span).to receive(:test_suite_id).and_return(2)
+      allow(test_span).to receive(:test_session_id).and_return(3)
+
+      test_span.context_ids = []
+    end
+
+    it "sends the coverage counts summed over the session's tests" do
+      2.times do
+        component.on_test_started(test_span)
+        component.on_test_finished(test_span, context)
+      end
+
+      expect(received_telemetry_metric?(:inc, Datadog::CI::Ext::Telemetry::METRIC_CODE_COVERAGE_STARTED)).to be(false)
+      expect(received_telemetry_metric?(:inc, Datadog::CI::Ext::Telemetry::METRIC_CODE_COVERAGE_FINISHED)).to be(false)
+
+      component.shutdown!
+
+      expect(telemetry_metric(:inc, Datadog::CI::Ext::Telemetry::METRIC_CODE_COVERAGE_STARTED)).to have_attributes(value: 2)
+      expect(telemetry_metric(:inc, Datadog::CI::Ext::Telemetry::METRIC_CODE_COVERAGE_FINISHED)).to have_attributes(value: 2)
+    end
+  end
+
   describe "#on_test_finished (full lifecycle with event writing and ITR stats)" do
     let(:test_tracer_span) { Datadog::Tracing::SpanOperation.new("test") }
     let(:test_span) { Datadog::CI::Test.new(test_tracer_span) }
@@ -666,7 +698,7 @@ RSpec.describe Datadog::CI::TestImpactAnalysis::Component do
         end
       end
 
-      it_behaves_like "emits telemetry metric", :inc, Datadog::CI::Ext::Telemetry::METRIC_CODE_COVERAGE_FINISHED, 1
+      it_behaves_like "counts telemetry metric in the session", Datadog::CI::Ext::Telemetry::METRIC_CODE_COVERAGE_FINISHED, 1
       it "reports the number of collected files" do
         event = subject
         metric = telemetry_metric(:distribution, Datadog::CI::Ext::Telemetry::METRIC_CODE_COVERAGE_FILES)
@@ -686,7 +718,7 @@ RSpec.describe Datadog::CI::TestImpactAnalysis::Component do
         expect(writer).not_to have_received(:write)
       end
 
-      it_behaves_like "emits no metric", :inc, Datadog::CI::Ext::Telemetry::METRIC_CODE_COVERAGE_IS_EMPTY
+      it_behaves_like "counts no telemetry metric in the session", Datadog::CI::Ext::Telemetry::METRIC_CODE_COVERAGE_IS_EMPTY
     end
 
     context "when test is skipped and coverage is not collected" do
@@ -700,7 +732,7 @@ RSpec.describe Datadog::CI::TestImpactAnalysis::Component do
         expect(writer).not_to have_received(:write)
       end
 
-      it_behaves_like "emits no metric", :inc, Datadog::CI::Ext::Telemetry::METRIC_CODE_COVERAGE_IS_EMPTY
+      it_behaves_like "counts no telemetry metric in the session", Datadog::CI::Ext::Telemetry::METRIC_CODE_COVERAGE_IS_EMPTY
     end
 
     context "when coverage was not collected" do
@@ -715,7 +747,7 @@ RSpec.describe Datadog::CI::TestImpactAnalysis::Component do
         expect(writer).not_to have_received(:write)
       end
 
-      it_behaves_like "emits telemetry metric", :inc, Datadog::CI::Ext::Telemetry::METRIC_CODE_COVERAGE_IS_EMPTY, 1
+      it_behaves_like "counts telemetry metric in the session", Datadog::CI::Ext::Telemetry::METRIC_CODE_COVERAGE_IS_EMPTY, 1
     end
 
     context "when only impacted files were added" do

@@ -50,35 +50,40 @@ RSpec.describe Datadog::CI::Transport::Api::Agentless do
         host: "localhost",
         port: 5555,
         ssl: false,
-        compress: true
+        compress: true,
+        compression_level: Zlib::DEFAULT_COMPRESSION
       ).and_return(citestcycle_http)
 
       expect(Datadog::CI::Transport::HTTP).to receive(:new).with(
         host: "localhost",
         port: 5555,
         ssl: false,
-        compress: false
+        compress: false,
+        compression_level: Zlib::DEFAULT_COMPRESSION
       ).and_return(api_http)
 
       expect(Datadog::CI::Transport::HTTP).to receive(:new).with(
         host: "localhost",
         port: 5555,
         ssl: false,
-        compress: true
+        compress: true,
+        compression_level: Zlib::BEST_SPEED
       ).and_return(citestcov_http)
 
       expect(Datadog::CI::Transport::HTTP).to receive(:new).with(
         host: "localhost",
         port: 5555,
         ssl: false,
-        compress: true
+        compress: true,
+        compression_level: Zlib::DEFAULT_COMPRESSION
       ).and_return(logs_intake_http)
 
       expect(Datadog::CI::Transport::HTTP).to receive(:new).with(
         host: "localhost",
         port: 5555,
         ssl: false,
-        compress: false
+        compress: false,
+        compression_level: Zlib::DEFAULT_COMPRESSION
       ).and_return(cicovreprt_http)
     end
 
@@ -158,35 +163,40 @@ RSpec.describe Datadog::CI::Transport::Api::Agentless do
         host: "citestcycle-intake.datadoghq.com",
         port: 443,
         ssl: true,
-        compress: true
+        compress: true,
+        compression_level: Zlib::DEFAULT_COMPRESSION
       ).and_return(citestcycle_http)
 
       expect(Datadog::CI::Transport::HTTP).to receive(:new).with(
         host: "api.datadoghq.com",
         port: 443,
         ssl: true,
-        compress: false
+        compress: false,
+        compression_level: Zlib::DEFAULT_COMPRESSION
       ).and_return(api_http)
 
       expect(Datadog::CI::Transport::HTTP).to receive(:new).with(
         host: "citestcov-intake.datadoghq.com",
         port: 443,
         ssl: true,
-        compress: true
+        compress: true,
+        compression_level: Zlib::BEST_SPEED
       ).and_return(citestcov_http)
 
       expect(Datadog::CI::Transport::HTTP).to receive(:new).with(
         host: "http-intake.logs.datadoghq.com",
         port: 443,
         ssl: true,
-        compress: true
+        compress: true,
+        compression_level: Zlib::DEFAULT_COMPRESSION
       ).and_return(logs_intake_http)
 
       expect(Datadog::CI::Transport::HTTP).to receive(:new).with(
         host: "ci-intake.datadoghq.com",
         port: 443,
         ssl: true,
-        compress: false
+        compress: false,
+        compression_level: Zlib::DEFAULT_COMPRESSION
       ).and_return(cicovreprt_http)
     end
 

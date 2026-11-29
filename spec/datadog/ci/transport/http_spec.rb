@@ -90,6 +90,16 @@ RSpec.describe Datadog::CI::Transport::HTTP do
         it { is_expected.to have_attributes(compress: true) }
       end
     end
+
+    context "given no :compression_level option" do
+      it { is_expected.to have_attributes(compression_level: Zlib::DEFAULT_COMPRESSION) }
+    end
+
+    context "given a :compression_level option" do
+      let(:options) { {compression_level: Zlib::BEST_SPEED} }
+
+      it { is_expected.to have_attributes(compression_level: Zlib::BEST_SPEED) }
+    end
   end
 
   describe "#request" do
@@ -169,6 +179,16 @@ RSpec.describe Datadog::CI::Transport::HTTP do
         expect(response.code).to eq(200)
         expect(response.request_compressed).to eq(true)
         expect(response.request_size).to eq(expected_payload.bytesize)
+      end
+
+      context "at the fastest level" do
+        let(:options) { {compress: true, compression_level: Zlib::BEST_SPEED} }
+        let(:expected_payload) { Datadog::CI::Transport::Gzip.compress(payload, Zlib::BEST_SPEED) }
+
+        it "compresses the payload at that level" do
+          expect(response.request_compressed).to eq(true)
+          expect(response.request_size).to eq(expected_payload.bytesize)
+        end
       end
     end
 

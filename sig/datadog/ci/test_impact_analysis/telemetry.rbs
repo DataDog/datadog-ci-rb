@@ -3,12 +3,17 @@ module Datadog
     module TestImpactAnalysis
       module Telemetry
         self.@tags_for_last_framework: ::Hash[String, String]?
+        self.@session_counts_mutex: Thread::Mutex
+        self.@session_counts: ::Hash[String, ::Hash[::Hash[String, String], Integer]]
+        self.@session_counts_pid: Integer
 
         def self.code_coverage_started: ((Datadog::CI::Test | Datadog::CI::TestSuite) test) -> void
 
         def self.code_coverage_finished: ((Datadog::CI::Test | Datadog::CI::TestSuite) test) -> void
 
         def self.code_coverage_is_empty: () -> void
+
+        def self.send_session_counts: () -> void
 
         def self.code_coverage_files: (Integer count) -> void
 
@@ -17,6 +22,12 @@ module Datadog
         def self.tags_for_test: ((Datadog::CI::Test | Datadog::CI::TestSuite) test) -> ::Hash[String, String]
 
         def self.tags_for_itr_metrics: () -> ::Hash[String, String]
+
+        private
+
+        def self.count_in_session: (String metric_name, ::Hash[String, String] tags) -> Integer
+
+        def self.forget_counts_of_parent_process: () -> void
       end
     end
   end

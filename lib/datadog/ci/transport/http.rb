@@ -19,6 +19,7 @@ module Datadog
           :ssl,
           :timeout,
           :compress,
+          :compression_level,
           :uds_path
 
         DEFAULT_TIMEOUT = 30
@@ -41,13 +42,22 @@ module Datadog
           SocketError        # DNS/network issues
         ].freeze
 
-        def initialize(host:, port:, timeout: DEFAULT_TIMEOUT, ssl: true, compress: false, uds_path: nil)
+        def initialize(
+          host:,
+          port:,
+          timeout: DEFAULT_TIMEOUT,
+          ssl: true,
+          compress: false,
+          compression_level: Zlib::DEFAULT_COMPRESSION,
+          uds_path: nil
+        )
           @host = host
           @port = port
           @uds_path = uds_path
           @timeout = timeout
           @ssl = ssl.nil? || ssl
           @compress = compress.nil? ? false : compress
+          @compression_level = compression_level
         end
 
         def request(
@@ -64,7 +74,7 @@ module Datadog
           duration_ms = Core::Utils::Time.measure(:float_millisecond) do
             if compress
               headers[Ext::Transport::HEADER_CONTENT_ENCODING] = Ext::Transport::CONTENT_ENCODING_GZIP
-              payload = Gzip.compress(payload)
+              payload = Gzip.compress(payload, compression_level)
             end
 
             if accept_compressed_response

@@ -3,6 +3,7 @@
 require "datadog/core/environment/container"
 
 require_relative "base"
+require_relative "../gzip"
 require_relative "../../ext/transport"
 
 module Datadog
@@ -14,6 +15,11 @@ module Datadog
             @agent_intake_http = build_http_client(
               agent_settings,
               compress: Ext::Transport::EVP_PROXY_COMPRESSION_SUPPORTED[path_prefix]
+            )
+            @agent_coverage_intake_http = build_http_client(
+              agent_settings,
+              compress: Ext::Transport::EVP_PROXY_COMPRESSION_SUPPORTED[path_prefix],
+              compression_level: Gzip::COVERAGE_COMPRESSION_LEVEL
             )
 
             @agent_api_http = build_http_client(agent_settings, compress: false)
@@ -43,7 +49,13 @@ module Datadog
 
             headers[Ext::Transport::HEADER_EVP_SUBDOMAIN] = Ext::Transport::TEST_COVERAGE_INTAKE_HOST_PREFIX
 
-            perform_request(@agent_intake_http, path: path, payload: @citestcov_payload, headers: headers, verb: verb)
+            perform_request(
+              @agent_coverage_intake_http,
+              path: path,
+              payload: @citestcov_payload,
+              headers: headers,
+              verb: verb
+            )
           end
 
           def logs_intake_request(path:, payload:, headers: {}, verb: "post")
@@ -88,13 +100,14 @@ module Datadog
             headers
           end
 
-          def build_http_client(agent_settings, compress:)
+          def build_http_client(agent_settings, compress:, compression_level: Zlib::DEFAULT_COMPRESSION)
             Datadog::CI::Transport::HTTP.new(
               host: agent_settings.hostname,
               port: agent_settings.port,
               ssl: agent_settings.ssl,
               timeout: agent_settings.timeout_seconds,
               compress: compress,
+              compression_level: compression_level,
               uds_path: agent_settings.uds_path
             )
           end

@@ -4,6 +4,7 @@ module Datadog
       module Api
         class EvpProxy < Base
           @agent_intake_http: Datadog::CI::Transport::HTTP
+          @agent_coverage_intake_http: Datadog::CI::Transport::HTTP
           @agent_api_http: Datadog::CI::Transport::HTTP
           @container_id: String?
           @path_prefix: String
@@ -24,7 +25,7 @@ module Datadog
 
           def perform_request: (Datadog::CI::Transport::HTTP client, path: String, payload: String, headers: Hash[String, String], verb: ::String) -> Datadog::CI::Transport::Adapters::Net::Response
 
-          def build_http_client: (Datadog::Core::Configuration::AgentSettings agent_settings, compress: bool) -> Datadog::CI::Transport::HTTP
+          def build_http_client: (Datadog::Core::Configuration::AgentSettings agent_settings, compress: bool, ?compression_level: Integer) -> Datadog::CI::Transport::HTTP
 
           def path_with_prefix: (String path) -> String
 

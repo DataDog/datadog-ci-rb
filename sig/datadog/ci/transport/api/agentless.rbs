@@ -36,7 +36,7 @@ module Datadog
 
           def log_api_key_error: (Datadog::CI::Transport::Adapters::Net::Response response) -> void
 
-          def build_http_client: (String url, compress: bool) -> Datadog::CI::Transport::HTTP
+          def build_http_client: (String url, compress: bool, ?compression_level: Integer) -> Datadog::CI::Transport::HTTP
 
           def default_headers: () -> Hash[String, String]
         end

@@ -525,6 +525,7 @@ module Datadog
         def shutdown!
           write_shared_line_coverage
           @coverage_writer&.stop
+          Telemetry.send_session_counts
         end
 
         # Implementation of Stateful interface

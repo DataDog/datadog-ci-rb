@@ -2,7 +2,9 @@ module Datadog
   module CI
     module Transport
       module Gzip
-        def self?.compress: (String input) -> String
+        COVERAGE_COMPRESSION_LEVEL: Integer
+
+        def self?.compress: (String input, ?Integer level) -> String
         def self?.decompress: (String input) -> String
       end
     end

@@ -34,6 +34,23 @@ RSpec.describe Datadog::CI::Transport::Gzip do
         expect(gzip.read).to eq(input)
       end
     end
+
+    # Byte 8 of a gzip header holds the extra flags: 4 for the fastest level, 0 for the default one.
+    it "compresses at the default level" do
+      expect(subject.getbyte(8)).to eq(0)
+    end
+
+    context "with a level" do
+      subject { described_class.compress(input, Datadog::CI::Transport::Gzip::COVERAGE_COMPRESSION_LEVEL) }
+
+      it "compresses at that level" do
+        expect(subject.getbyte(8)).to eq(4)
+      end
+
+      it "can be decompressed" do
+        expect(described_class.decompress(subject)).to eq(input)
+      end
+    end
   end
 
   describe ".decompress" do

@@ -1,6 +1,7 @@
 # frozen_string_literal: true
 
 require_relative "base"
+require_relative "../gzip"
 require_relative "../../ext/transport"
 
 module Datadog
@@ -26,7 +27,11 @@ module Datadog
             @api_key = api_key
             @citestcycle_http = build_http_client(citestcycle_url, compress: true)
             @api_http = build_http_client(api_url, compress: false)
-            @citestcov_http = build_http_client(citestcov_url, compress: true)
+            @citestcov_http = build_http_client(
+              citestcov_url,
+              compress: true,
+              compression_level: Gzip::COVERAGE_COMPRESSION_LEVEL
+            )
             @logs_intake_http = build_http_client(logs_intake_url, compress: true)
             @cicovreprt_http = build_http_client(cicovreprt_url, compress: false)
             @api_key_error_logged = false
@@ -110,7 +115,7 @@ module Datadog
             end
           end
 
-          def build_http_client(url, compress:)
+          def build_http_client(url, compress:, compression_level: Zlib::DEFAULT_COMPRESSION)
             uri = URI.parse(url)
             raise "Invalid agentless mode URL: #{url}" if uri.host.nil?
 
@@ -118,7 +123,8 @@ module Datadog
               host: uri.host,
               port: uri.port || 80,
               ssl: uri.scheme == "https" || uri.port == 443,
-              compress: compress
+              compress: compress,
+              compression_level: compression_level
             )
           end
 
