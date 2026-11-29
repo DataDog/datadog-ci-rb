@@ -1,6 +1,7 @@
 module MessagePack
   class Buffer
     def to_a: () -> Array[String]
+    def <<: (String data) -> self
   end
 
   class Packer

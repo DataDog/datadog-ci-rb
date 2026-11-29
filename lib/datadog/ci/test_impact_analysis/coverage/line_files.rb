@@ -82,12 +82,27 @@ module Datadog
             with_lines = files_with_lines || bitmaps
             relative_files = {}
             files_without_lines.each do |file|
-              absolute = Git::LocalRepository::REAL_FILE.absolute_path?(file)
-              relative_file = utf8_path(absolute ? Git::LocalRepository.relative_to_root(file) : file)
+              relative_file = self.class.repository_path(file)
               relative_files[relative_file] = true unless relative_file.empty? || with_lines.include?(relative_file)
             end
             @files_without_lines = relative_files.keys
           end
+
+          # The path that names a file without lines: repository-relative when it is absolute.
+          def self.repository_path(file)
+            absolute = Git::LocalRepository::REAL_FILE.absolute_path?(file)
+            utf8_path(absolute ? Git::LocalRepository.relative_to_root(file) : file)
+          end
+
+          # msgpack packs a binary string as bin, not as a string. A path that the test passed
+          # as a binary string is still a filename, so it goes as UTF-8 if its bytes are UTF-8.
+          def self.utf8_path(path)
+            return path unless path.encoding == Encoding::BINARY
+
+            utf8 = path.dup.force_encoding(Encoding::UTF_8)
+            utf8.valid_encoding? ? utf8 : path
+          end
+          private_class_method :utf8_path
 
           def each
             bitmaps.each_key { |file| yield file }
@@ -132,15 +147,6 @@ module Datadog
           # Binary bitmaps by repository-relative path, unpacked.
           def bitmaps
             self.class.unpack(@packed_bitmaps)
-          end
-
-          # msgpack packs a binary string as bin, not as a string. A path that the test passed
-          # as a binary string is still a filename, so it goes as UTF-8 if its bytes are UTF-8.
-          def utf8_path(path)
-            return path unless path.encoding == Encoding::BINARY
-
-            utf8 = path.dup.force_encoding(Encoding::UTF_8)
-            utf8.valid_encoding? ? utf8 : path
           end
         end
       end

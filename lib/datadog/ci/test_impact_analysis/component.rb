@@ -22,6 +22,7 @@ require_relative "../utils/telemetry"
 require_relative "coverage/event"
 require_relative "coverage/files"
 require_relative "coverage/line_coverage"
+require_relative "coverage/line_event"
 require_relative "coverage/line_files"
 require_relative "coverage/opened_files_collector"
 require_relative "coverage/shared_event"
@@ -372,7 +373,8 @@ module Datadog
         # Test#line_coverage_closed_by_integration! once the test's code has run.
         #
         # @param test [Datadog::CI::Test] The test, after its span finished
-        # @return [Datadog::CI::TestImpactAnalysis::Coverage::Event, nil] The coverage event or nil
+        # @return [Datadog::CI::TestImpactAnalysis::Coverage::Event, Datadog::CI::TestImpactAnalysis::Coverage::LineEvent, nil]
+        #   The coverage event or nil
         def close_line_coverage(test)
           # Only this test's thread stores its files, before it closes, so an empty store has none of them.
           opened_files = unless @opened_files_until_close.empty?
@@ -672,8 +674,12 @@ module Datadog
             return
           end
 
-          bitmap_count, packed_bitmaps, files_with_lines = line_coverage.finish_test(test.id, test.context_ids || NO_CONTEXT_IDS)
           custom_impacted_files = test.lock_custom_impacted_files
+          context_ids = test.context_ids || NO_CONTEXT_IDS
+          coverage_event = write_packed_line_coverage_event(test, line_coverage, context_ids, custom_impacted_files, opened_files)
+          return coverage_event unless coverage_event == false
+
+          bitmap_count, packed_bitmaps, files_with_lines = line_coverage.finish_test(test.id, context_ids)
           if bitmap_count.zero? && custom_impacted_files.empty? && opened_files.empty?
             Telemetry.code_coverage_is_empty
             return
@@ -705,7 +711,46 @@ module Datadog
           coverage_event
         rescue => e
           Datadog.logger.warn("Failed to write the line coverage of a test: #{e.class}: #{e.message}")
+          # The test's context stays open if the failure came before the collector closed it.
+          line_coverage.discard_test(test.id)
           nil
+        end
+
+        # The same event as the rest of write_line_coverage_event writes, packed by the line
+        # collector. Returns false when the collector cannot pack it (see
+        # LineCoverage#finish_test_event), and nil when the test has no file to report.
+        def write_packed_line_coverage_event(test, line_coverage, context_ids, custom_impacted_files, opened_files)
+          files_without_lines =
+            if custom_impacted_files.empty? && opened_files.empty?
+              Coverage::Files::EMPTY_FILES
+            else
+              (custom_impacted_files + opened_files.keys).map { |file| Coverage::LineFiles.repository_path(file) }
+            end
+          source_file = test.source_file
+          source_file = Coverage::LineFiles.repository_path(source_file) if source_file
+
+          packed = line_coverage.finish_test_event(
+            test.id, context_ids, test.test_session_id, test.test_suite_id, files_without_lines, source_file
+          )
+          unless packed.is_a?(Array)
+            Telemetry.code_coverage_is_empty if packed.nil?
+            return packed
+          end
+
+          file_count, encoded = packed
+          Telemetry.code_coverage_files(file_count)
+          coverage_event = Coverage::LineEvent.new(
+            test_id: test.id,
+            test_suite_id: test.test_suite_id,
+            test_session_id: test.test_session_id,
+            encoded: encoded
+          )
+
+          Datadog.logger.debug { "Writing line coverage event \n #{coverage_event.pretty_inspect}" }
+
+          write(coverage_event)
+
+          coverage_event
         end
 
         def write_shared_line_coverage

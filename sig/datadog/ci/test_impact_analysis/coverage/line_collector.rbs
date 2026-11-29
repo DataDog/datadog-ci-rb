@@ -32,6 +32,10 @@ module Datadog
 
           def self.coverage: (Integer serial, Array[Integer] fixture_serials) -> test_coverage
 
+          # The file count and the test's coverage event packed as msgpack, or nil when it has
+          # no file to report. Each id is packed as id.to_s.to_i.
+          def self.coverage_event: (Integer? serial, Array[Integer] fixture_serials, untyped test_session_id, untyped test_suite_id, untyped span_id, Array[String] files_without_lines, String? source_file) -> [Integer, String]?
+
           def self.release: (Integer serial) -> bool
 
           def self.shared: () -> Hash[String, bitmaps]

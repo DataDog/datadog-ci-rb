@@ -23,6 +23,10 @@ module Datadog
 
           def initialize: (Integer bitmap_count, String packed_bitmaps, ?Array[String] files_without_lines, ?Array[String]? files_with_lines) -> void
 
+          def self.repository_path: (String file) -> String
+
+          def self.utf8_path: (String path) -> String
+
           def each: () { (String file) -> void } -> void
 
           def size: () -> Integer
@@ -36,8 +40,6 @@ module Datadog
           private
 
           def bitmaps: () -> LineCollector::bitmaps
-
-          def utf8_path: (String path) -> String
         end
       end
     end

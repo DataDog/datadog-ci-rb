@@ -1,6 +1,7 @@
 # frozen_string_literal: true
 
 require_relative "event"
+require_relative "line_event"
 require_relative "../../ext/telemetry"
 require_relative "../../transport/event_platform_transport"
 require_relative "../../transport/telemetry"
@@ -30,7 +31,8 @@ module Datadog
                 next
               end
 
-              encoded = encoder.encode(event)
+              # The line collector packed a line event already.
+              encoded = event.is_a?(LineEvent) ? event.encoded : encoder.encode(event)
               next if event_too_large?(event, encoded)
 
               encoded

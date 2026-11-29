@@ -157,6 +157,30 @@ module Datadog
             EMPTY_COVERAGE
           end
 
+          # Closes the test's context and returns its coverage event, packed by the collector:
+          # the file count and the bytes that Event#to_msgpack packs for these ids and LineFiles
+          # of the same files (see LineCollector.coverage_event). Returns nil when the test has
+          # no file to report, and false without closing the context once this process has
+          # started child processes, whose records join a test's lines only in finish_test.
+          #
+          # @param files_without_lines [Array<String>] repository-relative paths
+          # @param source_file [String, nil] the test's repository-relative source file
+          def finish_test_event(test_id, fixture_ids, test_session_id, test_suite_id, files_without_lines, source_file)
+            child_processes = ChildProcesses.current
+            return false if child_processes&.spawned_any?
+
+            @mutex.synchronize do
+              context = remove_test(test_id)
+              fixture_serials = fixture_ids.empty? ? NO_SERIALS : fixture_ids.filter_map { |fixture_id| @fixtures[fixture_id]&.serial }
+              LineCollector.coverage_event(
+                context&.serial, fixture_serials, test_session_id, test_suite_id, test_id, files_without_lines, source_file
+              )
+            end
+          rescue => e
+            log_error("finish a test", e)
+            nil
+          end
+
           # Closes the test's context and drops its lines.
           def discard_test(test_id)
             @mutex.synchronize do

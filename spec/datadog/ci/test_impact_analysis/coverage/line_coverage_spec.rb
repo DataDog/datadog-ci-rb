@@ -7,6 +7,7 @@ require "open3"
 require "rbconfig"
 require "tmpdir"
 
+require_relative "../../../../../lib/datadog/ci/test_impact_analysis/coverage/event"
 require_relative "../../../../../lib/datadog/ci/test_impact_analysis/coverage/line_coverage"
 
 RSpec.describe Datadog::CI::TestImpactAnalysis::Coverage::LineCoverage do
@@ -228,6 +229,202 @@ RSpec.describe Datadog::CI::TestImpactAnalysis::Coverage::LineCoverage do
 
         expect(lines_in(directory, packed).fetch("ensured.rb")).to include(2, 3)
       end
+    end
+  end
+
+  describe "#finish_test_event" do
+    let(:root) { File.realpath(Datadog::CI::Git::LocalRepository.root) }
+    let(:collector) { Datadog::CI::TestImpactAnalysis::Coverage::LineCollector }
+    let(:line_files) { Datadog::CI::TestImpactAnalysis::Coverage::LineFiles }
+
+    before do
+      require "datadog_ci_native.#{RUBY_VERSION}_#{RUBY_PLATFORM}"
+      skip "per-test line coverage is not supported on this Ruby" unless described_class.supported?
+
+      described_class.stop_collector
+      stub_const("LineCoverageSpecFiles", Module.new)
+    end
+
+    after do
+      described_class.stop_collector
+    end
+
+    # What the component writes from Ruby for the same test: Event#to_msgpack for these ids,
+    # with LineFiles of the event's files with lines and of these files without lines.
+    def reference_event(event, span_id, test_suite_id, test_session_id, files_without_lines)
+      bitmaps = {}
+      MessagePack.unpack(event).fetch("files").each do |file|
+        bitmaps[file.fetch("filename")] = file.fetch("bitmap") if file.key?("bitmap")
+      end
+      count, packed = line_files.pack(bitmaps)
+      Datadog::CI::TestImpactAnalysis::Coverage::Event.new(
+        test_id: span_id.to_s,
+        test_suite_id: test_suite_id.to_s,
+        test_session_id: test_session_id.to_s,
+        files: line_files.new(count, packed, files_without_lines, bitmaps.keys)
+      ).to_msgpack.to_s
+    end
+
+    def finish_test_event(line_coverage, test_id, fixture_ids, test_session_id, test_suite_id, files_without_lines, source_file)
+      line_coverage.finish_test_event(
+        test_id, fixture_ids, test_session_id, test_suite_id,
+        files_without_lines.map { |file| line_files.repository_path(file) },
+        source_file && line_files.repository_path(source_file)
+      )
+    end
+
+    def event_lines_in(directory, event)
+      prefix = File.join(directory.delete_prefix(File.join(root, "")), "")
+      MessagePack.unpack(event).fetch("files").each_with_object({}) do |file, lines|
+        name = file.fetch("filename")
+        next unless file.key?("bitmap") && name.start_with?(prefix)
+
+        lines[name.delete_prefix(prefix)] = line_files.lines(file.fetch("bitmap"))
+      end
+    end
+
+    it "packs the event as Event#to_msgpack packs the same ids and LineFiles of the same files" do
+      nested_directories = Array.new(3, "d" * 90)
+      Dir.mktmpdir("lc", root) do |directory|
+        relative_directory = directory.delete_prefix(File.join(root, ""))
+        short_path = File.join(directory, "a.rb")
+        long_path = File.join(directory, *nested_directories, "b.rb")
+        FileUtils.mkdir_p(File.dirname(long_path))
+        File.write(short_path, "def LineCoverageSpecFiles.short\n  1\nend\n")
+        File.write(long_path, "def LineCoverageSpecFiles.long\n#{"\n" * 2100}  2\nend\n")
+        opened = File.join(relative_directory, "opened.rb")
+        long_custom = File.join(relative_directory, "c" * 300, "custom.rb")
+        # Absolute and relative names of one file, an empty name, a file with lines and a long name.
+        files_without_lines = [File.join(root, opened), opened, "", short_path, long_custom, "Gemfile"]
+        source_file = File.join(relative_directory, "source_spec.rb")
+
+        line_coverage = described_class.start(root: root, ignored_paths: [])
+        load short_path
+        load long_path
+        line_coverage.start_test(7)
+        LineCoverageSpecFiles.short
+        LineCoverageSpecFiles.long
+        file_count, event = finish_test_event(line_coverage, 7, [], 2**64 - 1, "1234567", files_without_lines, source_file)
+
+        expect(event).to eq(reference_event(event, 7, "1234567", 2**64 - 1, files_without_lines + [source_file]))
+        unpacked = MessagePack.unpack(event)
+        expect(unpacked.keys).to eq(%w[test_session_id test_suite_id span_id files])
+        expect(unpacked.values_at("test_session_id", "test_suite_id", "span_id")).to eq([2**64 - 1, 1234567, 7])
+        names = unpacked.fetch("files").map { |file| file.fetch("filename") }
+        expect(file_count).to eq(names.size)
+        expect(names).to include(
+          File.join(relative_directory, "a.rb"), File.join(relative_directory, *nested_directories, "b.rb"),
+          opened, long_custom, "Gemfile", source_file
+        )
+        expect(names.tally.values).to all(eq(1))
+        expect(Fiber[collector::CONTEXT_KEY]).to be_nil
+      end
+    end
+
+    it "packs each id as Event#to_msgpack packs its to_s.to_i" do
+      line_coverage = described_class.start(root: root, ignored_paths: [])
+      ids = [
+        nil, 0, 127, 128, 255, 256, 65_535, 65_536, 2**32 - 1, 2**32, 2**62, 2**63, 2**64 - 1,
+        -1, -32, -33, -128, -129, -32_768, -32_769, -2**31, -2**31 - 1, -2**62 - 1, -2**63,
+        "", "42", "4294967296", "18446744073709551615", "-5", "12abc", "not a number", :"99"
+      ]
+      ids.each do |id|
+        # A test that never started records no line: the file without lines makes the event.
+        _count, event = finish_test_event(line_coverage, id, [], id, id, ["Gemfile"], nil)
+
+        expect(event).to eq(reference_event(event, id, id, id, ["Gemfile"])), "id #{id.inspect}"
+      end
+    end
+
+    it "logs and returns nil for an id that does not fit in 64 bits, after closing the test" do
+      line_coverage = described_class.start(root: root, ignored_paths: [])
+      line_coverage.start_test(1)
+      expect(Datadog.logger).to receive(:warn).with(/Line coverage failed to finish a test: RangeError/)
+
+      expect(finish_test_event(line_coverage, 1, [], 2**64, 3, ["Gemfile"], nil)).to be_nil
+      expect(line_coverage.finish_test(1, [])).to eq(described_class::EMPTY_COVERAGE)
+      expect(Fiber[collector::CONTEXT_KEY]).to be_nil
+    end
+
+    it "packs names in other encodings as msgpack-ruby packs them" do
+      line_coverage = described_class.start(root: root, ignored_paths: [])
+      files_without_lines = [
+        "d/\u00e9.rb".b, # UTF-8 bytes in a binary String: packed as UTF-8
+        "d/\xFF.rb".b, # not UTF-8: packed as bin
+        (+"d/\xE9.rb").force_encoding(Encoding::ISO_8859_1), # transcoded to UTF-8
+        (+"d/\xA4\xA2.rb").force_encoding(Encoding::EUC_JP), # transcoded to UTF-8
+        "d/plain.rb".encode(Encoding::ISO_8859_1), # 7-bit
+        "d/ascii.rb".encode(Encoding::US_ASCII),
+        "d/\u00e9.rb", # the same name as the first one
+        "d/\xFF.rb" # invalid UTF-8, packed as it is
+      ]
+      file_count, event = finish_test_event(line_coverage, 1, [], 2, 3, files_without_lines, nil)
+
+      expect(event).to eq(reference_event(event, 1, 3, 2, files_without_lines))
+      expect(file_count).to eq(7)
+    end
+
+    it "logs and returns nil when a name cannot be transcoded to UTF-8, after closing the test" do
+      line_coverage = described_class.start(root: root, ignored_paths: [])
+      line_coverage.start_test(1)
+      expect(Datadog.logger).to receive(:warn).with(/Line coverage failed to finish a test: Encoding::InvalidByteSequenceError/)
+
+      expect(finish_test_event(line_coverage, 1, [], 2, 3, [(+"d/\xFF.rb").force_encoding(Encoding::EUC_JP)], nil)).to be_nil
+      expect(line_coverage.finish_test(1, [])).to eq(described_class::EMPTY_COVERAGE)
+    end
+
+    it "drops the repeated names among many files without lines as LineFiles does" do
+      line_coverage = described_class.start(root: root, ignored_paths: [])
+      files_without_lines = Array.new(40) { |index| "d/#{index % 25}.rb" } + ["", "d/3.rb".b, "d/\u00e9.rb", "d/\u00e9.rb".b]
+      file_count, event = finish_test_event(line_coverage, 1, [], 2, 3, files_without_lines, "d/7.rb")
+
+      expect(event).to eq(reference_event(event, 1, 3, 2, files_without_lines + ["d/7.rb"]))
+      expect(file_count).to eq(26)
+    end
+
+    it "makes no event from the source file alone, as the component does from Ruby" do
+      line_coverage = described_class.start(root: root, ignored_paths: [])
+
+      expect(finish_test_event(line_coverage, 1, [], 2, 3, [], "spec/a_spec.rb")).to be_nil
+      expect(finish_test_event(line_coverage, 1, [], 2, 3, [""], "spec/a_spec.rb")).to eq(
+        [1, reference_event(MessagePack.pack({"files" => []}), 1, 3, 2, ["", "spec/a_spec.rb"])]
+      )
+    end
+
+    it "adds the lines of the fixtures that the test depends on, as finish_test does" do
+      Dir.mktmpdir("lc", root) do |directory|
+        fixture_path = File.join(directory, "fixture.rb")
+        test_path = File.join(directory, "test.rb")
+        File.write(fixture_path, "def LineCoverageSpecFiles.fixture\n  1\nend\n")
+        File.write(test_path, "def LineCoverageSpecFiles.test\n  2\nend\n")
+
+        line_coverage = described_class.start(root: root, ignored_paths: [])
+        load fixture_path
+        load test_path
+        line_coverage.start_fixture("fixture")
+        LineCoverageSpecFiles.fixture
+        line_coverage.start_test(1)
+        LineCoverageSpecFiles.test
+        _count, event = finish_test_event(line_coverage, 1, ["fixture"], 2, 3, [], nil)
+        line_coverage.start_test(4)
+        LineCoverageSpecFiles.test
+        _count, packed = line_coverage.finish_test(4, ["fixture"])
+
+        expect(event_lines_in(directory, event).keys).to contain_exactly("fixture.rb", "test.rb")
+        expect(event_lines_in(directory, event)).to eq(lines_in(directory, packed))
+      end
+    end
+
+    it "returns false and leaves the test open once the process has started child processes" do
+      child_processes = double("child processes", spawned_any?: true, records: [])
+      allow(Datadog::CI::TestImpactAnalysis::Coverage::ChildProcesses).to receive(:current).and_return(child_processes)
+      line_coverage = described_class.start(root: root, ignored_paths: [])
+      line_coverage.start_test(1)
+
+      expect(finish_test_event(line_coverage, 1, [], 2, 3, ["Gemfile"], nil)).to be(false)
+      count, _packed, paths = line_coverage.finish_test(1, [])
+      expect(count).to be > 0
+      expect(paths).to include("spec/datadog/ci/test_impact_analysis/coverage/line_coverage_spec.rb")
     end
   end
 

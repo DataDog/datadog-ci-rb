@@ -78,6 +78,7 @@ void Init_dd_ci_line_coverage(void) {
 #pragma GCC diagnostic pop
 
 #include <ruby/debug.h>
+#include <ruby/encoding.h>
 #include <ruby/thread.h>
 #include <ruby/version.h>
 #include <ruby/vm.h>
@@ -2487,7 +2488,7 @@ static size_t str_header_size(size_t length) { return length < 32 ? 1 : length <
 
 static size_t bin_header_size(size_t length) { return length < 256 ? 2 : length < 65536 ? 3 : 5; }
 
-static uint8_t *pack_length(uint8_t *out, uint8_t marker, size_t length, int width) {
+static uint8_t *pack_length(uint8_t *out, uint8_t marker, uint64_t length, int width) {
   *out++ = marker;
   for (int shift = (width - 1) * 8; shift >= 0; shift -= 8) *out++ = (uint8_t)(length >> shift);
   return out;
@@ -2542,18 +2543,14 @@ static VALUE coverage_result(size_t count, VALUE packed, VALUE paths) {
   return result;
 }
 
-/* Cov(T) = Own(T) ∪ Fixture(T) ∪ the initialiser lines of every file with a line in
- * either, as [file count, one msgpack map {"filename", "bitmap"} per file, back to back,
- * the files' paths]. Packing it here makes one object per test, where a Hash of Strings
- * made one per file and the writer then packed them one by one. The paths are the
- * collector's own frozen Strings, so the caller can look a file up without unpacking.
- * Releases the test's context. */
-static VALUE line_collector_coverage(VALUE self, VALUE serial, VALUE fixture_serials) {
-  context_t *context = FIXNUM_P(serial) ? context_by_serial(FIX2LONG(serial)) : NULL;
-  if (!context) return coverage_result(0, rb_str_new(NULL, 0), rb_ary_new());
-
+/* Puts Cov(T) = Own(T) ∪ Fixture(T) ∪ the initialiser lines of every file with a line in
+ * either in the scratch bitmaps of the files in st.touched, and releases the context. Returns
+ * the epoch that marks those files. A NULL context records no file. */
+static uint32_t collect_record(context_t *context, VALUE fixture_serials) {
   uint32_t epoch = ++st.epoch;
   st.touched.count = 0;
+  if (!context) return epoch;
+
   add_context_lines(context, epoch);
   if (RB_TYPE_P(fixture_serials, T_ARRAY)) {
     for (long i = 0; i < RARRAY_LEN(fixture_serials); i++) {
@@ -2562,16 +2559,28 @@ static VALUE line_collector_coverage(VALUE self, VALUE serial, VALUE fixture_ser
       if (fixture && fixture != context) add_context_lines(fixture, epoch);
     }
   }
-  /* Released first: an allocation below that fails raises, and must not leak the context.
-   * Releasing reads no scratch bitmap. */
+  /* Released first: an allocation after this that fails raises, and must not leak the
+   * context. Releasing reads no scratch bitmap. */
   release_context(context);
-
-  size_t size = 0;
   for (size_t i = 0; i < st.touched.count; i++) {
     file_t *file = &st.files[st.touched.items[i]];
     line_bitmap_or(&file->scratch, &file->init_lines);
-    size += packed_file_size(file);
   }
+  return epoch;
+}
+
+/* Cov(T), as [file count, one msgpack map {"filename", "bitmap"} per file, back to back,
+ * the files' paths]. Packing it here makes one object per test, where a Hash of Strings
+ * made one per file and the writer then packed them one by one. The paths are the
+ * collector's own frozen Strings, so the caller can look a file up without unpacking.
+ * Releases the test's context. */
+static VALUE line_collector_coverage(VALUE self, VALUE serial, VALUE fixture_serials) {
+  context_t *context = FIXNUM_P(serial) ? context_by_serial(FIX2LONG(serial)) : NULL;
+  if (!context) return coverage_result(0, rb_str_new(NULL, 0), rb_ary_new());
+
+  collect_record(context, fixture_serials);
+  size_t size = 0;
+  for (size_t i = 0; i < st.touched.count; i++) size += packed_file_size(&st.files[st.touched.items[i]]);
   VALUE packed = rb_str_new(NULL, (long)size);
   VALUE paths = rb_ary_new_capa((long)st.touched.count);
   uint8_t *out = (uint8_t *)RSTRING_PTR(packed);
@@ -2581,6 +2590,195 @@ static VALUE line_collector_coverage(VALUE self, VALUE serial, VALUE fixture_ser
     rb_ary_push(paths, file->path);
   }
   return coverage_result(st.touched.count, packed, paths);
+}
+
+/* ---- a test's coverage event ------------------------------------------------- */
+
+/* The event is packed as Coverage::Event#to_msgpack packs one from Ruby, keys in its order. */
+static const uint8_t TEST_SESSION_ID_KEY[] = {0xaf, 't', 'e', 's', 't', '_', 's', 'e', 's', 's', 'i', 'o', 'n', '_', 'i', 'd'};
+static const uint8_t TEST_SUITE_ID_KEY[] = {0xad, 't', 'e', 's', 't', '_', 's', 'u', 'i', 't', 'e', '_', 'i', 'd'};
+static const uint8_t SPAN_ID_KEY[] = {0xa7, 's', 'p', 'a', 'n', '_', 'i', 'd'};
+static const uint8_t FILES_KEY[] = {0xa5, 'f', 'i', 'l', 'e', 's'};
+#define MAP_OF_ONE 0x81
+#define MAP_OF_FOUR 0x84
+#define PACKED_INTEGER_SIZE_MAX 9
+#define ARRAY_HEADER_SIZE_MAX 5
+/* Past this many files without lines, a Hash finds the repeated ones; below it, comparing
+ * each with the ones kept before it is faster. */
+#define FEW_FILES 32
+
+enum { FILE_DROPPED, FILE_KEPT, FILE_KEPT_TRANSCODED };
+
+/* An id as the event packs it: id.to_s.to_i. */
+static VALUE id_integer(VALUE id) {
+  if (RB_INTEGER_TYPE_P(id)) return id;
+  if (NIL_P(id)) return INT2FIX(0);
+  return rb_str_to_inum(rb_obj_as_string(id), 10, FALSE);
+}
+
+/* An Integer as msgpack-ruby packs it: in the fewest bytes, unsigned unless it is negative.
+ * Raises RangeError when it does not fit in 64 bits, as msgpack-ruby does. */
+static uint8_t *pack_integer(uint8_t *out, VALUE integer) {
+  bool negative = FIXNUM_P(integer) ? FIX2LONG(integer) < 0 : !rb_big_sign(integer);
+  if (!negative) {
+    uint64_t value = FIXNUM_P(integer) ? (uint64_t)FIX2LONG(integer) : (uint64_t)rb_big2ull(integer);
+    if (value < 128) {
+      *out++ = (uint8_t)value;
+      return out;
+    }
+    if (value < 256) return pack_length(out, 0xcc, value, 1);
+    if (value < 65536) return pack_length(out, 0xcd, value, 2);
+    if (value < 4294967296ULL) return pack_length(out, 0xce, value, 4);
+    return pack_length(out, 0xcf, value, 8);
+  }
+  int64_t value = FIXNUM_P(integer) ? (int64_t)FIX2LONG(integer) : (int64_t)rb_big2ll(integer);
+  if (value >= -32) {
+    *out++ = (uint8_t)value;
+    return out;
+  }
+  if (value >= -128) return pack_length(out, 0xd0, (uint64_t)value, 1);
+  if (value >= -32768) return pack_length(out, 0xd1, (uint64_t)value, 2);
+  if (value >= -2147483648LL) return pack_length(out, 0xd2, (uint64_t)value, 4);
+  return pack_length(out, 0xd3, (uint64_t)value, 8);
+}
+
+static uint8_t *pack_array_header(uint8_t *out, size_t count) {
+  if (count < 16) {
+    *out++ = (uint8_t)(0x90 | count);
+    return out;
+  }
+  if (count < 65536) return pack_length(out, 0xdc, count, 2);
+  return pack_length(out, 0xdd, count, 4);
+}
+
+static bool binary_string_p(VALUE string) { return rb_enc_get_index(string) == rb_ascii8bit_encindex(); }
+
+/* Whether msgpack-ruby packs the String's bytes as they are: as bin when it is binary, as
+ * str when it is UTF-8 or US-ASCII, or in an ASCII-compatible encoding with only 7-bit
+ * characters. It transcodes any other String to UTF-8 first. */
+static bool packed_as_is_p(VALUE string) {
+  int index = rb_enc_get_index(string);
+  if (index == rb_ascii8bit_encindex() || index == rb_utf8_encindex() || index == rb_usascii_encindex()) return true;
+  return rb_enc_asciicompat(rb_enc_from_index(index)) && rb_enc_str_coderange(string) == ENC_CODERANGE_7BIT;
+}
+
+/* {"filename" => path}, with path as bin when it is binary and as str otherwise. */
+static size_t packed_file_without_lines_size(VALUE path) {
+  size_t length = (size_t)RSTRING_LEN(path);
+  return 1 + sizeof(FILENAME_KEY) + (binary_string_p(path) ? bin_header_size(length) : str_header_size(length)) +
+         length;
+}
+
+static uint8_t *pack_file_without_lines(uint8_t *out, VALUE path) {
+  size_t length = (size_t)RSTRING_LEN(path);
+  *out++ = MAP_OF_ONE;
+  out = pack_bytes(out, FILENAME_KEY, sizeof(FILENAME_KEY));
+  out = binary_string_p(path) ? pack_bin_header(out, length) : pack_str_header(out, length);
+  return pack_bytes(out, RSTRING_PTR(path), length);
+}
+
+/* Whether the record being built has lines in the file at the repository-relative path. */
+static bool has_lines_p(VALUE path, uint32_t epoch) {
+  if (st.touched.count == 0 || !RB_TYPE_P(st.files_by_path, T_HASH)) return false;
+  VALUE file = rb_hash_lookup2(st.files_by_path, path, Qnil);
+  if (!FIXNUM_P(file) || FIX2LONG(file) < 0 || (size_t)FIX2LONG(file) >= st.file_count) return false;
+  return st.files[FIX2LONG(file)].scratch_epoch == epoch;
+}
+
+/* Cov(T) as the test's coverage event: {"test_session_id", "test_suite_id", "span_id",
+ * "files"}, with each id packed as id.to_s.to_i. The files are a map {"filename", "bitmap"}
+ * per file with lines, then a map {"filename"} for each file without lines that is not empty,
+ * has no lines in the record and is not named before it. Those are files_without_lines, then
+ * the source file unless it is nil, all repository-relative Strings.
+ *
+ * Returns [file count, the packed event], or nil when no file has lines and
+ * files_without_lines is empty: the source file alone makes no event. Releases the test's
+ * context; a serial without one records no file. */
+static VALUE line_collector_coverage_event(VALUE self, VALUE serial, VALUE fixture_serials, VALUE test_session_id,
+                                           VALUE test_suite_id, VALUE span_id, VALUE files_without_lines,
+                                           VALUE source_file) {
+  context_t *context = FIXNUM_P(serial) ? context_by_serial(FIX2LONG(serial)) : NULL;
+  uint32_t epoch = collect_record(context, fixture_serials);
+
+  /* Everything that can raise or allocate comes after the context is released, and before
+   * the event's String is: a collection that compacts may move an embedded String. */
+  Check_Type(files_without_lines, T_ARRAY);
+  long listed = RARRAY_LEN(files_without_lines);
+  if (st.touched.count == 0 && listed == 0) return Qnil;
+  /* Packed before the event's String exists, so an id that does not fit raises first. */
+  uint8_t packed_ids[3 * PACKED_INTEGER_SIZE_MAX];
+  uint8_t *ids_end = pack_integer(packed_ids, id_integer(test_session_id));
+  size_t suite_id_offset = (size_t)(ids_end - packed_ids);
+  ids_end = pack_integer(ids_end, id_integer(test_suite_id));
+  size_t span_id_offset = (size_t)(ids_end - packed_ids);
+  ids_end = pack_integer(ids_end, id_integer(span_id));
+  size_t ids_size = (size_t)(ids_end - packed_ids);
+  for (long i = 0; i < listed; i++) Check_Type(RARRAY_AREF(files_without_lines, i), T_STRING);
+  if (!NIL_P(source_file)) Check_Type(source_file, T_STRING);
+
+  long count = listed + (NIL_P(source_file) ? 0 : 1);
+  VALUE state_buffer;
+  uint8_t *state = ALLOCV_N(uint8_t, state_buffer, count > 0 ? count : 1);
+  VALUE seen = count > FEW_FILES ? rb_hash_new() : Qnil;
+  VALUE transcoded = Qnil;
+  size_t kept = 0;
+  size_t size = 1 + sizeof(TEST_SESSION_ID_KEY) + sizeof(TEST_SUITE_ID_KEY) + sizeof(SPAN_ID_KEY) + ids_size +
+                sizeof(FILES_KEY) + ARRAY_HEADER_SIZE_MAX;
+  for (size_t i = 0; i < st.touched.count; i++) size += packed_file_size(&st.files[st.touched.items[i]]);
+  for (long i = 0; i < count; i++) {
+    VALUE path = i < listed ? RARRAY_AREF(files_without_lines, i) : source_file;
+    state[i] = FILE_DROPPED;
+    if (RSTRING_LEN(path) == 0 || has_lines_p(path, epoch)) continue;
+    if (NIL_P(seen)) {
+      bool repeated = false;
+      for (long j = 0; j < i && !repeated; j++) {
+        if (state[j] == FILE_DROPPED) continue;
+        repeated = rb_str_equal(j < listed ? RARRAY_AREF(files_without_lines, j) : source_file, path) == Qtrue;
+      }
+      if (repeated) continue;
+    } else {
+      if (rb_hash_lookup2(seen, path, Qfalse) != Qfalse) continue;
+      rb_hash_aset(seen, path, Qtrue);
+    }
+    if (packed_as_is_p(path)) {
+      state[i] = FILE_KEPT;
+    } else {
+      if (NIL_P(transcoded)) transcoded = rb_ary_new();
+      path = rb_str_encode(path, rb_enc_from_encoding(rb_utf8_encoding()), 0, Qnil);
+      rb_ary_push(transcoded, path);
+      state[i] = FILE_KEPT_TRANSCODED;
+    }
+    size += packed_file_without_lines_size(path);
+    kept++;
+  }
+
+  size_t file_count = st.touched.count + kept;
+  VALUE event = rb_str_new(NULL, (long)size);
+  uint8_t *start = (uint8_t *)RSTRING_PTR(event);
+  uint8_t *out = start;
+  *out++ = MAP_OF_FOUR;
+  out = pack_bytes(out, TEST_SESSION_ID_KEY, sizeof(TEST_SESSION_ID_KEY));
+  out = pack_bytes(out, packed_ids, suite_id_offset);
+  out = pack_bytes(out, TEST_SUITE_ID_KEY, sizeof(TEST_SUITE_ID_KEY));
+  out = pack_bytes(out, packed_ids + suite_id_offset, span_id_offset - suite_id_offset);
+  out = pack_bytes(out, SPAN_ID_KEY, sizeof(SPAN_ID_KEY));
+  out = pack_bytes(out, packed_ids + span_id_offset, ids_size - span_id_offset);
+  out = pack_bytes(out, FILES_KEY, sizeof(FILES_KEY));
+  out = pack_array_header(out, file_count);
+  for (size_t i = 0; i < st.touched.count; i++) out = pack_file(out, &st.files[st.touched.items[i]]);
+  long next_transcoded = 0;
+  for (long i = 0; i < count; i++) {
+    if (state[i] == FILE_KEPT) {
+      out = pack_file_without_lines(out, i < listed ? RARRAY_AREF(files_without_lines, i) : source_file);
+    } else if (state[i] == FILE_KEPT_TRANSCODED) {
+      out = pack_file_without_lines(out, RARRAY_AREF(transcoded, next_transcoded++));
+    }
+  }
+  rb_str_set_len(event, (long)(out - start));
+  ALLOCV_END(state_buffer);
+  RB_GC_GUARD(seen);
+  RB_GC_GUARD(transcoded);
+  return rb_ary_new_from_args(2, SIZET2NUM(file_count), event);
 }
 
 static VALUE line_collector_release(VALUE self, VALUE serial) {
@@ -3391,6 +3589,7 @@ void Init_dd_ci_line_coverage(void) {
   rb_define_singleton_method(mLineCollector, "open_context", line_collector_open_context, -1);
   rb_define_singleton_method(mLineCollector, "close_context", line_collector_close_context, 1);
   rb_define_singleton_method(mLineCollector, "coverage", line_collector_coverage, 2);
+  rb_define_singleton_method(mLineCollector, "coverage_event", line_collector_coverage_event, 7);
   rb_define_singleton_method(mLineCollector, "release", line_collector_release, 1);
   rb_define_singleton_method(mLineCollector, "shared", line_collector_shared, 0);
   rb_define_singleton_method(mLineCollector, "write_record_at_exit", line_collector_write_record_at_exit, 3);

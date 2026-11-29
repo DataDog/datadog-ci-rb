@@ -65,6 +65,35 @@ RSpec.describe Datadog::CI::TestImpactAnalysis::Coverage::Transport do
       end
     end
 
+    context "with a line event that the line collector packed" do
+      subject { transport.send_events([line_event, event]) }
+
+      let(:line_event) do
+        Datadog::CI::TestImpactAnalysis::Coverage::LineEvent.new(
+          test_id: 7,
+          test_suite_id: 8,
+          test_session_id: 9,
+          encoded: MessagePack.pack(
+            {"test_session_id" => 9, "test_suite_id" => 8, "span_id" => 7, "files" => [{"filename" => "line.rb"}]}
+          )
+        )
+      end
+
+      it "sends its bytes as they are, with the other events" do
+        subject
+
+        expect(api).to have_received(:citestcov_request) do |args|
+          coverages = MessagePack.unpack(args[:payload]).fetch("coverages")
+          expect(coverages).to eq(
+            [
+              {"test_session_id" => 9, "test_suite_id" => 8, "span_id" => 7, "files" => [{"filename" => "line.rb"}]},
+              {"test_session_id" => 3, "test_suite_id" => 2, "span_id" => 1, "files" => [{"filename" => "file.rb"}]}
+            ]
+          )
+        end
+      end
+    end
+
     context "multiple events" do
       subject { transport.send_events(events) }
 

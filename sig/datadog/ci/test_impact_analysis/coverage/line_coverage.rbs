@@ -48,6 +48,8 @@ module Datadog
 
           def finish_test: (Integer test_id, Array[String] fixture_ids) -> LineCollector::test_coverage
 
+          def finish_test_event: (Integer test_id, Array[String] fixture_ids, untyped test_session_id, untyped test_suite_id, Array[String] files_without_lines, String? source_file) -> ([Integer, String] | false)?
+
           def discard_test: (Integer test_id) -> void
 
           def start_fixture: (String fixture_id) -> void

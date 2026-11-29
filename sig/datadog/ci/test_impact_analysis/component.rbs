@@ -101,9 +101,9 @@ module Datadog
 
         def on_test_started: (Datadog::CI::Test test) -> void
 
-        def on_test_finished: (Datadog::CI::Test test, Datadog::CI::TestTracing::Context context) -> Datadog::CI::TestImpactAnalysis::Coverage::Event?
+        def on_test_finished: (Datadog::CI::Test test, Datadog::CI::TestTracing::Context context) -> (Datadog::CI::TestImpactAnalysis::Coverage::Event | Datadog::CI::TestImpactAnalysis::Coverage::LineEvent)?
 
-        def close_line_coverage: (Datadog::CI::Test test) -> Datadog::CI::TestImpactAnalysis::Coverage::Event?
+        def close_line_coverage: (Datadog::CI::Test test) -> (Datadog::CI::TestImpactAnalysis::Coverage::Event | Datadog::CI::TestImpactAnalysis::Coverage::LineEvent)?
 
         def on_test_suite_started: (Datadog::CI::TestSuite test_suite) -> void
 
@@ -150,7 +150,9 @@ module Datadog
 
         def keep_opened_files_until_close: (Datadog::CI::Test test, Hash[String, bool] opened_files) -> void
 
-        def write_line_coverage_event: (Datadog::CI::Test test, Coverage::LineCoverage line_coverage, Hash[String, bool] opened_files) -> Datadog::CI::TestImpactAnalysis::Coverage::Event?
+        def write_line_coverage_event: (Datadog::CI::Test test, Coverage::LineCoverage line_coverage, Hash[String, bool] opened_files) -> (Datadog::CI::TestImpactAnalysis::Coverage::Event | Datadog::CI::TestImpactAnalysis::Coverage::LineEvent)?
+
+        def write_packed_line_coverage_event: (Datadog::CI::Test test, Coverage::LineCoverage line_coverage, Array[String] context_ids, Array[String] custom_impacted_files, Hash[String, bool] opened_files) -> (Datadog::CI::TestImpactAnalysis::Coverage::LineEvent | false)?
 
         def write_shared_line_coverage: () -> void
 
@@ -158,7 +160,7 @@ module Datadog
 
         def enrich_coverage_with_static_dependencies: (Hash[String, untyped] coverage) -> void
 
-        def write: (Datadog::CI::TestImpactAnalysis::Coverage::Event | Datadog::CI::TestImpactAnalysis::Coverage::SharedEvent event) -> void
+        def write: (Datadog::CI::TestImpactAnalysis::Coverage::Event | Datadog::CI::TestImpactAnalysis::Coverage::LineEvent | Datadog::CI::TestImpactAnalysis::Coverage::SharedEvent event) -> void
 
         def ensure_test_source_covered: (String test_source_file, Hash[String, untyped] coverage) -> void
 
