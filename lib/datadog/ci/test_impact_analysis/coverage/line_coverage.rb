@@ -226,7 +226,7 @@ module Datadog
           # depends on, which later tests read again.
           def add_child_records(coverage, serial, fixture_serials)
             child_processes = ChildProcesses.current
-            return coverage if child_processes.nil?
+            return coverage if child_processes.nil? || !child_processes.spawned_any?
 
             records = child_processes.records(serial)
             fixture_serials.each { |fixture_serial| records.concat(child_processes.records(fixture_serial, keep: true)) }

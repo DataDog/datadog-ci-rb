@@ -59,6 +59,14 @@ RSpec.describe Datadog::CI::TestImpactAnalysis::Coverage::ChildProcesses do
   end
 
   describe "the processes a test starts" do
+    it "has no records to read until a test starts a child" do
+      in_test { nil }
+      expect(child_processes.spawned_any?).to be(false)
+
+      in_test(2) { unbundled { system(ruby, fixture("leaf")) } }
+      expect(child_processes.spawned_any?).to be(true)
+    end
+
     it "credits the test with the lines of a child started with Kernel#system" do
       expect(in_test { unbundled { system(ruby, fixture("leaf")) } }).to include(relative("leaf") => leaf_lines)
     end

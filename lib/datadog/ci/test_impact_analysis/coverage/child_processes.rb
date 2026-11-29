@@ -245,6 +245,11 @@ module Datadog
             LineCollector.write_record_at_exit(prefix, serial, true)
           end
 
+          # Whether a child process was started, so that a context may have records.
+          def spawned_any?
+            @mutex.synchronize { !@spawned_prefixes.empty? }
+          end
+
           # Records of the finished children of a context, as bitmaps by path. A taken
           # record is removed; a kept one is read again later.
           def records(serial, keep: false)

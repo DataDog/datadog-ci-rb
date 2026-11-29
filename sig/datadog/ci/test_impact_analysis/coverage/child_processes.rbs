@@ -72,6 +72,8 @@ module Datadog
 
           def write_record_at_exit: () -> void
 
+          def spawned_any?: () -> bool
+
           def records: (Integer serial, ?keep: bool) -> Array[LineCollector::bitmaps]
 
           def remaining_records: () -> Hash[Integer?, Array[LineCollector::bitmaps]]
