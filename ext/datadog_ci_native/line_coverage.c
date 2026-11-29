@@ -1789,14 +1789,40 @@ typedef struct {
   const rb_iseq_t **items;
   size_t count;
   size_t capacity;
+  /* Every live iseq the walk saw, and the path object of the last one it left out. */
+  size_t live;
+  VALUE skipped_pathobj;
 } iseq_list_t;
 
+/* stored_realpath_outside_root_p without the conversion to a C string, which may allocate and so
+ * has no place in a heap walk. */
+static bool walk_realpath_outside_root_p(VALUE stored) {
+  if (!RB_TYPE_P(stored, T_STRING)) return false;
+  const char *pointer = RSTRING_PTR(stored);
+  long length = RSTRING_LEN(stored);
+  if (length < 1 || pointer[0] != '/' || memchr(pointer, 0, (size_t)length) != NULL) return false;
+  long root_length = RSTRING_LEN(st.root);
+  return length <= root_length || memcmp(pointer, RSTRING_PTR(st.root), (size_t)root_length) != 0;
+}
+
+/* Collects the live iseqs that may be repository code. An iseq whose stored realpath lies outside
+ * the root is left out while the walk holds it in the cache, and so are the next ones that share
+ * its path object, which a file's iseqs do. */
 static int collect_iseqs(void *start, void *end, size_t stride, void *data) {
   iseq_list_t *list = (iseq_list_t *)data;
   for (VALUE v = (VALUE)start; v != (VALUE)end; v += stride) {
     if (RBASIC(v)->flags == 0 || BUILTIN_TYPE(v) != T_IMEMO || imemo_type(v) != imemo_iseq) continue;
+    list->live++;
+    const rb_iseq_t *iseq = (const rb_iseq_t *)v;
+    const struct rb_iseq_constant_body *body = ISEQ_BODY(iseq);
+    if (!body) continue;
+    if (body->location.pathobj == list->skipped_pathobj) continue;
+    if (walk_realpath_outside_root_p(rb_iseq_realpath(iseq))) {
+      list->skipped_pathobj = body->location.pathobj;
+      continue;
+    }
     if (!grow((void **)&list->items, &list->capacity, list->count + 1, sizeof(rb_iseq_t *))) return 1;
-    list->items[list->count++] = (const rb_iseq_t *)v;
+    list->items[list->count++] = iseq;
   }
   return 0;
 }
@@ -1814,7 +1840,7 @@ static void add_to_set(const rb_iseq_t *child, void *set) { st_insert((st_table 
  * collected can only run again if it is a method or a block, which are never
  * initialiser code. */
 static void arm_loaded_code(void) {
-  iseq_list_t list = {0};
+  iseq_list_t list = {.skipped_pathobj = Qundef};
   rb_objspace_each_objects(collect_iseqs, &list);
   st_table *nested = st_init_numtable();
   size_t repository_count = 0;
@@ -1829,7 +1855,7 @@ static void arm_loaded_code(void) {
     each_child(iseq, rb_iseq_original_iseq(iseq), add_to_set, nested);
     if (!had_original) ISEQ_ORIGINAL_ISEQ_CLEAR(iseq);
   }
-  diag_log("loaded-code live_iseqs=%zu repository_iseqs=%zu", list.count, repository_count);
+  diag_log("loaded-code live_iseqs=%zu candidates=%zu repository_iseqs=%zu", list.live, list.count, repository_count);
   for (size_t i = 0; i < repository_count; i++) {
     if (st_is_member(nested, (st_data_t)list.items[i])) continue;
     size_t first_record = st.record_count;
