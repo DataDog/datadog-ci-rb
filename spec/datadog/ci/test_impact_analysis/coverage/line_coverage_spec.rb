@@ -126,7 +126,7 @@ RSpec.describe Datadog::CI::TestImpactAnalysis::Coverage::LineCoverage do
         line_coverage.start_test(1)
         LineCoverageSpecFiles.short
         LineCoverageSpecFiles.long
-        count, packed = line_coverage.finish_test(1, [])
+        count, packed, paths = line_coverage.finish_test(1, [])
 
         maps = []
         MessagePack::Unpacker.new.feed_each(packed) { |map| maps << map }
@@ -144,6 +144,8 @@ RSpec.describe Datadog::CI::TestImpactAnalysis::Coverage::LineCoverage do
         )
         expect(bitmaps.keys.map(&:bytesize)).to include(be < 32, be >= 256)
         expect(bitmaps.values.map(&:bytesize)).to include(be < 256, be >= 256)
+        expect(paths).to eq(bitmaps.keys)
+        expect(paths).to all(be_frozen)
       end
     end
 

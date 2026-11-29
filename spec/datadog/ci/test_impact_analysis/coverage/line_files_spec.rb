@@ -45,6 +45,20 @@ RSpec.describe Datadog::CI::TestImpactAnalysis::Coverage::LineFiles do
     end
   end
 
+  context "when the caller gives the paths of the files with lines" do
+    let(:files_without_lines) { ["docs/a.md", "lib/a.rb"] }
+
+    it "leaves out the files without lines that are among them, as when it unpacks the bitmaps" do
+      count, packed = described_class.pack(bitmaps)
+      with_paths = described_class.new(count, packed, files_without_lines, bitmaps.keys)
+      unpacking = described_class.new(count, packed, files_without_lines)
+
+      expect(with_paths.to_enum(:each).to_a).to eq(["lib/a.rb", "lib/b.rb", "docs/a.md"])
+      expect(with_paths.to_enum(:each).to_a).to eq(unpacking.to_enum(:each).to_a)
+      expect(with_paths.size).to eq(3)
+    end
+  end
+
   context "when a file without lines comes more than once" do
     let(:root) { Datadog::CI::Git::LocalRepository.root }
     # A test's source file that the test also opened, once with its absolute path, and a file it opened twice

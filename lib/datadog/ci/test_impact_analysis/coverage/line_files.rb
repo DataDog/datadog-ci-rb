@@ -26,7 +26,7 @@ module Datadog
           # @param files_without_lines [Array<String>] absolute or repository-relative paths
           def self.from_bitmaps(bitmaps, files_without_lines = Files::EMPTY_FILES)
             count, packed = pack(bitmaps)
-            new(count, packed, files_without_lines)
+            new(count, packed, files_without_lines, bitmaps.keys)
           end
 
           # @param bitmaps [Hash<String, String>] binary bitmaps by repository-relative path
@@ -71,18 +71,20 @@ module Datadog
           # @param bitmap_count [Integer] the number of maps in packed_bitmaps
           # @param packed_bitmaps [String] msgpack maps {"filename", "bitmap"}, back to back
           # @param files_without_lines [Array<String>] absolute or repository-relative paths
-          def initialize(bitmap_count, packed_bitmaps, files_without_lines = Files::EMPTY_FILES)
+          # @param files_with_lines [Array<String>, nil] the paths in packed_bitmaps, when the
+          #   caller has them; without them the bitmaps are unpacked to find the paths
+          def initialize(bitmap_count, packed_bitmaps, files_without_lines = Files::EMPTY_FILES, files_with_lines = nil)
             @bitmap_count = bitmap_count
             @packed_bitmaps = packed_bitmaps
             @files_without_lines = Files::EMPTY_FILES
             return if files_without_lines.empty?
 
-            files_with_lines = bitmaps
+            with_lines = files_with_lines || bitmaps
             relative_files = {}
             files_without_lines.each do |file|
               absolute = Git::LocalRepository::REAL_FILE.absolute_path?(file)
               relative_file = utf8_path(absolute ? Git::LocalRepository.relative_to_root(file) : file)
-              relative_files[relative_file] = true unless relative_file.empty? || files_with_lines.key?(relative_file)
+              relative_files[relative_file] = true unless relative_file.empty? || with_lines.include?(relative_file)
             end
             @files_without_lines = relative_files.keys
           end

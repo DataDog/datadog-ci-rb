@@ -2474,13 +2474,23 @@ static uint8_t *pack_file(uint8_t *out, const file_t *file) {
   return pack_bytes(out, file->scratch.bytes, bitmap_length);
 }
 
+static VALUE coverage_result(size_t count, VALUE packed, VALUE paths) {
+  VALUE result = rb_ary_new_capa(3);
+  rb_ary_push(result, SIZET2NUM(count));
+  rb_ary_push(result, packed);
+  rb_ary_push(result, paths);
+  return result;
+}
+
 /* Cov(T) = Own(T) ∪ Fixture(T) ∪ the initialiser lines of every file with a line in
- * either, as [file count, one msgpack map {"filename", "bitmap"} per file, back to back].
- * Packing it here makes one object per test, where a Hash of Strings made one per file
- * and the writer then packed them one by one. Releases the test's context. */
+ * either, as [file count, one msgpack map {"filename", "bitmap"} per file, back to back,
+ * the files' paths]. Packing it here makes one object per test, where a Hash of Strings
+ * made one per file and the writer then packed them one by one. The paths are the
+ * collector's own frozen Strings, so the caller can look a file up without unpacking.
+ * Releases the test's context. */
 static VALUE line_collector_coverage(VALUE self, VALUE serial, VALUE fixture_serials) {
   context_t *context = FIXNUM_P(serial) ? context_by_serial(FIX2LONG(serial)) : NULL;
-  if (!context) return rb_assoc_new(INT2FIX(0), rb_str_new(NULL, 0));
+  if (!context) return coverage_result(0, rb_str_new(NULL, 0), rb_ary_new());
 
   uint32_t epoch = ++st.epoch;
   st.touched.count = 0;
@@ -2503,9 +2513,14 @@ static VALUE line_collector_coverage(VALUE self, VALUE serial, VALUE fixture_ser
     size += packed_file_size(file);
   }
   VALUE packed = rb_str_new(NULL, (long)size);
+  VALUE paths = rb_ary_new_capa((long)st.touched.count);
   uint8_t *out = (uint8_t *)RSTRING_PTR(packed);
-  for (size_t i = 0; i < st.touched.count; i++) out = pack_file(out, &st.files[st.touched.items[i]]);
-  return rb_assoc_new(SIZET2NUM(st.touched.count), packed);
+  for (size_t i = 0; i < st.touched.count; i++) {
+    const file_t *file = &st.files[st.touched.items[i]];
+    out = pack_file(out, file);
+    rb_ary_push(paths, file->path);
+  }
+  return coverage_result(st.touched.count, packed, paths);
 }
 
 static VALUE line_collector_release(VALUE self, VALUE serial) {

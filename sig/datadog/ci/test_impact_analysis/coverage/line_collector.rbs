@@ -10,6 +10,9 @@ module Datadog
           # The number of files, and a msgpack map {"filename", "bitmap"} for each.
           type packed_bitmaps = [Integer, String]
 
+          # packed_bitmaps and the files' paths.
+          type test_coverage = [Integer, String, Array[String]]
+
           CONTEXT_KEY: Symbol
 
           # How long exit! may spend writing the records registered with write_record_at_exit.
@@ -27,7 +30,7 @@ module Datadog
 
           def self.close_context: (Integer serial) -> bool
 
-          def self.coverage: (Integer serial, Array[Integer] fixture_serials) -> packed_bitmaps
+          def self.coverage: (Integer serial, Array[Integer] fixture_serials) -> test_coverage
 
           def self.release: (Integer serial) -> bool
 

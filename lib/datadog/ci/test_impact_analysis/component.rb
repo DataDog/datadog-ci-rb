@@ -658,7 +658,7 @@ module Datadog
             return
           end
 
-          bitmap_count, packed_bitmaps = line_coverage.finish_test(test.id, test.context_ids || [])
+          bitmap_count, packed_bitmaps, files_with_lines = line_coverage.finish_test(test.id, test.context_ids || [])
           custom_impacted_files = test.lock_custom_impacted_files
           if bitmap_count.zero? && custom_impacted_files.empty? && opened_files.empty?
             Telemetry.code_coverage_is_empty
@@ -668,7 +668,7 @@ module Datadog
           files_without_lines = custom_impacted_files + opened_files.keys
           source_file = test.source_file
           files_without_lines << source_file if source_file
-          files = Coverage::LineFiles.new(bitmap_count, packed_bitmaps, files_without_lines)
+          files = Coverage::LineFiles.new(bitmap_count, packed_bitmaps, files_without_lines, files_with_lines)
           Telemetry.code_coverage_files(files.size)
 
           coverage_event = Coverage::Event.new(

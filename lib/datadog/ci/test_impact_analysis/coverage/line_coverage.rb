@@ -36,7 +36,7 @@ module Datadog
             end
           end
 
-          EMPTY_COVERAGE = [0, ""].freeze
+          EMPTY_COVERAGE = [0, "", [].freeze].freeze
           EMPTY_SHARED = {}.freeze
 
           # The native collector must be loaded first.
@@ -141,7 +141,7 @@ module Datadog
 
           # Closes the test's context and returns its lines, the lines of the fixtures it
           # depends on and the initialiser lines of the files with any of those, as the
-          # number of files and their packed line bitmaps (see LineFiles).
+          # number of files, their packed line bitmaps (see LineFiles) and their paths.
           def finish_test(test_id, fixture_ids)
             @mutex.synchronize do
               context = remove_test(test_id)
@@ -233,7 +233,8 @@ module Datadog
 
             bitmaps = LineFiles.unpack(coverage[1])
             records.each { |record| LineFiles.add_bitmaps(bitmaps, record) }
-            LineFiles.pack(bitmaps)
+            count, packed = LineFiles.pack(bitmaps)
+            [count, packed, bitmaps.keys]
           end
 
           # The children that finished after their test are unowned; those of a fixture are

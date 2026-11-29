@@ -21,7 +21,7 @@ module Datadog
 
           def self.union: (String? left, String right) -> String
 
-          def initialize: (Integer bitmap_count, String packed_bitmaps, ?Array[String] files_without_lines) -> void
+          def initialize: (Integer bitmap_count, String packed_bitmaps, ?Array[String] files_without_lines, ?Array[String]? files_with_lines) -> void
 
           def each: () { (String file) -> void } -> void
 
