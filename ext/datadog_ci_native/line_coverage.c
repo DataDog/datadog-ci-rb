@@ -676,6 +676,29 @@ static long classify_iseq_path(const rb_iseq_t *iseq) {
   return classify_path_with_stored(rb_iseq_path(iseq), rb_iseq_realpath(iseq));
 }
 
+/* The path object of the iseq classified last, and its file. Nested iseqs share their
+ * file's path object, and a file's iseqs sit together in the heap, so in a run of
+ * classifications the last answer usually holds and spares hashing the path. Kept on the
+ * C stack, which pins the path object for the GC. */
+typedef struct {
+  VALUE pathobj;
+  long file;
+} last_path_t;
+
+static VALUE iseq_pathobj(const rb_iseq_t *iseq) {
+  const struct rb_iseq_constant_body *body = ISEQ_BODY(iseq);
+  return body ? body->location.pathobj : Qundef;
+}
+
+static long classify_iseq_path_after(const rb_iseq_t *iseq, last_path_t *last) {
+  VALUE pathobj = iseq_pathobj(iseq);
+  if (pathobj != Qundef && pathobj == last->pathobj) return last->file;
+  long file = classify_iseq_path(iseq);
+  last->pathobj = pathobj;
+  last->file = file;
+  return file;
+}
+
 /* Initialiser code is a file's top-level iseq and the class and module bodies nested in
  * it through class and module bodies only. Rescue and ensure clauses, which Ruby compiles
  * into iseqs of their own, belong to the code around them. A class body inside a method,
@@ -1093,15 +1116,17 @@ done:
   if (!had_original) ISEQ_ORIGINAL_ISEQ_CLEAR(iseq);
 }
 
-/* Arms an iseq and everything nested in it. */
-static void arm_tree(const rb_iseq_t *top) {
+/* Arms an iseq of file `top_file` and everything nested in it. */
+static void arm_tree(const rb_iseq_t *top, long top_file) {
+  if (top_file < 0) return; /* nested code shares its parent's file */
   pending_iseqs_t pending = {0};
+  last_path_t last = {iseq_pathobj(top), top_file};
   push_pending(&pending, top, initialiser_root_p(top));
   while (pending.count > 0) {
     pending_iseq_t next = pending.items[--pending.count];
     if (map_find(next.iseq)) continue;
-    long file = classify_iseq_path(next.iseq);
-    if (file < 0) continue; /* nested code shares its parent's file */
+    long file = classify_iseq_path_after(next.iseq, &last);
+    if (file < 0) continue;
     arm_iseq(next.iseq, file, next.initialiser, &pending);
   }
   free(pending.items);
@@ -1672,7 +1697,7 @@ static void on_script_compiled(VALUE data, const rb_trace_arg_t *trace_arg) {
   }
   size_t first_record = st.record_count;
   VALUE gc_was_disabled = gc_disable_no_rest();
-  arm_tree(iseq);
+  arm_tree(iseq, compiled_file);
   if (gc_was_disabled == Qfalse) rb_gc_enable();
   attach_local_trap(iseq, first_record);
   /* The file loads now, so its initialiser lines trap. */
@@ -1762,9 +1787,10 @@ static void arm_loaded_code(void) {
   rb_objspace_each_objects(collect_iseqs, &list);
   st_table *nested = st_init_numtable();
   size_t repository_count = 0;
+  last_path_t last = {Qundef, -1};
   for (size_t i = 0; i < list.count; i++) {
     const rb_iseq_t *iseq = list.items[i];
-    if (classify_iseq_path(iseq) < 0) continue;
+    if (classify_iseq_path_after(iseq, &last) < 0) continue;
     list.items[repository_count++] = iseq;
     const struct rb_iseq_constant_body *body = ISEQ_BODY(iseq);
     if (!body || body->iseq_size == 0 || !ISEQ_EXECUTABLE_P(iseq)) continue;
@@ -1776,7 +1802,7 @@ static void arm_loaded_code(void) {
   for (size_t i = 0; i < repository_count; i++) {
     if (st_is_member(nested, (st_data_t)list.items[i])) continue;
     size_t first_record = st.record_count;
-    arm_tree(list.items[i]);
+    arm_tree(list.items[i], classify_iseq_path_after(list.items[i], &last));
     attach_local_trap(list.items[i], first_record);
   }
   st_free_table(nested);
