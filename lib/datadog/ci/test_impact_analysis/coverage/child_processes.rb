@@ -157,7 +157,8 @@ module Datadog
 
             def loaded_extension_path
               name = "datadog_ci_native.#{RUBY_VERSION}_#{RUBY_PLATFORM}."
-              $LOADED_FEATURES.find { |feature| File.basename(feature).start_with?(name) }
+              # File.basename reads a path character by character; include? rejects the other entries first.
+              $LOADED_FEATURES.find { |feature| feature.include?(name) && File.basename(feature).start_with?(name) }
             end
           end
 
