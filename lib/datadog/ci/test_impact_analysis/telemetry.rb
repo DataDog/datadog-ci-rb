@@ -29,11 +29,16 @@ module Datadog
           Utils::Telemetry.inc(Ext::Telemetry::METRIC_ITR_SKIPPED, 1, tags_for_itr_metrics)
         end
 
+        # Every test takes these tags twice, and their framework seldom changes, so the last ones are reused.
         def self.tags_for_test(test)
-          {
-            Ext::Telemetry::TAG_TEST_FRAMEWORK => test.get_tag(Ext::Test::TAG_FRAMEWORK),
+          framework = test.get_tag(Ext::Test::TAG_FRAMEWORK)
+          tags = @tags_for_last_framework
+          return tags if tags && tags[Ext::Telemetry::TAG_TEST_FRAMEWORK] == framework
+
+          @tags_for_last_framework = {
+            Ext::Telemetry::TAG_TEST_FRAMEWORK => framework,
             Ext::Telemetry::TAG_LIBRARY => Ext::Telemetry::Library::CUSTOM
-          }
+          }.freeze
         end
 
         def self.tags_for_itr_metrics

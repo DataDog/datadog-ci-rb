@@ -6,11 +6,13 @@ module Datadog
   module CI
     module Utils
       module Telemetry
-        def self.inc(metric_name, count, tags = {})
+        NO_TAGS = {}.freeze
+
+        def self.inc(metric_name, count, tags = NO_TAGS)
           telemetry.inc(Ext::Telemetry::NAMESPACE, metric_name, count, tags: tags)
         end
 
-        def self.distribution(metric_name, value, tags = {})
+        def self.distribution(metric_name, value, tags = NO_TAGS)
           telemetry.distribution(Ext::Telemetry::NAMESPACE, metric_name, value, tags: tags)
         end
 

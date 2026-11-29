@@ -59,6 +59,31 @@ RSpec.describe Datadog::CI::TestImpactAnalysis::Telemetry do
     it { code_coverage_finished }
   end
 
+  describe ".tags_for_test" do
+    def test_with_framework(framework)
+      Datadog::Tracing::SpanOperation.new(
+        "test",
+        type: Datadog::CI::Ext::AppTypes::TYPE_TEST,
+        tags: {Datadog::CI::Ext::Test::TAG_FRAMEWORK => framework}
+      )
+    end
+
+    it "reuses the tags while the framework stays the same" do
+      tags = described_class.tags_for_test(test_with_framework("minitest"))
+
+      expect(described_class.tags_for_test(test_with_framework("minitest"))).to equal(tags)
+    end
+
+    it "builds new tags when the framework changes" do
+      described_class.tags_for_test(test_with_framework("minitest"))
+
+      expect(described_class.tags_for_test(test_with_framework("rspec"))).to eq(
+        Datadog::CI::Ext::Telemetry::TAG_TEST_FRAMEWORK => "rspec",
+        Datadog::CI::Ext::Telemetry::TAG_LIBRARY => Datadog::CI::Ext::Telemetry::Library::CUSTOM
+      )
+    end
+  end
+
   describe ".code_coverage_is_empty" do
     subject(:code_coverage_is_empty) { described_class.code_coverage_is_empty }
 

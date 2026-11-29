@@ -2,6 +2,8 @@ module Datadog
   module CI
     module TestImpactAnalysis
       module Telemetry
+        self.@tags_for_last_framework: ::Hash[String, String]?
+
         def self.code_coverage_started: ((Datadog::CI::Test | Datadog::CI::TestSuite) test) -> void
 
         def self.code_coverage_finished: ((Datadog::CI::Test | Datadog::CI::TestSuite) test) -> void
