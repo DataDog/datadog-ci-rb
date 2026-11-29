@@ -102,6 +102,11 @@ extern const uint8_t rb_vm_insn_len_info[];
 extern const char rb_vm_insn_op_base[];
 extern const unsigned short rb_vm_insn_op_offset[];
 
+#if RUBY_API_VERSION_MAJOR == 3 && RUBY_API_VERSION_MINOR < 3
+/* Ruby 3.2 exports it, but declares it in gc.h, which datadog-ruby_core_source does not ship. */
+void rb_objspace_each_objects(int (*callback)(void *start, void *end, size_t stride, void *data), void *data);
+#endif
+
 #define OPERAND_TYPE_ISEQ 'S'
 #define OPERAND_TYPE_OFFSET 'O'
 #define OPERAND_TYPE_CDHASH 'H'
