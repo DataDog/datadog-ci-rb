@@ -322,6 +322,34 @@ RSpec.describe Datadog::CI::Span do
     end
   end
 
+  describe "#get_tag" do
+    let(:test_tracing) { spy("test_tracing", shared_tags: {"ci.job.name" => "shared job"}) }
+
+    before do
+      allow(span).to receive(:test_tracing).and_return(test_tracing)
+    end
+
+    it "reads a shared tag from the shared tags before the span" do
+      allow(tracer_span).to receive(:get_tag).with("ci.job.name").and_return("span job")
+
+      expect(span.get_tag("ci.job.name")).to eq("shared job")
+    end
+
+    it "reads a shared tag from the span when the shared tags lack it" do
+      allow(test_tracing).to receive(:shared_tags).and_return({})
+      allow(tracer_span).to receive(:get_tag).with("ci.job.name").and_return("span job")
+
+      expect(span.get_tag("ci.job.name")).to eq("span job")
+    end
+
+    it "reads any other tag from the span without reaching the shared tags" do
+      allow(tracer_span).to receive(:get_tag).with("test.status").and_return("pass")
+
+      expect(span.get_tag("test.status")).to eq("pass")
+      expect(test_tracing).not_to have_received(:shared_tags)
+    end
+  end
+
   describe "#git_repository_url" do
     it "returns the git repository URL" do
       expect(tracer_span).to receive(:get_tag).with("git.repository_url").and_return("url")

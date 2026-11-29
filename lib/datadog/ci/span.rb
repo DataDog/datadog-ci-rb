@@ -10,6 +10,7 @@ require_relative "utils/error_stack"
 require_relative "utils/test_run"
 require_relative "utils/protected_tags"
 require_relative "ext/git"
+require_relative "ext/metadata"
 
 module Datadog
   module CI
@@ -120,6 +121,9 @@ module Datadog
       # @param [String] key the key of the tag.
       # @return [String] the value of the tag.
       def get_tag(key)
+        # Only these keys can be shared, and the shared tags are slower to reach than the span's own.
+        return tracer_span.get_tag(key) unless Ext::Metadata::SHARED_TAGS.include?(key)
+
         shared_tags[key] || tracer_span.get_tag(key)
       end
 
