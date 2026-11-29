@@ -658,12 +658,15 @@ done:
 /* Whether the realpath Ruby stored for the code lies outside the root. Such code is never a
  * repository file, because classify_path_uncached requires the root as a prefix of that same
  * realpath; testing it first spares the cache, which hashes the path, for gems and the
- * standard library. */
+ * standard library. It reads the string in place and never allocates, so the heap walk uses
+ * it too. */
 static bool stored_realpath_outside_root_p(VALUE stored) {
-  const char *real = stored_realpath(stored);
-  if (!real) return false;
+  if (!RB_TYPE_P(stored, T_STRING)) return false;
+  const char *pointer = RSTRING_PTR(stored);
+  long length = RSTRING_LEN(stored);
+  if (length < 1 || pointer[0] != '/' || memchr(pointer, 0, (size_t)length) != NULL) return false;
   long root_length = RSTRING_LEN(st.root);
-  return RSTRING_LEN(stored) <= root_length || memcmp(real, RSTRING_PTR(st.root), (size_t)root_length) != 0;
+  return length <= root_length || memcmp(pointer, RSTRING_PTR(st.root), (size_t)root_length) != 0;
 }
 
 static long classify_path_with_stored(VALUE path, VALUE stored) {
@@ -1794,17 +1797,6 @@ typedef struct {
   VALUE skipped_pathobj;
 } iseq_list_t;
 
-/* stored_realpath_outside_root_p without the conversion to a C string, which may allocate and so
- * has no place in a heap walk. */
-static bool walk_realpath_outside_root_p(VALUE stored) {
-  if (!RB_TYPE_P(stored, T_STRING)) return false;
-  const char *pointer = RSTRING_PTR(stored);
-  long length = RSTRING_LEN(stored);
-  if (length < 1 || pointer[0] != '/' || memchr(pointer, 0, (size_t)length) != NULL) return false;
-  long root_length = RSTRING_LEN(st.root);
-  return length <= root_length || memcmp(pointer, RSTRING_PTR(st.root), (size_t)root_length) != 0;
-}
-
 /* Collects the live iseqs that may be repository code. An iseq whose stored realpath lies outside
  * the root is left out while the walk holds it in the cache, and so are the next ones that share
  * its path object, which a file's iseqs do. */
@@ -1817,7 +1809,7 @@ static int collect_iseqs(void *start, void *end, size_t stride, void *data) {
     const struct rb_iseq_constant_body *body = ISEQ_BODY(iseq);
     if (!body) continue;
     if (body->location.pathobj == list->skipped_pathobj) continue;
-    if (walk_realpath_outside_root_p(rb_iseq_realpath(iseq))) {
+    if (stored_realpath_outside_root_p(rb_iseq_realpath(iseq))) {
       list->skipped_pathobj = body->location.pathobj;
       continue;
     }

@@ -905,6 +905,26 @@ RSpec.describe Datadog::CI::TestImpactAnalysis::Coverage::ChildProcesses do
     end
   end
 
+  describe ".loaded_extension_path" do
+    let(:extension_path) do
+      _type, path = $LOAD_PATH.resolve_feature_path(Datadog::CI::TestImpactAnalysis::Component::NATIVE_EXTENSION)
+      path
+    end
+
+    it "returns the path the native extension loaded from" do
+      expect(described_class.loaded_extension_path).to eq(extension_path)
+    end
+
+    it "skips a file loaded later from a directory named like the extension" do
+      later = File.join(Dir.tmpdir, File.basename(extension_path), "helper.rb")
+      $LOADED_FEATURES << later
+
+      expect(described_class.loaded_extension_path).to eq(extension_path)
+    ensure
+      $LOADED_FEATURES.delete(later)
+    end
+  end
+
   describe "the child bootstrap" do
     def run_child(*arguments)
       unbundled { Open3.capture3(ruby, *arguments) }
