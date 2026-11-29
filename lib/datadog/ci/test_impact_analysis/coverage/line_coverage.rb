@@ -37,6 +37,7 @@ module Datadog
           end
 
           EMPTY_COVERAGE = [0, "", [].freeze].freeze
+          NO_SERIALS = [].freeze
           EMPTY_SHARED = {}.freeze
 
           # The native collector must be loaded first.
@@ -147,7 +148,7 @@ module Datadog
               context = remove_test(test_id)
               return EMPTY_COVERAGE if context.nil?
 
-              fixture_serials = fixture_ids.filter_map { |fixture_id| @fixtures[fixture_id]&.serial }
+              fixture_serials = fixture_ids.empty? ? NO_SERIALS : fixture_ids.filter_map { |fixture_id| @fixtures[fixture_id]&.serial }
               coverage = LineCollector.coverage(context.serial, fixture_serials)
               add_child_records(coverage, context.serial, fixture_serials)
             end

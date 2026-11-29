@@ -41,6 +41,7 @@ module Datadog
         FILE_STORAGE_KEY = "test_impact_analysis_component_state"
 
         NO_OPENED_FILES = {}.freeze
+        NO_CONTEXT_IDS = [].freeze
 
         attr_reader :correlation_id, :skippable_tests, :skippable_suites, :enabled, :test_skipping_enabled,
           :code_coverage_enabled, :test_skipping_mode
@@ -328,8 +329,13 @@ module Datadog
 
           line_coverage = @line_coverage
           if line_coverage
-            opened_files = stop_coverage || {}
-            merge_context_coverages_into_test(opened_files, test.context_ids || [])
+            opened_files = stop_coverage
+            context_ids = test.context_ids
+            if context_ids && !context_ids.empty?
+              opened_files ||= {}
+              merge_context_coverages_into_test(opened_files, context_ids)
+            end
+            opened_files ||= NO_OPENED_FILES
             if test.line_coverage_closed_by_integration?
               keep_opened_files_until_close(test, opened_files)
               return
@@ -364,7 +370,10 @@ module Datadog
         # @param test [Datadog::CI::Test] The test, after its span finished
         # @return [Datadog::CI::TestImpactAnalysis::Coverage::Event, nil] The coverage event or nil
         def close_line_coverage(test)
-          opened_files = @opened_files_until_close_mutex.synchronize { @opened_files_until_close.delete(test.id) }
+          # Only this test's thread stores its files, before it closes, so an empty store has none of them.
+          opened_files = unless @opened_files_until_close.empty?
+            @opened_files_until_close_mutex.synchronize { @opened_files_until_close.delete(test.id) }
+          end
           line_coverage = @line_coverage
           return if line_coverage.nil? || !enabled? || !code_coverage?
 
@@ -658,16 +667,22 @@ module Datadog
             return
           end
 
-          bitmap_count, packed_bitmaps, files_with_lines = line_coverage.finish_test(test.id, test.context_ids || [])
+          bitmap_count, packed_bitmaps, files_with_lines = line_coverage.finish_test(test.id, test.context_ids || NO_CONTEXT_IDS)
           custom_impacted_files = test.lock_custom_impacted_files
           if bitmap_count.zero? && custom_impacted_files.empty? && opened_files.empty?
             Telemetry.code_coverage_is_empty
             return
           end
 
-          files_without_lines = custom_impacted_files + opened_files.keys
           source_file = test.source_file
-          files_without_lines << source_file if source_file
+          files_without_lines =
+            if custom_impacted_files.empty? && opened_files.empty?
+              source_file ? [source_file] : Coverage::Files::EMPTY_FILES
+            else
+              files = custom_impacted_files + opened_files.keys
+              files << source_file if source_file
+              files
+            end
           files = Coverage::LineFiles.new(bitmap_count, packed_bitmaps, files_without_lines, files_with_lines)
           Telemetry.code_coverage_files(files.size)
 
@@ -840,6 +855,8 @@ module Datadog
         # Called when a test starts to capture coverage from before(:context) hooks.
         def stop_context_coverage_and_store
           return unless context_coverage_enabled?
+          # Read without the lock first: most tests start with no context collecting.
+          return if @current_context_id.nil?
 
           context_id = @current_context_id_mutex.synchronize do
             id = @current_context_id

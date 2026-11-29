@@ -7,25 +7,36 @@ module Datadog
     module TestImpactAnalysis
       module Coverage
         class OpenedFilesCollector
+          NO_COLLECTIONS = {}.freeze
+
           def initialize(root:, ignored_path:)
             @resolver = FileDependencies.new(root: root, ignored_path: ignored_path)
-            @collections = {}
+            @collections = NO_COLLECTIONS
             @mutex = Mutex.new
           end
 
           def start
+            fiber = Fiber.current
             @mutex.synchronize do
               # Native collectors belong to the current fiber through Thread#[].
               # Replace the registry so readers can retain a snapshot without locking.
-              @collections = @collections.merge(Fiber.current => @collections[Fiber.current] || {})
+              collections = @collections
+              @collections = collections.empty? ? {fiber => {}} : collections.merge(fiber => collections[fiber] || {})
             end
           end
 
           def stop
+            fiber = Fiber.current
             @mutex.synchronize do
-              collections = @collections.dup
-              collection = collections.delete(Fiber.current)
-              @collections = collections
+              collections = @collections
+              collection = collections[fiber]
+              if collection && collections.size == 1
+                @collections = NO_COLLECTIONS
+              elsif collection
+                collections = collections.dup
+                collections.delete(fiber)
+                @collections = collections
+              end
               collection || {}
             end
           end

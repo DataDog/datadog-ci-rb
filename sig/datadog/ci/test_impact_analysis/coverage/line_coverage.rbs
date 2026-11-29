@@ -17,6 +17,8 @@ module Datadog
 
           EMPTY_SHARED: Hash[String, LineCollector::bitmaps]
 
+          NO_SERIALS: Array[Integer]
+
           @root: String
           @ignored_paths: Array[String]
           @mutex: Thread::Mutex

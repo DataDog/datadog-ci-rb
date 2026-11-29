@@ -5,6 +5,8 @@ module Datadog
         class OpenedFilesCollector
           type collections = Hash[Fiber, Hash[String, bool]]
 
+          NO_COLLECTIONS: collections
+
           @resolver: FileDependencies
           @collections: collections
           @mutex: Thread::Mutex
