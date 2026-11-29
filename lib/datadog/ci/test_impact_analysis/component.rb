@@ -43,6 +43,10 @@ module Datadog
         NO_OPENED_FILES = {}.freeze
         NO_CONTEXT_IDS = [].freeze
 
+        # With the suffix, Ruby finds the extension among the loaded features. Without it, Ruby
+        # reads the version's dots as an unknown file extension and searches the load path again.
+        NATIVE_EXTENSION = "datadog_ci_native.#{RUBY_VERSION}_#{RUBY_PLATFORM}.so"
+
         attr_reader :correlation_id, :skippable_tests, :skippable_suites, :enabled, :test_skipping_enabled,
           :code_coverage_enabled, :test_skipping_mode
 
@@ -61,7 +65,7 @@ module Datadog
           root = Git::CLI.find_git_directory(Dir.pwd)
           return unless File.exist?(File.join(root, ".git"))
 
-          require "datadog_ci_native.#{RUBY_VERSION}_#{RUBY_PLATFORM}"
+          require NATIVE_EXTENSION
           return unless Coverage::LineCoverage.supported?
 
           Coverage::LineCoverage.start(
@@ -585,7 +589,7 @@ module Datadog
         end
 
         def load_datadog_cov!
-          require "datadog_ci_native.#{RUBY_VERSION}_#{RUBY_PLATFORM}"
+          require NATIVE_EXTENSION
 
           # A process can load the extension before datadog-ci and remove the constants it
           # defined, as the bootstrap of a covered child process does.

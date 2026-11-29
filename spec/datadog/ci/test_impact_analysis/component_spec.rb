@@ -488,6 +488,16 @@ RSpec.describe Datadog::CI::TestImpactAnalysis::Component do
   end
 
   describe "loading the coverage collector" do
+    it "requires the extension by a name that resolves to the loaded file, so a second require loads nothing" do
+      require "datadog_ci_native.#{RUBY_VERSION}_#{RUBY_PLATFORM}"
+
+      type, path = $LOAD_PATH.resolve_feature_path(described_class::NATIVE_EXTENSION)
+
+      expect(type).to eq(:so)
+      expect($LOADED_FEATURES).to include(path)
+      expect(require(described_class::NATIVE_EXTENSION)).to be(false)
+    end
+
     # As in a covered child process whose bootstrap loaded the extension before datadog-ci.
     context "when the extension is loaded but its coverage collector is not in datadog-ci's namespace" do
       let(:tests_skipping_enabled) { false }

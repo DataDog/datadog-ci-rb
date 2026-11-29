@@ -11,6 +11,8 @@ module Datadog
 
         NO_CONTEXT_IDS: Array[String]
 
+        NATIVE_EXTENSION: String
+
         @enabled: bool
         @test_skipping_enabled: bool
         @code_coverage_enabled: bool

@@ -75,7 +75,7 @@ RSpec.describe Datadog::CI::Contrib::FileAccess::Integration do
 
   it "does not install file hooks when the native extension cannot load" do
     allow(component).to receive(:require)
-      .with("datadog_ci_native.#{RUBY_VERSION}_#{RUBY_PLATFORM}").and_raise(LoadError, "extension unavailable")
+      .with(Datadog::CI::TestImpactAnalysis::Component::NATIVE_EXTENSION).and_raise(LoadError, "extension unavailable")
     expect(patcher).not_to receive(:patch)
     expect(Datadog.logger).to receive(:error).with(/extension unavailable/)
     start_session
