@@ -2779,7 +2779,10 @@ static VALUE line_collector_start(VALUE self, VALUE root, VALUE ignored_paths) {
     st.compile_hook_installed = true;
   }
   if (start_mode == START_LAZY) {
-    if (repository_feature_loaded()) arm_lazily("start");
+    /* Tests live in repository files, so no test runs before one compiles. Repository files
+     * loaded before the start, such as a version file a gemspec requires, are armed and
+     * credited when the first repository file compiles. */
+    diag_log("lazy-deferred repository_feature_loaded=%d", repository_feature_loaded() ? 1 : 0);
     st.stats.discovery_seconds = now_seconds() - started_at;
     return Qtrue;
   }
