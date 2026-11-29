@@ -36,7 +36,9 @@
  * Code compiled by YJIT never runs trace instructions, so it would ignore re-armed
  * sites. From the first context on, while YJIT is on, every pc where YJIT can enter a
  * repository iseq holds a trace instruction (a guard), which keeps repository code
- * interpreted. Stopping the collector leaves the guards in place.
+ * interpreted. Stopping the collector leaves the guards in place. Enabling a TracePoint
+ * for a target makes YJIT throw away all the code it compiled, so the public-line route
+ * never enables one while YJIT is on: it moves to the global trap hook instead.
  *
  * Contexts reach other threads and fibers through fiber storage (Ruby 3.2+), which
  * Ruby copies into every thread and fiber a context creates.
@@ -799,8 +801,9 @@ static inline bool public_line_p(void) { return start_mode == START_PUBLIC_LINE;
 static inline bool local_traps_p(void) { return start_mode == START_LOCAL_HOOKS || start_mode == START_PUBLIC_LINE; }
 /* The lazy start's deferred part ran. */
 static bool lazy_armed = false;
-/* "public-line-fallback": public-line until another hook could see the line events it adds,
- * then the global trap hook for the rest of the process. */
+/* "public-line-fallback": public-line until another hook could see the line events it adds, or
+ * until it would enable a TracePoint while YJIT is on, then the global trap hook for the rest of
+ * the process. */
 static bool public_line_fallback = false;
 static const char *fallback_reason = NULL;
 static double fallback_seconds = 0;
@@ -1645,11 +1648,20 @@ static void free_kept_original(iseq_record_t *record) {
   record->original_kept = false;
 }
 
+static void switch_to_global_trap(const char *reason);
+
 /* Enables a TracePoint for the trap event on `top` and everything nested in it, once arm_tree
  * armed the records from `first_record` on. Ruby traces every instruction that a flagged
  * entry covers; the ones that are not sites are put back, as arm_iseq does. */
 static void attach_local_trap(const rb_iseq_t *top, size_t first_record) {
-  if (!local_traps_p() || first_record >= st.record_count) return;
+  if (first_record >= st.record_count) return;
+  if (public_line_fallback && public_line_p() && yjit_enabled()) switch_to_global_trap("YJIT on at a new tree");
+  if (!local_traps_p()) {
+    /* The global trap hook dispatches these records. When the switch above armed them, this
+     * frees the decoded instructions that arm_iseq kept for the TracePoint. */
+    for (size_t r = first_record; r < st.record_count; r++) free_kept_original(&st.records[r]);
+    return;
+  }
   size_t count = st.record_count - first_record;
   VALUE **before = calloc(count, sizeof(VALUE *));
   if (!before) {
@@ -1705,7 +1717,6 @@ static void attach_local_trap(const rb_iseq_t *top, size_t first_record) {
   }
 }
 
-static void switch_to_global_trap(const char *reason);
 static bool observer_hook_p(const rb_execution_context_t *ec);
 
 static void on_script_compiled(VALUE data, const rb_trace_arg_t *trace_arg) {
@@ -3111,10 +3122,16 @@ static VALUE line_collector_start(VALUE self, VALUE root, VALUE ignored_paths) {
 
   prepare_state("start");
   read_start_mode();
-  if (public_line_fallback && public_line_p() && observer_hook_p(current_ec())) {
-    start_mode = START_FULL;
-    trap_event = TRAP_EVENT;
-    fallback_reason = "global line or thread hook at the start";
+  if (public_line_fallback && public_line_p()) {
+    if (observer_hook_p(current_ec())) {
+      fallback_reason = "global line or thread hook at the start";
+    } else if (yjit_enabled()) {
+      fallback_reason = "YJIT on at the start";
+    }
+    if (fallback_reason) {
+      start_mode = START_FULL;
+      trap_event = TRAP_EVENT;
+    }
   }
   log_start_mode();
   switch (start_mode) {

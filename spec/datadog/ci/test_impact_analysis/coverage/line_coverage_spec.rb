@@ -668,4 +668,82 @@ RSpec.describe Datadog::CI::TestImpactAnalysis::Coverage::LineCoverage do
       end
     end
   end
+
+  # Enabling a TracePoint for a target makes YJIT throw away all the code it compiled, so under
+  # YJIT the public-line route moves to the global trap hook instead of enabling one.
+  describe "under YJIT" do
+    let(:root) { File.realpath(Datadog::CI::Git::LocalRepository.root) }
+    let(:script) { File.join(__dir__, "fixtures", "line_coverage", "yjit_route.rb") }
+
+    before do
+      require "datadog_ci_native.#{RUBY_VERSION}_#{RUBY_PLATFORM}"
+      skip "per-test line coverage is not supported on this Ruby" unless described_class.supported?
+      skip "this Ruby has no YJIT" unless defined?(RubyVM::YJIT)
+
+      # So that the child does not load the bootstrap of child processes.
+      described_class.stop_collector
+    end
+
+    # In a child process, so that YJIT stays off in this process.
+    def run_script(directory, yjit, *ruby_options)
+      stdout, stderr, status = Open3.capture3(
+        {"RUBY_YJIT_ENABLE" => nil, "DIAG_LINE_COVERAGE_START" => nil},
+        RbConfig.ruby, *ruby_options, "-I", File.join(root, "lib"), script, root, directory, yjit
+      )
+      expect(status).to be_success, stderr
+      JSON.parse(stdout)
+    end
+
+    def expect_method_lines(tests, directory, file_counts)
+      prefix = File.join(directory.delete_prefix(File.join(root, "")), "")
+      tests.zip(file_counts).each do |lines, file_count|
+        file_count.times do |index|
+          expect(lines.fetch("#{prefix}route_#{index}.rb")).to include(3, 4, 5)
+        end
+      end
+    end
+
+    it "keeps the public-line route while YJIT stays off" do
+      Dir.mktmpdir("lc", root) do |directory|
+        output = run_script(directory, "off")
+
+        expect(output.fetch("route before")).to eq(["public-line", nil])
+        expect(output.fetch("route after")).to eq(["public-line", nil])
+        expect(output.fetch("TracePoints during the loads")).to eq(10)
+        expect_method_lines(output.fetch("tests"), directory, [1, 11])
+      end
+    end
+
+    it "moves to the global trap hook at the first tree it arms once YJIT is on, with the same lines" do
+      skip "Ruby turns YJIT on at runtime from 3.3 on" unless RubyVM::YJIT.respond_to?(:enable)
+
+      Dir.mktmpdir("lc", root) do |directory|
+        off = run_script(directory, "off")
+        enabled = run_script(directory, "enable", "--yjit-disable")
+
+        expect(enabled.fetch("route before")).to eq(["public-line", nil])
+        expect(enabled.fetch("route after")).to eq(["full", "YJIT on at a new tree"])
+        expect(enabled.fetch("TracePoints before the loads")).to be >= 1
+        expect(enabled.fetch("TracePoints during the loads")).to eq(0)
+        expect(enabled.fetch("tests")).to eq(off.fetch("tests"))
+        expect_method_lines(enabled.fetch("tests"), directory, [1, 11])
+        invalidations = enabled.fetch("full invalidations during the loads")
+        # Ruby 3.3 and 3.4 do not count them. One TracePoint per loaded file would make ten.
+        expect(invalidations).to be <= 2 unless invalidations.nil?
+      end
+    end
+
+    it "starts on the global trap hook when YJIT is on at the start, with the same lines" do
+      Dir.mktmpdir("lc", root) do |directory|
+        off = run_script(directory, "off")
+        started = run_script(directory, "start", "--yjit")
+
+        expect(started.fetch("route before")).to eq(["full", "YJIT on at the start"])
+        expect(started.fetch("route after")).to eq(["full", "YJIT on at the start"])
+        expect(started.values_at("TracePoints before the loads", "TracePoints during the loads")).to eq([0, 0])
+        expect(started.fetch("tests")).to eq(off.fetch("tests"))
+        expect_method_lines(started.fetch("tests"), directory, [1, 11])
+      end
+    end
+  end
 end
