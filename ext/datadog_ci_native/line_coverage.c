@@ -144,6 +144,7 @@ typedef struct {
   uint32_t site_count;
   uint32_t first_guard;
   uint32_t guard_count;
+  bool original_kept;  /* arm_iseq left its decoded instructions for attach_local_trap */
   long guards_checked; /* serial of the context whose opening last checked the guards */
 } iseq_record_t;
 
@@ -1111,6 +1112,12 @@ static void arm_iseq(const rb_iseq_t *iseq, long file, bool initialiser, pending
   st.record_count++;
   st.stats.iseqs_armed++;
   if (st.yjit_guarded) guard_iseq(record);
+  /* Enabling a TracePoint for a target decodes each iseq of the tree, unless it is decoded
+   * already, and keeps the result; attach_local_trap reads it, then frees it. */
+  if (local_traps_p() && !had_original) {
+    record->original_kept = true;
+    return;
+  }
 
 done:
   if (!had_original) ISEQ_ORIGINAL_ISEQ_CLEAR(iseq);
@@ -1622,6 +1629,12 @@ static VALUE enable_for_target(VALUE pair) {
   return rb_funcallv_kw(RARRAY_AREF(pair, 1), id_enable, 1, &options, RB_PASS_KEYWORDS);
 }
 
+static void free_kept_original(iseq_record_t *record) {
+  if (!record->original_kept) return;
+  ISEQ_ORIGINAL_ISEQ_CLEAR(record->iseq);
+  record->original_kept = false;
+}
+
 /* Enables a TracePoint for the trap event on `top` and everything nested in it, once arm_tree
  * armed the records from `first_record` on. Ruby traces every instruction that a flagged
  * entry covers; the ones that are not sites are put back, as arm_iseq does. */
@@ -1631,6 +1644,7 @@ static void attach_local_trap(const rb_iseq_t *top, size_t first_record) {
   VALUE **before = calloc(count, sizeof(VALUE *));
   if (!before) {
     st.stats.allocation_failures++;
+    for (size_t r = first_record; r < st.record_count; r++) free_kept_original(&st.records[r]);
     return;
   }
   for (size_t r = 0; r < count; r++) {
@@ -1652,7 +1666,7 @@ static void attach_local_trap(const rb_iseq_t *top, size_t first_record) {
   }
 
   for (size_t r = 0; r < count; r++) {
-    const iseq_record_t *record = &st.records[first_record + r];
+    iseq_record_t *record = &st.records[first_record + r];
     const struct rb_iseq_constant_body *body = ISEQ_BODY(record->iseq);
     VALUE *encoded = (VALUE *)body->iseq_encoded;
     if (before[r]) {
@@ -1668,6 +1682,7 @@ static void attach_local_trap(const rb_iseq_t *top, size_t first_record) {
       }
       if (!had_original) ISEQ_ORIGINAL_ISEQ_CLEAR(record->iseq);
     }
+    free_kept_original(record);
     free(before[r]);
   }
   free(before);
