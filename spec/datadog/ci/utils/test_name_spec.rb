@@ -101,6 +101,28 @@ RSpec.describe Datadog::CI::Utils::TestName do
         .to eq("is expected to eq HASH")
     end
 
+    it "normalizes collection literals with 300 characters between delimiters" do
+      expect(described_class.normalize("[1#{" " * 299}]"))
+        .to eq("ARRAY")
+      expect(described_class.normalize("{a:#{" " * 298}}"))
+        .to eq("HASH")
+    end
+
+    it "preserves collection literals with more than 300 characters between delimiters" do
+      array = "[1#{" " * 300}]"
+      hash = "{a:#{" " * 299}}"
+
+      expect(described_class.normalize(array)).to eq(array)
+      expect(described_class.normalize(hash)).to eq(hash)
+    end
+
+    it "normalizes inner collections when the outer collection exceeds the limit" do
+      expect(described_class.normalize("[#{" " * 301}[1]]"))
+        .to eq("[#{" " * 301}ARRAY]")
+      expect(described_class.normalize("{#{" " * 301}{a: 1}}"))
+        .to eq("{#{" " * 301}HASH}")
+    end
+
     it "does not normalize human labels that only look a little like Ruby literals" do
       expect(described_class.normalize("feature flag [beta] is enabled"))
         .to eq("feature flag [beta] is enabled")

@@ -59,6 +59,20 @@ Benchmark.bm(32) do |benchmark|
 
     allocations[label] = GC.stat(:total_allocated_objects) - alloc_before
   end
+
+  [1_000, 10_000, 100_000].each do |size|
+    {
+      "array" => "[#{" " * size}x]",
+      "hash" => "{#{" " * size}x}"
+    }.each do |kind, name|
+      benchmark.report("test_name.normalize #{kind} #{size}") do
+        3.times do
+          normalized = Datadog::CI::Utils::TestName.normalize(name)
+          raise "changed an oversized #{kind}" unless normalized == name
+        end
+      end
+    end
+  end
 end
 
 puts

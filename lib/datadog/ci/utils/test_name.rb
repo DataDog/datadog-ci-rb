@@ -60,8 +60,8 @@ module Datadog
 
         NEEDS_NORMALIZATION_PATTERN = /#<|[(\[{]|\.\.|\d{4}/.freeze
         FOUR_DIGITS_PATTERN = /\d{4}/.freeze
-        ARRAY_LITERAL_MATCH_PATTERN = /\[(?=\s*(?:\]|[^\[\]\n]*,|(?:"|'|:|-?\d|true\b|false\b|nil\b|#<|\[|\{)))[^\[\]\n]{0,300}\]/.freeze
-        HASH_LITERAL_MATCH_PATTERN = /\{(?=\s*\}|[^{}\n]*=>|(?:[^{}\n]*,)?\s*(?:"[^"}\n]+"|'[^'}\n]+'|:[a-zA-Z_]\w*|[a-zA-Z_]\w*)\s*:)[^{}\n]{0,300}\}/.freeze
+        ARRAY_LITERAL_MATCH_PATTERN = /\[(?=[^\[\]\n]{0,300}\])(?=\s*(?:\]|[^\[\]\n]*,|(?:"|'|:|-?\d|true\b|false\b|nil\b|#<|\[|\{)))[^\[\]\n]{0,300}\]/.freeze
+        HASH_LITERAL_MATCH_PATTERN = /\{(?=[^{}\n]{0,300}\})(?=\s*\}|[^{}\n]*=>|(?:[^{}\n]*,)?\s*(?:"[^"}\n]+"|'[^'}\n]+'|:[a-zA-Z_]\w*|[a-zA-Z_]\w*)\s*:)[^{}\n]{0,300}\}/.freeze
 
         def self.normalize(name)
           return name unless name.is_a?(String)
