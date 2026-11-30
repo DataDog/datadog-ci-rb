@@ -50,8 +50,8 @@ module Datadog
           \b
         /x.freeze
         RANGE_PATTERN = /
+          (^|[^\w.])
           (?=[-\dDT:"'])
-          (?<![\w.])
           (?:-?\d+(?:\.\d+)?|DATE|TIME|:[a-zA-Z_]\w*|"[^"]*"|'[^']*')
           \s*\.{2,3}\s*
           (?:-?\d+(?:\.\d+)?|DATE|TIME|:[a-zA-Z_]\w*|"[^"]*"|'[^']*')
@@ -60,8 +60,10 @@ module Datadog
 
         NEEDS_NORMALIZATION_PATTERN = /#<|[(\[{]|\.\.|\d{4}/.freeze
         FOUR_DIGITS_PATTERN = /\d{4}/.freeze
-        ARRAY_LITERAL_MATCH_PATTERN = /\[(?=[^\[\]\n]{0,300}\])(?=\s*(?:\]|[^\[\]\n]*,|(?:"|'|:|-?\d|true\b|false\b|nil\b|#<|\[|\{)))[^\[\]\n]{0,300}\]/.freeze
-        HASH_LITERAL_MATCH_PATTERN = /\{(?=[^{}\n]{0,300}\})(?=\s*\}|[^{}\n]*=>|(?:[^{}\n]*,)?\s*(?:"[^"}\n]+"|'[^'}\n]+'|:[a-zA-Z_]\w*|[a-zA-Z_]\w*)\s*:)[^{}\n]{0,300}\}/.freeze
+        # Ruby 2.7 keeps leading NUL bytes when non-whitespace follows.
+        LEADING_WHITESPACE = ("\0a".strip == "a") ? '[\s\0]*' : '\s*'
+        ARRAY_LITERAL_MATCH_PATTERN = /\[(?=[^\[\]\n]{0,300}\])(?=[\s\0]*\]|[^\[\]\n]*,|#{LEADING_WHITESPACE}(?:"|'|:|-?\d|true\b|false\b|nil\b|#<|\[|\{))[^\[\]\n]{0,300}\]/.freeze
+        HASH_LITERAL_MATCH_PATTERN = /\{(?=[^{}\n]{0,300}\})(?=[\s\0]*\}|[^{}\n]*=>|(?:#{LEADING_WHITESPACE}|[^{}\n]*,\s*)(?:"[^"}\n]+"|'[^'}\n]+'|:[a-zA-Z_]\w*|[a-zA-Z_]\w*)\s*:)[^{}\n]{0,300}\}/.freeze
 
         def self.normalize(name)
           return name unless name.is_a?(String)
@@ -110,7 +112,7 @@ module Datadog
           end
 
           if normalized.include?("..")
-            normalized.gsub!(RANGE_PATTERN, "RANGE")
+            normalized.gsub!(RANGE_PATTERN, '\1RANGE')
           end
 
           normalized

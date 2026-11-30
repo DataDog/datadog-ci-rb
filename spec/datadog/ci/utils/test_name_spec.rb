@@ -87,6 +87,12 @@ RSpec.describe Datadog::CI::Utils::TestName do
         .to eq("is expected to eq RANGE")
     end
 
+    it "preserves the boundary consumed by a preceding range" do
+      expect(described_class.normalize('"a".."z":a...:z')).to eq("RANGE:a...:z")
+      expect(described_class.normalize('"a".."z""a".."z"')).to eq('RANGE"a".."z"')
+      expect(described_class.normalize('"a".."z" :a...:z')).to eq("RANGE RANGE")
+    end
+
     it "normalizes array values" do
       expect(described_class.normalize("is expected to eq [1, 2, 3]"))
         .to eq("is expected to eq ARRAY")
@@ -99,6 +105,25 @@ RSpec.describe Datadog::CI::Utils::TestName do
         .to eq("is expected to eq HASH")
       expect(described_class.normalize("is expected to eq {user_id: 1}"))
         .to eq("is expected to eq HASH")
+    end
+
+    it "uses String#strip whitespace rules for collection literals" do
+      strips_leading_nul = "\0a".strip == "a"
+      array = "[ \0true\0 ]"
+      hash = "{ \0a: 1\0 }"
+      quoted_hash = "{ \0\"a\": 1\0 }"
+
+      expect(described_class.normalize("[\0]")).to eq("ARRAY")
+      expect(described_class.normalize("{\0}")).to eq("HASH")
+      expect(described_class.normalize(array)).to eq(strips_leading_nul ? "ARRAY" : array)
+      expect(described_class.normalize(hash)).to eq(strips_leading_nul ? "HASH" : hash)
+      expect(described_class.normalize(quoted_hash)).to eq(strips_leading_nul ? "HASH" : quoted_hash)
+    end
+
+    it "preserves NUL bytes inside human labels" do
+      expect(described_class.normalize("[\0beta\0]")).to eq("[\0beta\0]")
+      expect(described_class.normalize("{foo,\0bar: 1}")).to eq("{foo,\0bar: 1}")
+      expect(described_class.normalize("{a\0: 1}")).to eq("{a\0: 1}")
     end
 
     it "normalizes collection literals with 300 characters between delimiters" do
