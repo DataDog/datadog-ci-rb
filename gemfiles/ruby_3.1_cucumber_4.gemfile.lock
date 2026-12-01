@@ -1,6 +1,6 @@
 GIT
   remote: https://github.com/DataDog/dd-trace-rb.git
-  revision: 94e716dfcb9da5d70211f27e368676f04a33e843
+  revision: a4adbc43aa8d689824be4634ba0bc38dd222346c
   branch: master
   specs:
     datadog (2.50.0.dev)
@@ -126,7 +126,7 @@ GEM
       middleware
       thor
       thread_safe
-    psych (5.5.0)
+    psych (5.5.1)
       date
       stringio
     public_suffix (6.0.2)
