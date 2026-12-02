@@ -26,7 +26,9 @@ module RSpec::Core::Example
 
   attr_reader reporter: untyped
 
-  def run: () -> untyped
+  def run: (?untyped example_group_instance, ?untyped reporter) -> untyped
+  def inspect_output: () -> String
+  def example_group: () -> untyped
   def execution_result: () -> untyped
   def metadata: () -> untyped
   def description: () -> String
