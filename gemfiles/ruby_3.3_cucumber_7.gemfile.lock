@@ -1,12 +1,12 @@
 GIT
   remote: https://github.com/DataDog/dd-trace-rb.git
-  revision: a4adbc43aa8d689824be4634ba0bc38dd222346c
+  revision: 4f69e4f54e8241dc55564d747de6f3fdb153cfd7
   branch: master
   specs:
     datadog (2.50.0.dev)
       cgi
       datadog-ruby_core_source (~> 3.5, >= 3.5.6)
-      libdatadog (~> 49.0.0.1.1)
+      libdatadog (~> 51.0.1.0.0)
       libddwaf (~> 2.0.1.0.1)
       logger
       msgpack
@@ -82,9 +82,9 @@ GEM
       prism (>= 1.3.0)
       rdoc (>= 4.0.0)
       reline (>= 0.4.2)
-    libdatadog (49.0.0.1.1-aarch64-linux)
-    libdatadog (49.0.0.1.1-arm64-darwin)
-    libdatadog (49.0.0.1.1-x86_64-linux)
+    libdatadog (51.0.1.0.0-aarch64-linux)
+    libdatadog (51.0.1.0.0-arm64-darwin)
+    libdatadog (51.0.1.0.0-x86_64-linux)
     libddwaf (2.0.1.0.1-aarch64-linux)
       ffi (~> 1.0)
     libddwaf (2.0.1.0.1-arm64-darwin)
