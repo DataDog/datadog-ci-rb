@@ -39,7 +39,6 @@ RSpec.describe "Browser tests with cuprite" do
       cookies: cookies_spy,
       options: browser_options,
       version: instance_double(Ferrum::Browser::VersionInfo, product: "mockversion"),
-      reset: nil,
       quit: nil
     )
   end
@@ -84,6 +83,7 @@ RSpec.describe "Browser tests with cuprite" do
     FileUtils.cp(steps_file_definition_path, steps_file_for_run_path)
 
     allow(browser_class).to receive(:new).and_return(browser)
+    allow(browser).to receive(:reset) unless uses_ferrum_pages
     if uses_ferrum_pages
       page_handler = nil
       prepared = false
