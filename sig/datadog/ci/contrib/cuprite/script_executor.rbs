@@ -3,9 +3,9 @@ module Datadog
     module Contrib
       module Cuprite
         class ScriptExecutor
-          @ferrum_browser: Ferrum::Browser
+          @target: Ferrum::Browser | Ferrum::Page
 
-          def initialize: (Ferrum::Browser ferrum_browser) -> void
+          def initialize: (Ferrum::Browser | Ferrum::Page target) -> void
 
           def execute_script: (String script) -> Object
         end

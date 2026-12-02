@@ -19,21 +19,28 @@ RSpec.describe "Browser tests with cuprite" do
   let(:cookies_spy) { instance_spy(Ferrum::Cookies) }
   let(:browser_options) { Ferrum::Browser::Options.new }
   let(:visit_result) { Object.new }
+  let(:browser_class) { defined?(Capybara::Cuprite::Browser) ? Capybara::Cuprite::Browser : Ferrum::Browser }
+  let(:uses_ferrum_pages) { Capybara::Cuprite::Driver.method_defined?(:current_page) }
+  let(:navigation_target) { uses_ferrum_pages ? page : browser }
+  let(:script_target) { uses_ferrum_pages ? page : browser }
+  let(:url_methods) { [:current_url, :url].select { |method| browser_class.method_defined?(method) } }
   let(:navigation_methods) do
-    [:visit, :goto, :go_to].select { |method| Capybara::Cuprite::Browser.method_defined?(method) }
+    target_class = uses_ferrum_pages ? Ferrum::Page : browser_class
+    [:visit, :goto, :go_to, :go_to!].select { |method| target_class.method_defined?(method) }
+  end
+  let(:frame) { instance_double(Ferrum::Frame) }
+  let(:page) do
+    instance_double(Ferrum::Page, url: current_url, target_id: "page", main_frame: frame, on: nil, execute: nil,
+      resize: nil, set_viewport: nil)
   end
   let(:browser) do
     instance_double(
-      Capybara::Cuprite::Browser,
-      :cookies => cookies_spy,
-      :current_url => current_url,
-      :options => browser_options,
-      :version => instance_double(Ferrum::Browser::VersionInfo, product: "mockversion"),
-      :raise_on_unhandled_modal= => nil,
-      :url_blacklist= => nil,
-      :url_whitelist= => nil,
-      :reset => nil,
-      :quit => nil
+      browser_class,
+      cookies: cookies_spy,
+      options: browser_options,
+      version: instance_double(Ferrum::Browser::VersionInfo, product: "mockversion"),
+      reset: nil,
+      quit: nil
     )
   end
 
@@ -70,24 +77,51 @@ RSpec.describe "Browser tests with cuprite" do
 
   # spies
   let(:executed_scripts) { [] }
+  let(:script_result) { true }
   let(:visited_urls) { [] }
 
   before do
     FileUtils.cp(steps_file_definition_path, steps_file_for_run_path)
 
-    allow(Capybara::Cuprite::Browser).to receive(:new).and_return(browser)
-    allow(browser).to receive(:evaluate) do |script|
-      executed_scripts << script
-      true
+    allow(browser_class).to receive(:new).and_return(browser)
+    if uses_ferrum_pages
+      page_handler = nil
+      prepared = false
+      allow(browser).to receive(:on_page) do |&handler|
+        page_handler = handler
+        prepared = false
+      end
+      allow(browser).to receive(:page) do
+        unless prepared
+          page_handler.call(page)
+          prepared = true
+        end
+        page
+      end
+      contexts = instance_double(Ferrum::Contexts)
+      allow(browser).to receive(:contexts).and_return(contexts)
+      allow(contexts).to receive(:reset) do
+        prepared = false
+        allow(page).to receive(:url).and_return(reset_url) if reset_url
+      end
+    else
+      url_methods.each { |method| allow(browser).to receive(method).and_return(current_url) }
+      [:raise_on_unhandled_modal=, :url_blacklist=, :url_whitelist=].each do |method|
+        allow(browser).to receive(method) if browser_class.method_defined?(method)
+      end
     end
-    if reset_url
+    allow(script_target).to receive(:evaluate) do |script|
+      executed_scripts << script
+      script_result
+    end
+    if reset_url && !uses_ferrum_pages
       allow(browser).to receive(:reset) do
-        allow(browser).to receive(:current_url).and_return(reset_url)
+        url_methods.each { |method| allow(browser).to receive(method).and_return(reset_url) }
       end
     end
     allow(browser).to receive(:base_url=)
     navigation_methods.each do |method|
-      allow(browser).to receive(method) do |url|
+      allow(navigation_target).to receive(method) do |url|
         visited_urls << url
         visit_result
       end
@@ -134,6 +168,17 @@ RSpec.describe "Browser tests with cuprite" do
     expect(first_test_span).to have_test_tag(:is_rum_active, "true")
   end
 
+  context "when RUM is inactive" do
+    let(:script_result) { false }
+
+    it "preserves the script result and skips the RUM stop script" do
+      rum_active = Datadog::CI::Ext::RUM::SCRIPT_IS_RUM_ACTIVE
+      expect(executed_scripts).to eq(["(function() {\n#{rum_active}\n})()"] * 2)
+      expect(first_test_span).not_to have_test_tag(:is_rum_active)
+      expect(cookies_spy).to have_received(:remove).twice
+    end
+  end
+
   context "when the browser name is configured" do
     let(:browser_options) { Ferrum::Browser::Options.new(browser_name: "chromium") }
 
@@ -171,7 +216,7 @@ RSpec.describe "Browser tests with cuprite" do
     let(:driver) { Capybara::Cuprite::Driver.new(nil) }
 
     it "skips RUM teardown when the driver has never used a browser" do
-      expect(browser).not_to receive(:evaluate)
+      expect(script_target).not_to receive(:evaluate)
 
       driver.quit
     end
@@ -186,8 +231,9 @@ RSpec.describe "Browser tests with cuprite" do
     it "preserves exceptions from the underlying driver" do
       driver.browser
       failure = StandardError.new("browser operation failed")
-      navigation_methods.each { |method| allow(browser).to receive(method).and_raise(failure) }
-      allow(browser).to receive(:reset).and_raise(failure)
+      navigation_methods.each { |method| allow(navigation_target).to receive(method).and_raise(failure) }
+      reset_target = uses_ferrum_pages ? browser.contexts : browser
+      allow(reset_target).to receive(:reset).and_raise(failure)
       allow(browser).to receive(:quit).and_raise(failure)
 
       expect { driver.visit(current_url) }.to raise_error { |error| expect(error).to equal(failure) }
@@ -197,10 +243,10 @@ RSpec.describe "Browser tests with cuprite" do
 
     it "resets and quits the driver when RUM instrumentation fails" do
       driver.browser
-      allow(browser).to receive(:evaluate).and_raise(StandardError, "script failed")
+      allow(script_target).to receive(:evaluate).and_raise(StandardError, "script failed")
       expect(Datadog.logger).to receive(:warn).with(/during reset!.*script failed/)
       expect(Datadog.logger).to receive(:warn).with(/during quit.*script failed/)
-      expect(browser).to receive(:reset)
+      expect(uses_ferrum_pages ? browser.contexts : browser).to receive(:reset)
       quit_result = Object.new
       expect(browser).to receive(:quit).and_return(quit_result)
 

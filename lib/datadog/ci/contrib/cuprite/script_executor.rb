@@ -5,12 +5,12 @@ module Datadog
     module Contrib
       module Cuprite
         class ScriptExecutor
-          def initialize(ferrum_browser)
-            @ferrum_browser = ferrum_browser
+          def initialize(target)
+            @target = target
           end
 
           def execute_script(script)
-            @ferrum_browser.evaluate("(function() {\n#{script}\n})()")
+            @target.evaluate("(function() {\n#{script}\n})()")
           end
         end
       end

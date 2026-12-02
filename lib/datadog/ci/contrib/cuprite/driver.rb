@@ -58,7 +58,7 @@ module Datadog
               browser.cookies.set(
                 name: CI::Ext::RUM::COOKIE_TEST_EXECUTION_ID,
                 value: active_test.trace_id.to_s,
-                domain: URI.parse(browser.current_url).host
+                domain: URI.parse(current_url).host
               )
 
               # set the test type to browser
@@ -86,10 +86,10 @@ module Datadog
               return unless active_browser && datadog_configuration[:enabled]
 
               Datadog.logger.debug("[Cuprite] Driver #{event} event")
-              executor = ScriptExecutor.new(active_browser)
+              executor = ScriptExecutor.new(respond_to?(:current_page) ? current_page : active_browser)
               Utils::RUM.stop_rum_session(executor, rum_flush_wait_millis: datadog_configuration[:rum_flush_wait_millis])
 
-              domain = URI.parse(active_browser.current_url).host
+              domain = URI.parse(current_url).host
               return unless domain
 
               Datadog.logger.debug("[Cuprite] Deleting Datadog cookie")
