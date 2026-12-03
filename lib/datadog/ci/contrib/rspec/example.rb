@@ -26,7 +26,7 @@ module Datadog
             # Main entry points
             # ============================================
 
-            def run(example_group_instance, reporter)
+            def run(*args)
               return super unless datadog_tracing_enabled?
 
               @datadog_test_tracing_component = test_tracing_component
@@ -38,6 +38,9 @@ module Datadog
 
               # we keep track of the last test failure if we encounter any
               test_failure = nil
+
+              example_group_instance, run_reporter = args
+              first_attempt = true
 
               test_retries_component.with_retries do
                 test_tracing_component.trace_test(
@@ -58,7 +61,12 @@ module Datadog
                   # before each run remove any previous exception
                   @exception = nil
 
-                  result = super
+                  # Give each retry a fresh example group instance, as RSpec does for every example,
+                  # so instance variables set by one attempt do not leak into the next.
+                  example_group_instance = datadog_new_example_group_instance unless first_attempt
+                  first_attempt = false
+
+                  result = super(example_group_instance, run_reporter)
 
                   # When test job is canceled and RSpec is quitting we don't want to report the last test
                   # before RSpec context unwinds. This test might have some unrelated errors that we don't want to
@@ -79,7 +87,7 @@ module Datadog
 
               # after retries are done, we must report the test to RSpec
               @skip_reporting = false
-              finish(reporter)
+              finish(run_reporter)
             ensure
               @datadog_test_tracing_component = nil
             end
@@ -233,6 +241,14 @@ module Datadog
                 span&.failed!(exception: exception) if exception && exception != exception_before_hooks
                 result
               end
+            end
+
+            # Mirrors how RSpec::Core::ExampleGroup.run_examples builds an instance for each example.
+            def datadog_new_example_group_instance
+              # rspec-core < 3.2 has neither Example#inspect_output nor an ExampleGroup#initialize argument
+              instance = respond_to?(:inspect_output) ? example_group.new(inspect_output) : example_group.new
+              example_group.set_ivars(instance, example_group.before_context_ivars)
+              instance
             end
 
             def datadog_tracing_enabled?
