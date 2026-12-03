@@ -13,12 +13,13 @@ RSpec.describe "RSpec reporting compatibility" do
         stdout, stderr, status = Open3.capture3(
           RbConfig.ruby, File.expand_path("fixtures/rspec_reporting.rb", __dir__), mode, report_path, spans_path
         )
-        expect(status.exitstatus).to eq(exit_code), "#{stdout}\n#{stderr}"
-        expect(File.exist?(spans_path)).to eq(true), "#{stdout}\n#{stderr}"
+        report = File.exist?(report_path) ? JSON.parse(File.read(report_path)) : {}
+        diagnostics = "#{stdout}\n#{stderr}\n#{JSON.pretty_generate(report)}"
+        expect(status.exitstatus).to eq(exit_code), diagnostics
+        expect(File.exist?(spans_path)).to eq(true), diagnostics
 
-        report = JSON.parse(File.read(report_path))
         attempts = {"recovery" => 6, "retries" => 9}.fetch(mode, count)
-        expect(report.fetch("summary").values_at("example_count", "failure_count", "pending_count")).to eq([attempts, failures, 2])
+        expect(report.fetch("summary").values_at("example_count", "failure_count", "pending_count")).to eq([attempts, failures, 2]), diagnostics
         expect(report.fetch("examples").map { |example| example.fetch("description") }.uniq.size).to eq(count)
 
         data = JSON.parse(File.read(spans_path))
