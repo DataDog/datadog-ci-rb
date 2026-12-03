@@ -48,7 +48,11 @@ module Datadog
               result = nil
 
               test_retries_component.with_retries do
+                previous_result = result
                 result = old_run_one_method(klass, method_name)
+                if previous_result && result.skipped? && !previous_result.passed? && !previous_result.skipped?
+                  result = previous_result
+                end
               end
 
               # get the current test suite and mark this method as done, so we can check if all tests were executed
