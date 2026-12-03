@@ -31,6 +31,8 @@ module Datadog
 
       def all_executions_passed?: (test_id) -> bool
 
+      def all_executions_skipped?: (test_id) -> bool
+
       def set_expected_tests!: (Enumerable[String] tests) -> void
 
       def expected_test_done!: (String test_name) -> void

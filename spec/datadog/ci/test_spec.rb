@@ -827,6 +827,8 @@ RSpec.describe Datadog::CI::Test do
     context "when status is skip" do
       let(:status) { Datadog::CI::Ext::Test::Status::SKIP }
 
+      before { allow(test_suite).to receive(:all_executions_skipped?).and_return(true) }
+
       it "persists final status as skip" do
         expect(tracer_span).to receive(:set_tag).with(
           Datadog::CI::Ext::Test::TAG_FINAL_STATUS,
@@ -1086,6 +1088,34 @@ RSpec.describe Datadog::CI::Test, "retry history" do
     passed ? test.passed! : test.failed!
     test.finish
     test
+  end
+
+  {failed: "fail", passed: "pass", skipped: "skip"}.each do |initial_status, final_status|
+    it "reports #{final_status} after #{initial_status} then skip" do
+      initial = test_tracing.trace_test("mixed result", "suite")
+      initial.public_send("#{initial_status}!")
+      initial.finish
+      Datadog.send(:components).test_retries.reset_retries!
+      last = test_tracing.trace_test("mixed result", "suite")
+      last.skipped!
+      last.finish
+
+      expect(last.get_tag("test.final_status")).to eq(final_status)
+    end
+  end
+
+  it "suppresses a quarantined failure before a skipped retry" do
+    initial = test_tracing.trace_test("quarantined", "suite")
+    initial.failed!
+    initial.finish
+    Datadog.send(:components).test_retries.reset_retries!
+    last = test_tracing.trace_test("quarantined", "suite")
+    allow(last).to receive(:should_quarantine?).and_return(true)
+    last.skipped!
+    last.finish
+
+    expect(last.get_tag("test.final_status")).to eq("pass")
+    expect(last.all_executions_failed?).to be false
   end
 
   shared_examples "independent declarations" do

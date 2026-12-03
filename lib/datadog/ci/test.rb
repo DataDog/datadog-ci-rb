@@ -392,8 +392,7 @@ module Datadog
       end
 
       def compute_final_status(status)
-        # Skip status is always preserved
-        return status if status == Ext::Test::Status::SKIP
+        return status if status == Ext::Test::Status::SKIP && test_suite&.all_executions_skipped?(local_test_id) != false
 
         # attempt_to_fix takes precedence over quarantine/disabled flags:
         # any failure across attempts means the fix didn't work.

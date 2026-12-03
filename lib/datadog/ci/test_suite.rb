@@ -144,7 +144,7 @@ module Datadog
       def all_executions_failed?(test_id)
         synchronize do
           stats = @execution_stats_per_test[test_id]
-          stats && stats[Ext::Test::Status::FAIL] > 0 && stats[Ext::Test::Status::PASS] == 0
+          stats && stats[Ext::Test::Status::FAIL] > 0 && stats[Ext::Test::Status::PASS] == 0 && stats[Ext::Test::Status::SKIP] == 0
         end
       end
 
@@ -153,6 +153,13 @@ module Datadog
         synchronize do
           stats = @execution_stats_per_test[test_id]
           stats && stats[Ext::Test::Status::PASS] > 0 && stats[Ext::Test::Status::FAIL] == 0
+        end
+      end
+
+      def all_executions_skipped?(test_id)
+        synchronize do
+          stats = @execution_stats_per_test[test_id]
+          stats && stats[Ext::Test::Status::SKIP] > 0 && stats[Ext::Test::Status::PASS] == 0 && stats[Ext::Test::Status::FAIL] == 0
         end
       end
 
