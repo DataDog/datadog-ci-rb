@@ -7,7 +7,7 @@ module Datadog
 
           @attempts: Integer
 
-          @passed_once: bool
+          @retryable: bool
 
           def initialize: (max_attempts: Integer) -> void
 

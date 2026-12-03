@@ -7,8 +7,14 @@ RSpec.describe Datadog::CI::TestRetries::Driver::RetryFailed do
   describe "#should_retry?" do
     subject { driver.should_retry? }
 
+    context "when a retry skips" do
+      before { driver.record_retry(double(:test_span, passed?: false, failed?: false)) }
+
+      it { is_expected.to be false }
+    end
+
     context "when the test has not passed yet" do
-      let(:test_span) { double(:test_span, set_internal_tag: true, passed?: false) }
+      let(:test_span) { double(:test_span, set_internal_tag: true, passed?: false, failed?: true) }
 
       it { is_expected.to be true }
 
@@ -20,7 +26,7 @@ RSpec.describe Datadog::CI::TestRetries::Driver::RetryFailed do
     end
 
     context "when the test has passed" do
-      let(:test_span) { double(:test_span, set_internal_tag: true, passed?: true) }
+      let(:test_span) { double(:test_span, set_internal_tag: true, passed?: true, failed?: false) }
 
       before { driver.record_retry(test_span) }
 

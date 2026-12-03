@@ -8,9 +8,9 @@ module Datadog
           module ClassMethods : ::Minitest
             def init_plugins: (*untyped) -> (nil | untyped)
 
-            def run_one_method: (untyped klass, String method_name) -> untyped
+            def run_one_method: (untyped klass, String method_name) -> ::Minitest::Result
 
-            def old_run_one_method: (untyped klass, String method_name) -> untyped
+            def old_run_one_method: (untyped klass, String method_name) -> ::Minitest::Result
 
             def run: (?Array[String] args) -> bool?
 

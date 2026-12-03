@@ -1681,6 +1681,47 @@ RSpec.describe "RSpec instrumentation" do
     end
   end
 
+  [false, true].each do |dynamic_atr|
+    context "when a failed test skips its retry with dynamic ATR #{dynamic_atr}" do
+      include_context "CI mode activated" do
+        let(:integration_name) { :rspec }
+        let(:flaky_test_retries_enabled) { true }
+        let(:retry_failed_tests_max_attempts) { 2 }
+      end
+
+      before do
+        Datadog.configure do |configuration|
+          configuration.ci.dynamic_atr_enabled = dynamic_atr
+          configuration.ci.dynamic_atr_buckets = [2, 2, 2, 2, 2]
+        end
+      end
+
+      it "stops after the skip and preserves the original failure" do
+        attempts = 0
+        with_new_rspec_environment do
+          example_group = RSpec.describe "Skipped retry" do
+            it "fails then skips" do
+              attempts += 1
+              skip "retry skipped" if attempts > 1
+              raise "original failure"
+            end
+          end
+
+          options = ::RSpec::Core::ConfigurationOptions.new(%w[--pattern none])
+          output = StringIO.new
+          expect(::RSpec::Core::Runner.new(options).run(output, output)).to eq(1)
+          expect(example_group.examples.first.exception.message).to eq("original failure")
+        end
+
+        expect(test_spans.map { |span| span.get_tag("test.status") }).to eq(%w[fail skip])
+        expect(test_spans.last.get_tag("test.final_status")).to eq("fail")
+        expect(test_spans.last.get_tag("test.has_failed_all_retries")).to be_nil
+        expect(test_suite_spans.first).to have_fail_status
+        expect(test_session_span).to have_fail_status
+      end
+    end
+  end
+
   context "session with flaky spec and failed test retries enabled" do
     include_context "CI mode activated" do
       let(:integration_name) { :rspec }

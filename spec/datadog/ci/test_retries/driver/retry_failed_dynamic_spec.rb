@@ -113,6 +113,17 @@ RSpec.describe Datadog::CI::TestRetries::Driver::RetryFailedDynamic do
     end
   end
 
+  describe "#should_retry? when a retry skips" do
+    let(:retries_buckets) { [2, 2, 2, 2, 2] }
+
+    it "stops retrying" do
+      driver.record_duration(1.0)
+      driver.record_retry(double(:test_span, passed?: false, failed?: false))
+
+      expect(driver.should_retry?).to be false
+    end
+  end
+
   describe "#should_retry? ignoring flat retry count" do
     let(:retries_buckets) { [3, 1, 1, 1, 1] }
 

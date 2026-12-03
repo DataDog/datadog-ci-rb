@@ -2304,4 +2304,43 @@ RSpec.describe "Minitest instrumentation" do
       end
     end
   end
+
+  [false, true].each do |dynamic_atr|
+    context "when a failed Minitest test skips its retry with dynamic ATR #{dynamic_atr}" do
+      include_context "CI mode activated" do
+        let(:integration_name) { :minitest }
+        let(:flaky_test_retries_enabled) { true }
+        let(:retry_failed_tests_max_attempts) { 2 }
+      end
+
+      before do
+        Minitest::Runnable.reset
+        Datadog.configure do |configuration|
+          configuration.ci.dynamic_atr_enabled = dynamic_atr
+          configuration.ci.dynamic_atr_buckets = [2, 2, 2, 2, 2]
+        end
+      end
+
+      after { Minitest::Runnable.reset }
+
+      it "preserves the failing command result and original failure" do
+        attempts = 0
+        original_failure = Minitest::Assertion.new("original failure")
+        stub_const("SkippedRetryTest", Class.new(Minitest::Test) do
+          define_method(:test_failed_then_skipped) do
+            attempts += 1
+            skip "retry skipped" if attempts > 1
+            raise original_failure
+          end
+        end)
+
+        expect(Minitest.run([])).to be false
+        expect(test_spans.map { |span| span.get_tag("test.status") }).to eq(%w[fail skip])
+        expect(first_test_span.get_tag("error.message")).to eq(original_failure.message)
+        expect(test_spans.last.get_tag("test.final_status")).to eq("fail")
+        expect(test_suite_spans.first).to have_fail_status
+        expect(test_session_span).to have_fail_status
+      end
+    end
+  end
 end
