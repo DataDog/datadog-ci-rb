@@ -206,8 +206,10 @@ def self.with_timecop_gem(timecop_versions: 0)
   end
 end
 
-def self.with_cuprite_gem(cuprite_versions: 0, capybara_versions: 3)
+def self.with_cuprite_gem(cuprite_versions: 0..1, capybara_versions: 3)
   Array(cuprite_versions).each do |cuprite_v|
+    next if cuprite_v >= 1 && Gem::Version.new("3.3") > RUBY_VERSION
+
     Array(capybara_versions).each do |capybara_v|
       appraise "cuprite-#{cuprite_v}-capybara-#{capybara_v}" do
         gem "capybara", "~> #{capybara_v}"
