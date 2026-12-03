@@ -16,6 +16,23 @@ concurrency:
   cancel-in-progress: "${{ github.ref != 'refs/heads/main' }}"
 
 jobs:
+  rspec-compatibility:
+    name: 'RSpec ${{ matrix.rspec }} compatibility'
+    runs-on: ubuntu-24.04
+    strategy:
+      fail-fast: false
+      matrix:
+        rspec: ['3.0.0', '3.0.4', '3.1.0', '3.1.7', '3.2.0', '3.2.3', '3.3.0']
+    env:
+      BUNDLE_GEMFILE: 'gemfiles/ruby_3.3_rspec_${{ matrix.rspec }}.gemfile'
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: ruby/setup-ruby@145243922b4465b78e04dd66294782c7de45901f # v1.345.0
+        with:
+          ruby-version: '3.3'
+          bundler-cache: true
+      - run: bundle exec rspec --options /dev/null spec/compatibility/rspec_spec.rb
+
   # ADD NEW RUBIES HERE
   ruby-40:
     name: 'Ruby 4.0'
@@ -157,6 +174,7 @@ jobs:
     name: complete
     runs-on: ubuntu-24.04
     needs:
+      - rspec-compatibility
       # ADD NEW RUBIES HERE
       - ruby-40
       - ruby-34

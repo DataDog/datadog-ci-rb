@@ -1,0 +1,14 @@
+module Datadog
+  module CI
+    module Contrib
+      module RSpec
+        module NullReporter
+          def self.example_passed: (::RSpec::Core::Example example) -> void
+          def self.example_failed: (::RSpec::Core::Example example) -> void
+          def self.example_pending: (::RSpec::Core::Example example) -> void
+          def self.example_finished: (::RSpec::Core::Example example) -> void
+        end
+      end
+    end
+  end
+end

@@ -9,6 +9,7 @@ require_relative "../../utils/test_run"
 require_relative "../instrumentation"
 require_relative "anonymous_example_name"
 require_relative "ext"
+require_relative "null_reporter"
 
 module Datadog
   module CI
@@ -86,7 +87,7 @@ module Datadog
 
               # after retries are done, we must report the test to RSpec
               @skip_reporting = false
-              finish(reporter)
+              finish(run_reporter)
             ensure
               @datadog_test_tracing_component = nil
             end
@@ -99,7 +100,7 @@ module Datadog
               # results.
               return super unless @skip_reporting
 
-              super(::RSpec::Core::NullReporter)
+              super(NullReporter)
             end
 
             # ============================================
