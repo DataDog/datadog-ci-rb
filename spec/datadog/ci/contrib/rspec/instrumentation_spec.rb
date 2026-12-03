@@ -65,6 +65,7 @@ RSpec.describe "RSpec instrumentation" do
         context "nested", context_meta do
           before(:all) do
             before_context_spy_local.call
+            @before_context_value = "set in before(:context)"
           end
 
           let(:let_value) { current_let_value += 1 }
@@ -93,6 +94,9 @@ RSpec.describe "RSpec instrumentation" do
           if with_flaky_test
             it "flaky" do
               Datadog::CI.active_test&.set_tag("let_value", let_value)
+              @memoized_value ||= let_value
+              Datadog::CI.active_test&.set_tag("memoized_value", @memoized_value)
+              Datadog::CI.active_test&.set_tag("before_context_value", @before_context_value)
               if flaky_test_failures < max_flaky_test_failures
                 flaky_test_failures += 1
                 expect(1 + 1).to eq(3)
@@ -200,8 +204,8 @@ RSpec.describe "RSpec instrumentation" do
         :source_file,
         "spec/datadog/ci/contrib/rspec/instrumentation_spec.rb"
       )
-      expect(first_test_span).to have_test_tag(:source_start, "172")
-      expect(first_test_span).to have_test_tag(:source_end, "174")
+      expect(first_test_span).to have_test_tag(:source_start, "176")
+      expect(first_test_span).to have_test_tag(:source_end, "178")
 
       expect(first_test_span).to have_test_tag(
         :codeowners,
@@ -1702,6 +1706,13 @@ RSpec.describe "RSpec instrumentation" do
       let_values = test_spans_by_test_name["nested flaky"].map { |span| span.get_tag("let_value") }
       expect(let_values).to eq([1, 2, 3, 4, 5])
 
+      # check that instance variables set during an attempt are cleared between retries,
+      # while those set in before(:context) are kept
+      memoized_values = test_spans_by_test_name["nested flaky"].map { |span| span.get_tag("memoized_value") }
+      expect(memoized_values).to eq([1, 2, 3, 4, 5])
+      before_context_values = test_spans_by_test_name["nested flaky"].map { |span| span.get_tag("before_context_value") }
+      expect(before_context_values).to eq(["set in before(:context)"] * 5)
+
       # count how many spans were marked as retries
       retries_count = test_spans.count { |span| span.get_tag("test.is_retry") == "true" }
       expect(retries_count).to eq(4)
@@ -1727,6 +1738,34 @@ RSpec.describe "RSpec instrumentation" do
 
       expect(result.stdout.string).to include("Datadog Test Optimization Summary:")
       expect(result.stdout.string).to include("1 flaky detected")
+    end
+
+    it "runs metadata-filtered context hooks once per attempt" do
+      hook_calls = []
+      attempts = 0
+
+      exit_code = with_new_rspec_environment do
+        RSpec.configure do |config|
+          config.before(:context, retry_context: true) { hook_calls << :before_context }
+          config.after(:context, retry_context: true) { hook_calls << :after_context }
+        end
+
+        RSpec.describe "Filtered context hooks" do
+          it "passes on its third attempt", retry_context: true do
+            hook_calls << :example
+            attempts += 1
+            expect(attempts).to eq(3)
+          end
+        end
+
+        options = ::RSpec::Core::ConfigurationOptions.new(%w[--pattern none --format progress])
+        ::RSpec::Core::Runner.new(options).run(StringIO.new, StringIO.new)
+      end
+
+      expect(attempts).to eq(3)
+      expect(hook_calls).to eq([:before_context, :example, :after_context] * 3)
+      expect(exit_code).to eq(0)
+      expect(test_spans).to have(3).items
     end
   end
 
