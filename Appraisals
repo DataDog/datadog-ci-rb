@@ -289,6 +289,16 @@ major, minor, = RUBY_VERSION.segments
 with_minitest_gem(versions: 5..6)
 with_minitest_maxitest_gem
 with_rspec_gem
+if Gem::Version.new("3.3") <= RUBY_VERSION && Gem::Version.new("3.4") > RUBY_VERSION
+  %w[3.0.0 3.0.4 3.1.0 3.1.7 3.2.0 3.2.3 3.3.0].each do |version|
+    appraise "rspec-#{version}" do
+      gem "rspec", "~> #{version.split(".").first(2).join(".")}.0"
+      gem "rspec-core", "= #{version}"
+      # Old RSpec needs ERB's legacy positional arguments.
+      gem "erb", "< 4"
+    end
+  end
+end
 with_simplecov_gem
 with_cucumber_gem(versions: 3..12)
 with_ci_queue_minitest_gem if Gem::Version.new("3.1") <= RUBY_VERSION

@@ -9,6 +9,7 @@ require_relative "../../utils/test_run"
 require_relative "../instrumentation"
 require_relative "anonymous_example_name"
 require_relative "ext"
+require_relative "null_reporter"
 
 module Datadog
   module CI
@@ -25,7 +26,7 @@ module Datadog
             # Main entry points
             # ============================================
 
-            def run(*args)
+            def run(example_group_instance, reporter)
               return super unless datadog_tracing_enabled?
 
               @datadog_test_tracing_component = test_tracing_component
@@ -91,7 +92,7 @@ module Datadog
               # results.
               return super unless @skip_reporting
 
-              super(::RSpec::Core::NullReporter)
+              super(NullReporter)
             end
 
             # ============================================

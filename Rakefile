@@ -49,6 +49,9 @@ TEST_METADATA = {
   "rspec" => {
     "rspec-3" => "✅ 2.7 / ✅ 3.0 / ✅ 3.1 / ✅ 3.2 / ✅ 3.3 / ✅ 3.4 / ✅ 4.0"
   },
+  "rspec_compatibility" => {
+    "rspec-3" => "✅ 2.7 / ✅ 3.0 / ✅ 3.1 / ✅ 3.2 / ✅ 3.3 / ✅ 3.4 / ✅ 4.0"
+  },
   "minitest" => {
     "minitest-5" => "✅ 2.7 / ✅ 3.0 / ✅ 3.1 / ✅ 3.2 / ✅ 3.3 / ✅ 3.4 / ✅ 4.0",
     "minitest-6" => "❌ 2.7 / ❌ 3.0 / ❌ 3.1 / ✅ 3.2 / ✅ 3.3 / ✅ 3.4 / ✅ 4.0"
@@ -172,6 +175,12 @@ namespace :test do
 end
 
 namespace :spec do
+  desc ""
+  RSpec::Core::RakeTask.new(:rspec_compatibility) do |t, args|
+    t.pattern = "spec/compatibility/rspec_spec.rb"
+    t.rspec_opts = "--options #{File::NULL} #{args.to_a.join(" ")}"
+  end
+
   desc "" # "Explicitly hiding from `rake -T`"
   RSpec::Core::RakeTask.new(:main) do |t, args|
     t.pattern = "spec/datadog/**/*_spec.rb"

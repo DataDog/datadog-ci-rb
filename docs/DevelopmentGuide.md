@@ -141,6 +141,21 @@ For example, to run only tests for Minitest hooks you can do:
 bundle exec rake test:minitest'[--example hooks]'
 ```
 
+#### RSpec compatibility
+
+Run the RSpec compatibility tests with `bundle exec rake test:rspec_compatibility`.
+CI also tests pinned RSpec releases from 3.0.0 through 3.3.0 on Ruby 3.3.
+It checks test spans, formatter results, retries, and command exit codes in separate Ruby processes.
+The test backend runs locally and needs no Datadog credentials.
+
+For a pinned release, install its bundle and run RSpec directly.
+Old RSpec Rake tasks cannot run with current Rake versions.
+
+```bash
+BUNDLE_GEMFILE=gemfiles/ruby_3.3_rspec_3.0.0.gemfile bundle install
+BUNDLE_GEMFILE=gemfiles/ruby_3.3_rspec_3.0.0.gemfile bundle exec rspec --options /dev/null spec/compatibility/rspec_spec.rb
+```
+
 #### Checking test coverage
 
 You can check test code coverage by creating a report _after_ running a test suite:
