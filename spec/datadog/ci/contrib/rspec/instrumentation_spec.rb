@@ -933,6 +933,44 @@ RSpec.describe "RSpec instrumentation" do
     end
   end
 
+  context "with code coverage disabled by DD_CIVISIBILITY_CODE_COVERAGE_ENABLED" do
+    around do |example|
+      ClimateControl.modify("DD_CIVISIBILITY_CODE_COVERAGE_ENABLED" => "false") { example.run }
+    end
+
+    before do
+      allow(Datadog::CI::Git::LocalRepository).to receive(:root).and_return(__dir__)
+    end
+
+    include_context "CI mode activated" do
+      let(:integration_name) { :rspec }
+      let(:integration_options) { {service_name: "lspec"} }
+
+      let(:itr_enabled) { true }
+      let(:code_coverage_enabled) { true }
+      let(:tests_skipping_enabled) { true }
+      let(:itr_skippable_tests) do
+        Set.new([
+          'SomeTest at ./spec/datadog/ci/contrib/rspec/instrumentation_spec.rb.nested foo.{"arguments":{},"metadata":{"scoped_id":"1:1:1"}}'
+        ])
+      end
+    end
+
+    it "skips tests without collecting code coverage" do
+      rspec_session_run(with_failed_test: true)
+
+      expect(test_session_span).to have_test_tag(:code_coverage_enabled, "false")
+      expect(test_session_span).to have_test_tag(:itr_test_skipping_enabled, "true")
+      expect(test_session_span).to have_test_tag(:itr_tests_skipped, "true")
+
+      expect(test_spans).to have(2).items
+      itr_skipped_test = test_spans.find { |span| span.name == "nested foo" }
+      expect(itr_skipped_test).to have_test_tag(:itr_skipped_by_itr, "true")
+
+      expect(coverage_events).to be_empty
+    end
+  end
+
   context "with externally collected impacted files" do
     around do |example|
       local_repository = Datadog::CI::Git::LocalRepository

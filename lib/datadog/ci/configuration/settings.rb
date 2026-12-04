@@ -293,6 +293,15 @@ module Datadog
                 o.default true
               end
 
+              # Local kill switch for Test Impact Analysis per-test/per-suite code coverage.
+              # Code coverage is collected only when both this setting and the backend's
+              # code_coverage setting are enabled. Test skipping is not affected.
+              option :tia_code_coverage_enabled do |o|
+                o.type :bool
+                o.env CI::Ext::Settings::ENV_TIA_CODE_COVERAGE_ENABLED
+                o.default true
+              end
+
               option :code_coverage_report_upload_enabled do |o|
                 o.type :bool
                 o.env CI::Ext::Settings::ENV_CODE_COVERAGE_REPORT_UPLOAD_ENABLED

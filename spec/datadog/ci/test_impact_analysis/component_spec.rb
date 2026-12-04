@@ -16,11 +16,13 @@ RSpec.describe Datadog::CI::TestImpactAnalysis::Component do
       dd_env: "dd_env",
       coverage_writer: writer,
       enabled: local_itr_enabled,
-      test_skipping_mode: test_skipping_mode
+      test_skipping_mode: test_skipping_mode,
+      code_coverage_allowed: local_code_coverage_allowed
     )
   end
 
   let(:local_itr_enabled) { true }
+  let(:local_code_coverage_allowed) { true }
   let(:test_skipping_mode) { Datadog::CI::Ext::Test::TIATestSkippingMode::TEST }
 
   let(:api) { double("api") }
@@ -479,6 +481,58 @@ RSpec.describe Datadog::CI::TestImpactAnalysis::Component do
 
         expect(component.enabled?).to be false
         expect(component.skipping_tests?).to be false
+        expect(component.code_coverage?).to be false
+      end
+    end
+
+    context "when code coverage is disabled locally" do
+      let(:local_code_coverage_allowed) { false }
+      let(:skippable) do
+        instance_double(
+          Datadog::CI::TestImpactAnalysis::Skippable,
+          fetch_skippables: instance_double(
+            Datadog::CI::TestImpactAnalysis::Skippable::Response,
+            correlation_id: "42",
+            tests: Set.new(["suite.test."]),
+            suites: Set.new,
+            ok?: true
+          )
+        )
+      end
+
+      before do
+        expect(Datadog::CI::TestImpactAnalysis::Skippable).to receive(:new).and_return(skippable)
+
+        configure
+      end
+
+      it "disables code coverage but keeps test skipping" do
+        expect(component.enabled?).to be true
+        expect(component.code_coverage?).to be false
+        expect(component.skipping_tests?).to be true
+        expect(component.skippable_tests).to eq(Set.new(["suite.test."]))
+      end
+
+      it "sets test session tags" do
+        expect(test_session.code_coverage?).to be false
+        expect(test_session.skipping_tests?).to be true
+      end
+
+      it "does not collect coverage" do
+        expect(component).not_to receive(:coverage_collector)
+
+        component.start_coverage
+        expect(component.stop_coverage).to be_nil
+      end
+    end
+
+    context "when code coverage is allowed locally but disabled in remote configuration" do
+      let(:code_coverage_enabled) { false }
+      let(:tests_skipping_enabled) { false }
+
+      it "keeps code coverage disabled" do
+        configure
+
         expect(component.code_coverage?).to be false
       end
     end

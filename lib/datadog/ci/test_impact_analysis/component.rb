@@ -57,9 +57,11 @@ module Datadog
           use_single_threaded_coverage: false,
           use_allocation_tracing: true,
           static_dependencies_tracking_enabled: false,
-          opened_files_coverage_enabled: true
+          opened_files_coverage_enabled: true,
+          code_coverage_allowed: true
         )
           @enabled = enabled
+          @code_coverage_allowed = code_coverage_allowed
           @api = api
           @dd_env = dd_env
           @config_tags = config_tags || {}
@@ -106,7 +108,8 @@ module Datadog
 
           @enabled = remote_configuration.itr_enabled?
           @test_skipping_enabled = @enabled && remote_configuration.tests_skipping_enabled?
-          @code_coverage_enabled = @enabled && remote_configuration.code_coverage_enabled?
+          # The local setting can only turn off code coverage that the backend enabled.
+          @code_coverage_enabled = @enabled && remote_configuration.code_coverage_enabled? && @code_coverage_allowed
 
           test_session.set_internal_tag(Ext::Test::TAG_ITR_TEST_SKIPPING_ENABLED, @test_skipping_enabled)
           test_session.set_internal_tag(Ext::Test::TAG_CODE_COVERAGE_ENABLED, @code_coverage_enabled)
