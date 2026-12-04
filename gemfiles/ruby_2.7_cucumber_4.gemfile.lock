@@ -1,6 +1,6 @@
 GIT
   remote: https://github.com/DataDog/dd-trace-rb.git
-  revision: 6a1df80aa001f3d8d2292e2231a2e8ccb719d7cc
+  revision: f2d8e977f8dfa7f86db0880c2c2be87fbfaa42ab
   branch: master
   specs:
     datadog (2.50.0.dev)
