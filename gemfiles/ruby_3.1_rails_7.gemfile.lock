@@ -1,6 +1,6 @@
 GIT
   remote: https://github.com/DataDog/dd-trace-rb.git
-  revision: 6a1df80aa001f3d8d2292e2231a2e8ccb719d7cc
+  revision: f2d8e977f8dfa7f86db0880c2c2be87fbfaa42ab
   branch: master
   specs:
     datadog (2.50.0.dev)
@@ -262,7 +262,7 @@ GEM
     tzinfo (2.0.6)
       concurrent-ruby (~> 1.0)
     useragent (0.16.11)
-    webmock (4.0.0)
+    webmock (4.1.0)
       addressable (>= 2.8.0)
       crack (>= 0.4.6)
       hashdiff (>= 0.4.0, < 2.0.0)
