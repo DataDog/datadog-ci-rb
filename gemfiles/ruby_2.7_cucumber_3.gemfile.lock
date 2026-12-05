@@ -1,6 +1,6 @@
 GIT
   remote: https://github.com/DataDog/dd-trace-rb.git
-  revision: f2d8e977f8dfa7f86db0880c2c2be87fbfaa42ab
+  revision: 991e84355d9b177ec7b69b654484f67e4e44b338
   branch: master
   specs:
     datadog (2.50.0.dev)
@@ -100,7 +100,7 @@ GEM
       tsort
     reline (0.7.0)
       io-console (~> 0.5)
-    rexml (3.4.4)
+    rexml (3.4.5)
     rspec (3.13.2)
       rspec-core (~> 3.13.0)
       rspec-expectations (~> 3.13.0)
