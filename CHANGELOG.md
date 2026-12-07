@@ -1,5 +1,26 @@
 ## [Unreleased]
 
+## [1.45.0] - 2026-12-07
+
+### Added
+
+* add DD_CIVISIBILITY_CODE_COVERAGE_ENABLED to turn off TIA code coverage ([#736][])
+* add Cuprite 1.0 support ([#730][])
+
+### Changed
+
+* Optimize Git::Diff.parse_diff_output ([#722][])
+* Optimize Codeowners::Rule and Codeowners::Matcher ([#717][])
+* Optimize Utils::TestName.normalize ([#716][])
+
+### Fixed
+
+* fix: RSpec reporter compatibility with older RSpec versions ([#734][])
+* fix: stop Auto Test Retries after a skipped execution ([#733][])
+* fix: run each RSpec retry on a fresh example group instance ([#732][])
+* fix: support Cuprite and Ferrum 0.22 ([#728][])
+* fix: support Ferrum 0.21 in Cuprite instrumentation ([#714][])
+
 ## [1.44.1] - 2026-11-24
 
 ### Changed
@@ -785,7 +806,8 @@ Currently test suite level visibility is not used by our instrumentation: it wil
 
 - Ruby versions < 2.7 no longer supported ([#8][])
 
-[Unreleased]: https://github.com/DataDog/datadog-ci-rb/compare/v1.44.1...main
+[Unreleased]: https://github.com/DataDog/datadog-ci-rb/compare/v1.45.0...main
+[1.45.0]: https://github.com/DataDog/datadog-ci-rb/compare/v1.44.1...v1.45.0
 [1.44.1]: https://github.com/DataDog/datadog-ci-rb/compare/v1.44.0...v1.44.1
 [1.44.0]: https://github.com/DataDog/datadog-ci-rb/compare/v1.43.0...v1.44.0
 [1.43.0]: https://github.com/DataDog/datadog-ci-rb/compare/v1.42.0...v1.43.0
@@ -1111,3 +1133,13 @@ Currently test suite level visibility is not used by our instrumentation: it wil
 [#704]: https://github.com/DataDog/datadog-ci-rb/issues/704
 [#708]: https://github.com/DataDog/datadog-ci-rb/issues/708
 [#709]: https://github.com/DataDog/datadog-ci-rb/issues/709
+[#714]: https://github.com/DataDog/datadog-ci-rb/issues/714
+[#716]: https://github.com/DataDog/datadog-ci-rb/issues/716
+[#717]: https://github.com/DataDog/datadog-ci-rb/issues/717
+[#722]: https://github.com/DataDog/datadog-ci-rb/issues/722
+[#728]: https://github.com/DataDog/datadog-ci-rb/issues/728
+[#730]: https://github.com/DataDog/datadog-ci-rb/issues/730
+[#732]: https://github.com/DataDog/datadog-ci-rb/issues/732
+[#733]: https://github.com/DataDog/datadog-ci-rb/issues/733
+[#734]: https://github.com/DataDog/datadog-ci-rb/issues/734
+[#736]: https://github.com/DataDog/datadog-ci-rb/issues/736
