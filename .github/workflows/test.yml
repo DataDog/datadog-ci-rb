@@ -34,6 +34,15 @@ jobs:
       - run: bundle exec rspec --options /dev/null spec/compatibility/rspec_spec.rb
 
   # ADD NEW RUBIES HERE
+  ruby-41:
+    name: 'Ruby 4.1 preview1'
+    uses: ./.github/workflows/_unit_test.yml
+    with:
+      engine: ruby
+      version: '4.1'
+      alias: ruby-41
+      image: ghcr.io/datadog/images-rb/engines/ruby:4.1-gnu-gcc-gd1c928bd5cfe2e60d03d871a68497e556a8706b3
+
   ruby-40:
     name: 'Ruby 4.0'
     uses: ./.github/workflows/_unit_test.yml
@@ -105,6 +114,7 @@ jobs:
         DD_GIT_REPOSITORY_URL: '${{ github.repositoryUrl }}'
     needs:
       # ADD NEW RUBIES HERE
+      - ruby-41
       - ruby-40
       - ruby-34
       - ruby-33
@@ -176,6 +186,7 @@ jobs:
     needs:
       - rspec-compatibility
       # ADD NEW RUBIES HERE
+      - ruby-41
       - ruby-40
       - ruby-34
       - ruby-33

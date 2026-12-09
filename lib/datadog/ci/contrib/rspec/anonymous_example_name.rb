@@ -219,42 +219,51 @@ module Datadog
           private_class_method :render_new_hash_expression
 
           def self.render_optimized_new_expression(body, index)
-            # Ruby 4 compiles zero-argument `Class.new` with `opt_new` followed by
-            # constructor bookkeeping and a final `pop`. Collapse that whole shape
-            # back to the receiver class so `Object.new` renders as stable `Object`.
+            # Ruby 4 uses `opt_new` and a final `pop` for constructors with no arguments.
+            # Render the receiver as a class name without invoking the constructor.
             swap_index = previous_instruction_index(body, index - 1)
             return nil unless swap_index
             return nil unless body[swap_index][0] == :swap
 
-            receiver_index = optimized_new_receiver_index(body, swap_index - 1)
-            return nil unless receiver_index
-
-            receiver_expression = render_expression_ending_at(body, receiver_index)
+            receiver_expression = render_optimized_new_receiver(body, swap_index - 1)
             return nil unless receiver_expression
 
             [render_send(receiver_expression[0], :new, EMPTY_ARGUMENTS, nil), receiver_expression[1]]
           end
           private_class_method :render_optimized_new_expression
 
-          # Ruby 4's optimized constructor bytecode places the receiver before
-          # `putnil`, `swap`, and `opt_new`. Find that receiver so the outer `pop`
-          # handler can render `Object.new` as the stable class name `Object`.
-          def self.optimized_new_receiver_index(body, index)
+          # Ruby 4.0 places the receiver before `putnil` and `swap`.
+          # Ruby 4.1 places `putnil` before the receiver.
+          # Return the receiver and the preceding instruction for either layout.
+          def self.render_optimized_new_receiver(body, index)
             while index >= 0
               entry = body[index]
 
               if entry.is_a?(Array) && entry[0] == :opt_new
                 call_data = entry[1]
                 if call_data.is_a?(Hash) && call_data[:mid] == :new && call_data[:orig_argc].to_i.zero?
-                  swap_index = previous_instruction_index(body, index - 1)
-                  return nil unless swap_index
-                  return nil unless body[swap_index][0] == :swap
+                  receiver_index = previous_instruction_index(body, index - 1)
+                  return nil unless receiver_index
 
-                  nil_index = previous_instruction_index(body, swap_index - 1)
+                  if body[receiver_index][0] == :swap
+                    nil_index = previous_instruction_index(body, receiver_index - 1)
+                    return nil unless nil_index
+                    return nil unless body[nil_index][0] == :putnil
+
+                    receiver_index = previous_instruction_index(body, nil_index - 1)
+                    return nil unless receiver_index
+
+                    return render_expression_ending_at(body, receiver_index)
+                  end
+
+                  receiver_expression = render_expression_ending_at(body, receiver_index)
+                  return nil unless receiver_expression
+
+                  nil_index = previous_instruction_index(body, receiver_expression[1])
                   return nil unless nil_index
                   return nil unless body[nil_index][0] == :putnil
 
-                  return previous_instruction_index(body, nil_index - 1)
+                  return [receiver_expression[0], nil_index - 1]
                 end
               end
 
@@ -263,7 +272,7 @@ module Datadog
 
             nil
           end
-          private_class_method :optimized_new_receiver_index
+          private_class_method :render_optimized_new_receiver
 
           # Method calls consume arguments first and the receiver last. Render that
           # stack shape backwards, then format the send as matcher-style text when

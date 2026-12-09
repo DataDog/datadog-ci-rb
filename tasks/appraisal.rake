@@ -139,7 +139,8 @@ RUBY_VERSIONS = [
   "3.2",
   "3.3",
   "3.4",
-  "4.0" # ADD NEW RUBIES HERE
+  "4.0",
+  "4.1" # ADD NEW RUBIES HERE
 ].freeze
 
 FORCE_BUNDLER_VERSION = {
@@ -149,5 +150,6 @@ FORCE_BUNDLER_VERSION = {
   "3.2" => "2.3.26",
   "3.3" => "2.4.19",
   "3.4" => "2.5.17",
-  "4.0" => "4.0.0" # ADD NEW RUBIES HERE
+  "4.0" => "4.0.0",
+  "4.1" => "4.0.19" # ADD NEW RUBIES HERE
 }.freeze
