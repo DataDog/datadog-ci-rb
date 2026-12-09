@@ -172,7 +172,7 @@ module Datadog
               [SELF_VALUE, index - 1]
             when :putnil
               ["nil", index - 1]
-            when :putobject, :putchilledstring, :putstring
+            when :putobject, :putchilledstring, :putstring, :dupchilledstring, :dupstring
               [render_literal(instruction[1]), index - 1]
             when :duparray
               [render_array_literal(instruction[1]), index - 1]
