@@ -1,0 +1,1046 @@
+[
+  {
+    "source": "expect(subject).to eq(\"text\")",
+    "name": "is expected to eq \"text\""
+  },
+  {
+    "source": "expect(subject).to include(\"text\")",
+    "name": "is expected to include \"text\""
+  },
+  {
+    "source": "expect(subject).to contain_exactly(\"text\")",
+    "name": "is expected to contain exactly \"text\""
+  },
+  {
+    "source": "expect(subject).not_to eq(\"text\")",
+    "name": "is expected not to eq \"text\""
+  },
+  {
+    "source": "expect(subject).not_to include(\"text\")",
+    "name": "is expected not to include \"text\""
+  },
+  {
+    "source": "expect(subject).not_to contain_exactly(\"text\")",
+    "name": "is expected not to contain exactly \"text\""
+  },
+  {
+    "source": "is_expected.to eq(\"text\")",
+    "name": "is expected to eq \"text\""
+  },
+  {
+    "source": "is_expected.to include(\"text\")",
+    "name": "is expected to include \"text\""
+  },
+  {
+    "source": "is_expected.to contain_exactly(\"text\")",
+    "name": "is expected to contain exactly \"text\""
+  },
+  {
+    "source": "should eq(\"text\")",
+    "name": "is expected to eq \"text\""
+  },
+  {
+    "source": "should include(\"text\")",
+    "name": "is expected to include \"text\""
+  },
+  {
+    "source": "should contain_exactly(\"text\")",
+    "name": "is expected to contain exactly \"text\""
+  },
+  {
+    "source": "expect(subject).to eq([\"text\"])",
+    "name": "is expected to eq [\"\\\"text\\\"\"]",
+    "frozen_name": "is expected to eq [\"text\"]"
+  },
+  {
+    "source": "expect(subject).to include([\"text\"])",
+    "name": "is expected to include [\"\\\"text\\\"\"]",
+    "frozen_name": "is expected to include [\"text\"]"
+  },
+  {
+    "source": "expect(subject).to contain_exactly([\"text\"])",
+    "name": "is expected to contain exactly [\"\\\"text\\\"\"]",
+    "frozen_name": "is expected to contain exactly [\"text\"]"
+  },
+  {
+    "source": "expect(subject).not_to eq([\"text\"])",
+    "name": "is expected not to eq [\"\\\"text\\\"\"]",
+    "frozen_name": "is expected not to eq [\"text\"]"
+  },
+  {
+    "source": "expect(subject).not_to include([\"text\"])",
+    "name": "is expected not to include [\"\\\"text\\\"\"]",
+    "frozen_name": "is expected not to include [\"text\"]"
+  },
+  {
+    "source": "expect(subject).not_to contain_exactly([\"text\"])",
+    "name": "is expected not to contain exactly [\"\\\"text\\\"\"]",
+    "frozen_name": "is expected not to contain exactly [\"text\"]"
+  },
+  {
+    "source": "is_expected.to eq([\"text\"])",
+    "name": "is expected to eq [\"\\\"text\\\"\"]",
+    "frozen_name": "is expected to eq [\"text\"]"
+  },
+  {
+    "source": "is_expected.to include([\"text\"])",
+    "name": "is expected to include [\"\\\"text\\\"\"]",
+    "frozen_name": "is expected to include [\"text\"]"
+  },
+  {
+    "source": "is_expected.to contain_exactly([\"text\"])",
+    "name": "is expected to contain exactly [\"\\\"text\\\"\"]",
+    "frozen_name": "is expected to contain exactly [\"text\"]"
+  },
+  {
+    "source": "should eq([\"text\"])",
+    "name": "is expected to eq [\"\\\"text\\\"\"]",
+    "frozen_name": "is expected to eq [\"text\"]"
+  },
+  {
+    "source": "should include([\"text\"])",
+    "name": "is expected to include [\"\\\"text\\\"\"]",
+    "frozen_name": "is expected to include [\"text\"]"
+  },
+  {
+    "source": "should contain_exactly([\"text\"])",
+    "name": "is expected to contain exactly [\"\\\"text\\\"\"]",
+    "frozen_name": "is expected to contain exactly [\"text\"]"
+  },
+  {
+    "source": "expect(subject).to eq({x: \"text\"})",
+    "name": "is expected to eq {:x => \"text\"}"
+  },
+  {
+    "source": "expect(subject).to include({x: \"text\"})",
+    "name": "is expected to include {:x => \"text\"}"
+  },
+  {
+    "source": "expect(subject).to contain_exactly({x: \"text\"})",
+    "name": "is expected to contain exactly {:x => \"text\"}"
+  },
+  {
+    "source": "expect(subject).not_to eq({x: \"text\"})",
+    "name": "is expected not to eq {:x => \"text\"}"
+  },
+  {
+    "source": "expect(subject).not_to include({x: \"text\"})",
+    "name": "is expected not to include {:x => \"text\"}"
+  },
+  {
+    "source": "expect(subject).not_to contain_exactly({x: \"text\"})",
+    "name": "is expected not to contain exactly {:x => \"text\"}"
+  },
+  {
+    "source": "is_expected.to eq({x: \"text\"})",
+    "name": "is expected to eq {:x => \"text\"}"
+  },
+  {
+    "source": "is_expected.to include({x: \"text\"})",
+    "name": "is expected to include {:x => \"text\"}"
+  },
+  {
+    "source": "is_expected.to contain_exactly({x: \"text\"})",
+    "name": "is expected to contain exactly {:x => \"text\"}"
+  },
+  {
+    "source": "should eq({x: \"text\"})",
+    "name": "is expected to eq {:x => \"text\"}"
+  },
+  {
+    "source": "should include({x: \"text\"})",
+    "name": "is expected to include {:x => \"text\"}"
+  },
+  {
+    "source": "should contain_exactly({x: \"text\"})",
+    "name": "is expected to contain exactly {:x => \"text\"}"
+  },
+  {
+    "source": "expect(subject).to eq(\"text\".to_s)",
+    "name": "is expected to eq \"text\".to_s"
+  },
+  {
+    "source": "expect(subject).to include(\"text\".to_s)",
+    "name": "is expected to include \"text\".to_s"
+  },
+  {
+    "source": "expect(subject).to contain_exactly(\"text\".to_s)",
+    "name": "is expected to contain exactly \"text\".to_s"
+  },
+  {
+    "source": "expect(subject).not_to eq(\"text\".to_s)",
+    "name": "is expected not to eq \"text\".to_s"
+  },
+  {
+    "source": "expect(subject).not_to include(\"text\".to_s)",
+    "name": "is expected not to include \"text\".to_s"
+  },
+  {
+    "source": "expect(subject).not_to contain_exactly(\"text\".to_s)",
+    "name": "is expected not to contain exactly \"text\".to_s"
+  },
+  {
+    "source": "is_expected.to eq(\"text\".to_s)",
+    "name": "is expected to eq \"text\".to_s"
+  },
+  {
+    "source": "is_expected.to include(\"text\".to_s)",
+    "name": "is expected to include \"text\".to_s"
+  },
+  {
+    "source": "is_expected.to contain_exactly(\"text\".to_s)",
+    "name": "is expected to contain exactly \"text\".to_s"
+  },
+  {
+    "source": "should eq(\"text\".to_s)",
+    "name": "is expected to eq \"text\".to_s"
+  },
+  {
+    "source": "should include(\"text\".to_s)",
+    "name": "is expected to include \"text\".to_s"
+  },
+  {
+    "source": "should contain_exactly(\"text\".to_s)",
+    "name": "is expected to contain exactly \"text\".to_s"
+  },
+  {
+    "source": "expect(subject).to eq(\"text\".new)",
+    "name": "is expected to eq \"text\".new"
+  },
+  {
+    "source": "expect(subject).to include(\"text\".new)",
+    "name": "is expected to include \"text\".new"
+  },
+  {
+    "source": "expect(subject).to contain_exactly(\"text\".new)",
+    "name": "is expected to contain exactly \"text\".new"
+  },
+  {
+    "source": "expect(subject).not_to eq(\"text\".new)",
+    "name": "is expected not to eq \"text\".new"
+  },
+  {
+    "source": "expect(subject).not_to include(\"text\".new)",
+    "name": "is expected not to include \"text\".new"
+  },
+  {
+    "source": "expect(subject).not_to contain_exactly(\"text\".new)",
+    "name": "is expected not to contain exactly \"text\".new"
+  },
+  {
+    "source": "is_expected.to eq(\"text\".new)",
+    "name": "is expected to eq \"text\".new"
+  },
+  {
+    "source": "is_expected.to include(\"text\".new)",
+    "name": "is expected to include \"text\".new"
+  },
+  {
+    "source": "is_expected.to contain_exactly(\"text\".new)",
+    "name": "is expected to contain exactly \"text\".new"
+  },
+  {
+    "source": "should eq(\"text\".new)",
+    "name": "is expected to eq \"text\".new"
+  },
+  {
+    "source": "should include(\"text\".new)",
+    "name": "is expected to include \"text\".new"
+  },
+  {
+    "source": "should contain_exactly(\"text\".new)",
+    "name": "is expected to contain exactly \"text\".new"
+  },
+  {
+    "source": "expect(subject).to eq(Object.new).and eq(\"text\")",
+    "name": "is expected to eq Object and eq \"text\""
+  },
+  {
+    "source": "expect(subject).to include(Object.new, \"text\")",
+    "name": "is expected to include Object, \"text\""
+  },
+  {
+    "source": "expect(subject).to eq([Object.new, \"text\", Object.new])",
+    "name": "is expected to eq [\"Object\", \"\\\"text\\\"\", \"Object\"]"
+  },
+  {
+    "source": "expect(subject).to eq(String.new).and eq(\"text\")",
+    "name": "is expected to eq String and eq \"text\""
+  },
+  {
+    "source": "expect(subject).to include(String.new, \"text\")",
+    "name": "is expected to include String, \"text\""
+  },
+  {
+    "source": "expect(subject).to eq([String.new, \"text\", Object.new])",
+    "name": "is expected to eq [\"String\", \"\\\"text\\\"\", \"Object\"]"
+  },
+  {
+    "source": "expect(subject).to eq(Array.new).and eq(\"text\")",
+    "name": "is expected to eq Array and eq \"text\""
+  },
+  {
+    "source": "expect(subject).to include(Array.new, \"text\")",
+    "name": "is expected to include Array, \"text\""
+  },
+  {
+    "source": "expect(subject).to eq([Array.new, \"text\", Object.new])",
+    "name": "is expected to eq [\"Array\", \"\\\"text\\\"\", \"Object\"]"
+  },
+  {
+    "source": "expect(subject).to eq(Hash.new).and eq(\"text\")",
+    "name": "is expected to eq Hash and eq \"text\""
+  },
+  {
+    "source": "expect(subject).to include(Hash.new, \"text\")",
+    "name": "is expected to include Hash, \"text\""
+  },
+  {
+    "source": "expect(subject).to eq([Hash.new, \"text\", Object.new])",
+    "name": "is expected to eq [\"Hash\", \"\\\"text\\\"\", \"Object\"]"
+  },
+  {
+    "source": "expect(subject).to eq(Set.new).and eq(\"text\")",
+    "name": "is expected to eq Set and eq \"text\""
+  },
+  {
+    "source": "expect(subject).to include(Set.new, \"text\")",
+    "name": "is expected to include Set, \"text\""
+  },
+  {
+    "source": "expect(subject).to eq([Set.new, \"text\", Object.new])",
+    "name": "is expected to eq [\"Set\", \"\\\"text\\\"\", \"Object\"]"
+  },
+  {
+    "source": "expect(subject).to eq(::Object.new).and eq(\"text\")",
+    "name": "is expected to eq ::Object.new and eq \"text\""
+  },
+  {
+    "source": "expect(subject).to include(::Object.new, \"text\")",
+    "name": "is expected to include ::Object.new, \"text\""
+  },
+  {
+    "source": "expect(subject).to eq([::Object.new, \"text\", Object.new])",
+    "name": "is expected to eq [\"::Object.new\", \"\\\"text\\\"\", \"Object\"]"
+  },
+  {
+    "source": "expect(subject).to eq(A::B.new).and eq(\"text\")",
+    "name": "is expected to eq A::B and eq \"text\""
+  },
+  {
+    "source": "expect(subject).to include(A::B.new, \"text\")",
+    "name": "is expected to include A::B, \"text\""
+  },
+  {
+    "source": "expect(subject).to eq([A::B.new, \"text\", Object.new])",
+    "name": "is expected to eq [\"A::B\", \"\\\"text\\\"\", \"Object\"]"
+  },
+  {
+    "source": "expect(subject).to eq(A::B::C.new).and eq(\"text\")",
+    "name": "is expected to eq A::B::C and eq \"text\""
+  },
+  {
+    "source": "expect(subject).to include(A::B::C.new, \"text\")",
+    "name": "is expected to include A::B::C, \"text\""
+  },
+  {
+    "source": "expect(subject).to eq([A::B::C.new, \"text\", Object.new])",
+    "name": "is expected to eq [\"A::B::C\", \"\\\"text\\\"\", \"Object\"]"
+  },
+  {
+    "source": "expect(subject).to eq(klass.new).and eq(\"text\")",
+    "name": "is expected to eq klass.new and eq \"text\""
+  },
+  {
+    "source": "expect(subject).to include(klass.new, \"text\")",
+    "name": "is expected to include klass.new, \"text\""
+  },
+  {
+    "source": "expect(subject).to eq([klass.new, \"text\", Object.new])",
+    "name": "is expected to eq [\"klass.new\", \"\\\"text\\\"\", \"Object\"]"
+  },
+  {
+    "source": "expect(subject).to eq(factory.new).and eq(\"text\")",
+    "name": "is expected to eq factory.new and eq \"text\""
+  },
+  {
+    "source": "expect(subject).to include(factory.new, \"text\")",
+    "name": "is expected to include factory.new, \"text\""
+  },
+  {
+    "source": "expect(subject).to eq([factory.new, \"text\", Object.new])",
+    "name": "is expected to eq [\"factory.new\", \"\\\"text\\\"\", \"Object\"]"
+  },
+  {
+    "source": "expect(subject).to eq(factory(1).new).and eq(\"text\")",
+    "name": "is expected to eq factory 1.new and eq \"text\""
+  },
+  {
+    "source": "expect(subject).to include(factory(1).new, \"text\")",
+    "name": "is expected to include factory 1.new, \"text\""
+  },
+  {
+    "source": "expect(subject).to eq([factory(1).new, \"text\", Object.new])",
+    "name": "is expected to eq [\"factory 1.new\", \"\\\"text\\\"\", \"Object\"]"
+  },
+  {
+    "source": "expect(subject).to eq(Object.new.new).and eq(\"text\")",
+    "name": "is expected to eq Object and eq \"text\""
+  },
+  {
+    "source": "expect(subject).to include(Object.new.new, \"text\")",
+    "name": "is expected to include Object, \"text\""
+  },
+  {
+    "source": "expect(subject).to eq([Object.new.new, \"text\", Object.new])",
+    "name": "is expected to eq [\"Object\", \"\\\"text\\\"\", \"Object\"]"
+  },
+  {
+    "source": "expect(subject).to eq(Class.new.new).and eq(\"text\")",
+    "name": "is expected to eq Class and eq \"text\""
+  },
+  {
+    "source": "expect(subject).to include(Class.new.new, \"text\")",
+    "name": "is expected to include Class, \"text\""
+  },
+  {
+    "source": "expect(subject).to eq([Class.new.new, \"text\", Object.new])",
+    "name": "is expected to eq [\"Class\", \"\\\"text\\\"\", \"Object\"]"
+  },
+  {
+    "source": "expect(subject).to eq(Object.new.to_s).and eq(\"text\")",
+    "name": "is expected to eq Object.to_s and eq \"text\""
+  },
+  {
+    "source": "expect(subject).to include(Object.new.to_s, \"text\")",
+    "name": "is expected to include Object.to_s, \"text\""
+  },
+  {
+    "source": "expect(subject).to eq([Object.new.to_s, \"text\", Object.new])",
+    "name": "is expected to eq [\"Object.to_s\", \"\\\"text\\\"\", \"Object\"]"
+  },
+  {
+    "source": "expect(subject).to eq(Object.new.freeze).and eq(\"text\")",
+    "name": "is expected to eq Object.freeze and eq \"text\""
+  },
+  {
+    "source": "expect(subject).to include(Object.new.freeze, \"text\")",
+    "name": "is expected to include Object.freeze, \"text\""
+  },
+  {
+    "source": "expect(subject).to eq([Object.new.freeze, \"text\", Object.new])",
+    "name": "is expected to eq [\"Object.freeze\", \"\\\"text\\\"\", \"Object\"]"
+  },
+  {
+    "source": "expect(subject).to eq(Object.new.class.new).and eq(\"text\")",
+    "name": "is expected to eq Object.class.new and eq \"text\""
+  },
+  {
+    "source": "expect(subject).to include(Object.new.class.new, \"text\")",
+    "name": "is expected to include Object.class.new, \"text\""
+  },
+  {
+    "source": "expect(subject).to eq([Object.new.class.new, \"text\", Object.new])",
+    "name": "is expected to eq [\"Object.class.new\", \"\\\"text\\\"\", \"Object\"]"
+  },
+  {
+    "source": "expect(subject).to eq(Object.new.tap { raise \"executed\" }).and eq(\"text\")",
+    "name": "is expected to eq Object.tap and eq \"text\""
+  },
+  {
+    "source": "expect(subject).to include(Object.new.tap { raise \"executed\" }, \"text\")",
+    "name": "is expected to include Object.tap, \"text\""
+  },
+  {
+    "source": "expect(subject).to eq([Object.new.tap { raise \"executed\" }, \"text\", Object.new])",
+    "name": "is expected to eq [\"Object.tap\", \"\\\"text\\\"\", \"Object\"]"
+  },
+  {
+    "source": "expect(subject).to eq(Object.new { raise \"executed\" }).and eq(\"text\")",
+    "name": "is expected to eq Object and eq \"text\""
+  },
+  {
+    "source": "expect(subject).to include(Object.new { raise \"executed\" }, \"text\")",
+    "name": "is expected to include Object, \"text\""
+  },
+  {
+    "source": "expect(subject).to eq([Object.new { raise \"executed\" }, \"text\", Object.new])",
+    "name": "is expected to eq [\"Object\", \"\\\"text\\\"\", \"Object\"]"
+  },
+  {
+    "source": "expect(subject).to eq(Object.new()).and eq(\"text\")",
+    "name": "is expected to eq Object and eq \"text\""
+  },
+  {
+    "source": "expect(subject).to include(Object.new(), \"text\")",
+    "name": "is expected to include Object, \"text\""
+  },
+  {
+    "source": "expect(subject).to eq([Object.new(), \"text\", Object.new])",
+    "name": "is expected to eq [\"Object\", \"\\\"text\\\"\", \"Object\"]"
+  },
+  {
+    "source": "expect(subject).to eq(local).and eq(\"text\")",
+    "name": "is expected to eq local and eq \"text\""
+  },
+  {
+    "source": "expect(subject).to include(local, \"text\")",
+    "name": "is expected to include local, \"text\""
+  },
+  {
+    "source": "expect(subject).to eq([local, \"text\", Object.new])",
+    "name": "is expected to eq [\"local\", \"\\\"text\\\"\", \"Object\"]"
+  },
+  {
+    "source": "expect(subject).to eq(nil).and eq(\"text\")",
+    "name": "is expected to eq nil and eq \"text\""
+  },
+  {
+    "source": "expect(subject).to include(nil, \"text\")",
+    "name": "is expected to include nil, \"text\""
+  },
+  {
+    "source": "expect(subject).to eq([nil, \"text\", Object.new])",
+    "name": "is expected to eq [\"nil\", \"\\\"text\\\"\", \"Object\"]"
+  },
+  {
+    "source": "expect(subject).to eq(true).and eq(\"text\")",
+    "name": "is expected to eq true and eq \"text\""
+  },
+  {
+    "source": "expect(subject).to include(true, \"text\")",
+    "name": "is expected to include true, \"text\""
+  },
+  {
+    "source": "expect(subject).to eq([true, \"text\", Object.new])",
+    "name": "is expected to eq [\"true\", \"\\\"text\\\"\", \"Object\"]"
+  },
+  {
+    "source": "expect(subject).to eq(false).and eq(\"text\")",
+    "name": "is expected to eq false and eq \"text\""
+  },
+  {
+    "source": "expect(subject).to include(false, \"text\")",
+    "name": "is expected to include false, \"text\""
+  },
+  {
+    "source": "expect(subject).to eq([false, \"text\", Object.new])",
+    "name": "is expected to eq [\"false\", \"\\\"text\\\"\", \"Object\"]"
+  },
+  {
+    "source": "expect(subject).to eq(1).and eq(\"text\")",
+    "name": "is expected to eq 1 and eq \"text\""
+  },
+  {
+    "source": "expect(subject).to include(1, \"text\")",
+    "name": "is expected to include 1, \"text\""
+  },
+  {
+    "source": "expect(subject).to eq([1, \"text\", Object.new])",
+    "name": "is expected to eq [\"1\", \"\\\"text\\\"\", \"Object\"]"
+  },
+  {
+    "source": "expect(subject).to eq(-1).and eq(\"text\")",
+    "name": "is expected to eq -1 and eq \"text\""
+  },
+  {
+    "source": "expect(subject).to include(-1, \"text\")",
+    "name": "is expected to include -1, \"text\""
+  },
+  {
+    "source": "expect(subject).to eq([-1, \"text\", Object.new])",
+    "name": "is expected to eq [\"-1\", \"\\\"text\\\"\", \"Object\"]"
+  },
+  {
+    "source": "expect(subject).to eq(1.5).and eq(\"text\")",
+    "name": "is expected to eq 1.5 and eq \"text\""
+  },
+  {
+    "source": "expect(subject).to include(1.5, \"text\")",
+    "name": "is expected to include 1.5, \"text\""
+  },
+  {
+    "source": "expect(subject).to eq([1.5, \"text\", Object.new])",
+    "name": "is expected to eq [\"1.5\", \"\\\"text\\\"\", \"Object\"]"
+  },
+  {
+    "source": "expect(subject).to eq(:symbol).and eq(\"text\")",
+    "name": "is expected to eq :symbol and eq \"text\""
+  },
+  {
+    "source": "expect(subject).to include(:symbol, \"text\")",
+    "name": "is expected to include :symbol, \"text\""
+  },
+  {
+    "source": "expect(subject).to eq([:symbol, \"text\", Object.new])",
+    "name": "is expected to eq [\":symbol\", \"\\\"text\\\"\", \"Object\"]"
+  },
+  {
+    "source": "expect(subject).to eq(\"text\").and eq(Object.new)",
+    "name": "is expected to eq \"text\" and eq Object"
+  },
+  {
+    "source": "expect(subject).to include(\"text\", Object.new)",
+    "name": "is expected to include \"text\", Object"
+  },
+  {
+    "source": "expect(subject).to eq([\"text\", Object.new, Object.new])",
+    "name": "is expected to eq [\"\\\"text\\\"\", \"Object\", \"Object\"]"
+  },
+  {
+    "source": "expect(subject).to eq(\"text\").and eq(String.new)",
+    "name": "is expected to eq \"text\" and eq String"
+  },
+  {
+    "source": "expect(subject).to include(\"text\", String.new)",
+    "name": "is expected to include \"text\", String"
+  },
+  {
+    "source": "expect(subject).to eq([\"text\", String.new, Object.new])",
+    "name": "is expected to eq [\"\\\"text\\\"\", \"String\", \"Object\"]"
+  },
+  {
+    "source": "expect(subject).to eq(\"text\").and eq(Array.new)",
+    "name": "is expected to eq \"text\" and eq Array"
+  },
+  {
+    "source": "expect(subject).to include(\"text\", Array.new)",
+    "name": "is expected to include \"text\", Array"
+  },
+  {
+    "source": "expect(subject).to eq([\"text\", Array.new, Object.new])",
+    "name": "is expected to eq [\"\\\"text\\\"\", \"Array\", \"Object\"]"
+  },
+  {
+    "source": "expect(subject).to eq(\"text\").and eq(Hash.new)",
+    "name": "is expected to eq \"text\" and eq Hash"
+  },
+  {
+    "source": "expect(subject).to include(\"text\", Hash.new)",
+    "name": "is expected to include \"text\", Hash"
+  },
+  {
+    "source": "expect(subject).to eq([\"text\", Hash.new, Object.new])",
+    "name": "is expected to eq [\"\\\"text\\\"\", \"Hash\", \"Object\"]"
+  },
+  {
+    "source": "expect(subject).to eq(\"text\").and eq(Set.new)",
+    "name": "is expected to eq \"text\" and eq Set"
+  },
+  {
+    "source": "expect(subject).to include(\"text\", Set.new)",
+    "name": "is expected to include \"text\", Set"
+  },
+  {
+    "source": "expect(subject).to eq([\"text\", Set.new, Object.new])",
+    "name": "is expected to eq [\"\\\"text\\\"\", \"Set\", \"Object\"]"
+  },
+  {
+    "source": "expect(subject).to eq(\"text\").and eq(::Object.new)",
+    "name": "is expected to eq \"text\" and eq ::Object.new"
+  },
+  {
+    "source": "expect(subject).to include(\"text\", ::Object.new)",
+    "name": "is expected to include \"text\", ::Object.new"
+  },
+  {
+    "source": "expect(subject).to eq([\"text\", ::Object.new, Object.new])",
+    "name": "is expected to eq [\"\\\"text\\\"\", \"::Object.new\", \"Object\"]"
+  },
+  {
+    "source": "expect(subject).to eq(\"text\").and eq(A::B.new)",
+    "name": "is expected to eq \"text\" and eq A::B"
+  },
+  {
+    "source": "expect(subject).to include(\"text\", A::B.new)",
+    "name": "is expected to include \"text\", A::B"
+  },
+  {
+    "source": "expect(subject).to eq([\"text\", A::B.new, Object.new])",
+    "name": "is expected to eq [\"\\\"text\\\"\", \"A::B\", \"Object\"]"
+  },
+  {
+    "source": "expect(subject).to eq(\"text\").and eq(A::B::C.new)",
+    "name": "is expected to eq \"text\" and eq A::B::C"
+  },
+  {
+    "source": "expect(subject).to include(\"text\", A::B::C.new)",
+    "name": "is expected to include \"text\", A::B::C"
+  },
+  {
+    "source": "expect(subject).to eq([\"text\", A::B::C.new, Object.new])",
+    "name": "is expected to eq [\"\\\"text\\\"\", \"A::B::C\", \"Object\"]"
+  },
+  {
+    "source": "expect(subject).to eq(\"text\").and eq(klass.new)",
+    "name": "is expected to eq \"text\" and eq klass.new"
+  },
+  {
+    "source": "expect(subject).to include(\"text\", klass.new)",
+    "name": "is expected to include \"text\", klass.new"
+  },
+  {
+    "source": "expect(subject).to eq([\"text\", klass.new, Object.new])",
+    "name": "is expected to eq [\"\\\"text\\\"\", \"klass.new\", \"Object\"]"
+  },
+  {
+    "source": "expect(subject).to eq(\"text\").and eq(factory.new)",
+    "name": "is expected to eq \"text\" and eq factory.new"
+  },
+  {
+    "source": "expect(subject).to include(\"text\", factory.new)",
+    "name": "is expected to include \"text\", factory.new"
+  },
+  {
+    "source": "expect(subject).to eq([\"text\", factory.new, Object.new])",
+    "name": "is expected to eq [\"\\\"text\\\"\", \"factory.new\", \"Object\"]"
+  },
+  {
+    "source": "expect(subject).to eq(\"text\").and eq(factory(1).new)",
+    "name": "is expected to eq \"text\" and eq factory 1.new"
+  },
+  {
+    "source": "expect(subject).to include(\"text\", factory(1).new)",
+    "name": "is expected to include \"text\", factory 1.new"
+  },
+  {
+    "source": "expect(subject).to eq([\"text\", factory(1).new, Object.new])",
+    "name": "is expected to eq [\"\\\"text\\\"\", \"factory 1.new\", \"Object\"]"
+  },
+  {
+    "source": "expect(subject).to eq(\"text\").and eq(Object.new.new)",
+    "name": "is expected to eq \"text\" and eq Object"
+  },
+  {
+    "source": "expect(subject).to include(\"text\", Object.new.new)",
+    "name": "is expected to include \"text\", Object"
+  },
+  {
+    "source": "expect(subject).to eq([\"text\", Object.new.new, Object.new])",
+    "name": "is expected to eq [\"\\\"text\\\"\", \"Object\", \"Object\"]"
+  },
+  {
+    "source": "expect(subject).to eq(\"text\").and eq(Class.new.new)",
+    "name": "is expected to eq \"text\" and eq Class"
+  },
+  {
+    "source": "expect(subject).to include(\"text\", Class.new.new)",
+    "name": "is expected to include \"text\", Class"
+  },
+  {
+    "source": "expect(subject).to eq([\"text\", Class.new.new, Object.new])",
+    "name": "is expected to eq [\"\\\"text\\\"\", \"Class\", \"Object\"]"
+  },
+  {
+    "source": "expect(subject).to eq(\"text\").and eq(Object.new.to_s)",
+    "name": "is expected to eq \"text\" and eq Object.to_s"
+  },
+  {
+    "source": "expect(subject).to include(\"text\", Object.new.to_s)",
+    "name": "is expected to include \"text\", Object.to_s"
+  },
+  {
+    "source": "expect(subject).to eq([\"text\", Object.new.to_s, Object.new])",
+    "name": "is expected to eq [\"\\\"text\\\"\", \"Object.to_s\", \"Object\"]"
+  },
+  {
+    "source": "expect(subject).to eq(\"text\").and eq(Object.new.freeze)",
+    "name": "is expected to eq \"text\" and eq Object.freeze"
+  },
+  {
+    "source": "expect(subject).to include(\"text\", Object.new.freeze)",
+    "name": "is expected to include \"text\", Object.freeze"
+  },
+  {
+    "source": "expect(subject).to eq([\"text\", Object.new.freeze, Object.new])",
+    "name": "is expected to eq [\"\\\"text\\\"\", \"Object.freeze\", \"Object\"]"
+  },
+  {
+    "source": "expect(subject).to eq(\"text\").and eq(Object.new.class.new)",
+    "name": "is expected to eq \"text\" and eq Object.class.new"
+  },
+  {
+    "source": "expect(subject).to include(\"text\", Object.new.class.new)",
+    "name": "is expected to include \"text\", Object.class.new"
+  },
+  {
+    "source": "expect(subject).to eq([\"text\", Object.new.class.new, Object.new])",
+    "name": "is expected to eq [\"\\\"text\\\"\", \"Object.class.new\", \"Object\"]"
+  },
+  {
+    "source": "expect(subject).to eq(\"text\").and eq(Object.new.tap { raise \"executed\" })",
+    "name": "is expected to eq \"text\" and eq Object.tap"
+  },
+  {
+    "source": "expect(subject).to include(\"text\", Object.new.tap { raise \"executed\" })",
+    "name": "is expected to include \"text\", Object.tap"
+  },
+  {
+    "source": "expect(subject).to eq([\"text\", Object.new.tap { raise \"executed\" }, Object.new])",
+    "name": "is expected to eq [\"\\\"text\\\"\", \"Object.tap\", \"Object\"]"
+  },
+  {
+    "source": "expect(subject).to eq(\"text\").and eq(Object.new { raise \"executed\" })",
+    "name": "is expected to eq \"text\" and eq Object"
+  },
+  {
+    "source": "expect(subject).to include(\"text\", Object.new { raise \"executed\" })",
+    "name": "is expected to include \"text\", Object"
+  },
+  {
+    "source": "expect(subject).to eq([\"text\", Object.new { raise \"executed\" }, Object.new])",
+    "name": "is expected to eq [\"\\\"text\\\"\", \"Object\", \"Object\"]"
+  },
+  {
+    "source": "expect(subject).to eq(\"text\").and eq(Object.new())",
+    "name": "is expected to eq \"text\" and eq Object"
+  },
+  {
+    "source": "expect(subject).to include(\"text\", Object.new())",
+    "name": "is expected to include \"text\", Object"
+  },
+  {
+    "source": "expect(subject).to eq([\"text\", Object.new(), Object.new])",
+    "name": "is expected to eq [\"\\\"text\\\"\", \"Object\", \"Object\"]"
+  },
+  {
+    "source": "expect(subject).to eq(\"text\").and eq(local)",
+    "name": "is expected to eq \"text\" and eq local"
+  },
+  {
+    "source": "expect(subject).to include(\"text\", local)",
+    "name": "is expected to include \"text\", local"
+  },
+  {
+    "source": "expect(subject).to eq([\"text\", local, Object.new])",
+    "name": "is expected to eq [\"\\\"text\\\"\", \"local\", \"Object\"]"
+  },
+  {
+    "source": "expect(subject).to eq(\"text\").and eq(nil)",
+    "name": "is expected to eq \"text\" and eq nil"
+  },
+  {
+    "source": "expect(subject).to include(\"text\", nil)",
+    "name": "is expected to include \"text\", nil"
+  },
+  {
+    "source": "expect(subject).to eq([\"text\", nil, Object.new])",
+    "name": "is expected to eq [\"\\\"text\\\"\", \"nil\", \"Object\"]"
+  },
+  {
+    "source": "expect(subject).to eq(\"text\").and eq(true)",
+    "name": "is expected to eq \"text\" and eq true"
+  },
+  {
+    "source": "expect(subject).to include(\"text\", true)",
+    "name": "is expected to include \"text\", true"
+  },
+  {
+    "source": "expect(subject).to eq([\"text\", true, Object.new])",
+    "name": "is expected to eq [\"\\\"text\\\"\", \"true\", \"Object\"]"
+  },
+  {
+    "source": "expect(subject).to eq(\"text\").and eq(false)",
+    "name": "is expected to eq \"text\" and eq false"
+  },
+  {
+    "source": "expect(subject).to include(\"text\", false)",
+    "name": "is expected to include \"text\", false"
+  },
+  {
+    "source": "expect(subject).to eq([\"text\", false, Object.new])",
+    "name": "is expected to eq [\"\\\"text\\\"\", \"false\", \"Object\"]"
+  },
+  {
+    "source": "expect(subject).to eq(\"text\").and eq(1)",
+    "name": "is expected to eq \"text\" and eq 1"
+  },
+  {
+    "source": "expect(subject).to include(\"text\", 1)",
+    "name": "is expected to include \"text\", 1"
+  },
+  {
+    "source": "expect(subject).to eq([\"text\", 1, Object.new])",
+    "name": "is expected to eq [\"\\\"text\\\"\", \"1\", \"Object\"]"
+  },
+  {
+    "source": "expect(subject).to eq(\"text\").and eq(-1)",
+    "name": "is expected to eq \"text\" and eq -1"
+  },
+  {
+    "source": "expect(subject).to include(\"text\", -1)",
+    "name": "is expected to include \"text\", -1"
+  },
+  {
+    "source": "expect(subject).to eq([\"text\", -1, Object.new])",
+    "name": "is expected to eq [\"\\\"text\\\"\", \"-1\", \"Object\"]"
+  },
+  {
+    "source": "expect(subject).to eq(\"text\").and eq(1.5)",
+    "name": "is expected to eq \"text\" and eq 1.5"
+  },
+  {
+    "source": "expect(subject).to include(\"text\", 1.5)",
+    "name": "is expected to include \"text\", 1.5"
+  },
+  {
+    "source": "expect(subject).to eq([\"text\", 1.5, Object.new])",
+    "name": "is expected to eq [\"\\\"text\\\"\", \"1.5\", \"Object\"]"
+  },
+  {
+    "source": "expect(subject).to eq(\"text\").and eq(:symbol)",
+    "name": "is expected to eq \"text\" and eq :symbol"
+  },
+  {
+    "source": "expect(subject).to include(\"text\", :symbol)",
+    "name": "is expected to include \"text\", :symbol"
+  },
+  {
+    "source": "expect(subject).to eq([\"text\", :symbol, Object.new])",
+    "name": "is expected to eq [\"\\\"text\\\"\", \":symbol\", \"Object\"]"
+  },
+  {
+    "source": "expect(subject).to eq(\"text\").and eq(\"text\")",
+    "name": "is expected to eq \"text\" and eq \"text\""
+  },
+  {
+    "source": "expect(subject).to include(\"text\", \"text\")",
+    "name": "is expected to include \"text\", \"text\""
+  },
+  {
+    "source": "expect(subject).to eq([\"text\", \"text\", Object.new])",
+    "name": "is expected to eq [\"\\\"text\\\"\", \"\\\"text\\\"\", \"Object\"]"
+  },
+  {
+    "source": "expect(subject).to eq(\"text\").and eq(/x/i)",
+    "name": "is expected to eq \"text\" and eq /x/i"
+  },
+  {
+    "source": "expect(subject).to include(\"text\", /x/i)",
+    "name": "is expected to include \"text\", /x/i"
+  },
+  {
+    "source": "expect(subject).to eq([\"text\", /x/i, Object.new])",
+    "name": "is expected to eq [\"\\\"text\\\"\", \"/x/i\", \"Object\"]"
+  },
+  {
+    "source": "expect(subject).to eq(\"text\").and eq([])",
+    "name": "is expected to eq \"text\" and eq []"
+  },
+  {
+    "source": "expect(subject).to include(\"text\", [])",
+    "name": "is expected to include \"text\", []"
+  },
+  {
+    "source": "expect(subject).to eq([\"text\", [], Object.new])",
+    "name": "is expected to eq [\"\\\"text\\\"\", \"[]\", \"Object\"]"
+  },
+  {
+    "source": "expect(subject).to eq(\"text\").and eq({})",
+    "name": "is expected to eq \"text\" and eq {}"
+  },
+  {
+    "source": "expect(subject).to include(\"text\", {})",
+    "name": "is expected to include \"text\", {}"
+  },
+  {
+    "source": "expect(subject).to eq([\"text\", {}, Object.new])",
+    "name": "is expected to eq [\"\\\"text\\\"\", \"{}\", \"Object\"]"
+  },
+  {
+    "source": "expect(subject).to eq(/x/i).and eq(\"text\")",
+    "name": "is expected to eq /x/i and eq \"text\""
+  },
+  {
+    "source": "expect(subject).to include(/x/i, \"text\")",
+    "name": "is expected to include /x/i, \"text\""
+  },
+  {
+    "source": "expect(subject).to eq([/x/i, \"text\", Object.new])",
+    "name": "is expected to eq [\"/x/i\", \"\\\"text\\\"\", \"Object\"]"
+  },
+  {
+    "source": "expect(subject).to eq([]).and eq(\"text\")",
+    "name": "is expected to eq [] and eq \"text\""
+  },
+  {
+    "source": "expect(subject).to include([], \"text\")",
+    "name": "is expected to include [], \"text\""
+  },
+  {
+    "source": "expect(subject).to eq([[], \"text\", Object.new])",
+    "name": "is expected to eq [\"[]\", \"\\\"text\\\"\", \"Object\"]"
+  },
+  {
+    "source": "expect(subject).to eq({}).and eq(\"text\")",
+    "name": "is expected to eq {} and eq \"text\""
+  },
+  {
+    "source": "expect(subject).to include({}, \"text\")",
+    "name": "is expected to include {}, \"text\""
+  },
+  {
+    "source": "expect(subject).to eq([{}, \"text\", Object.new])",
+    "name": "is expected to eq [\"{}\", \"\\\"text\\\"\", \"Object\"]"
+  },
+  {
+    "source": "expect(subject).to change { raise \"executed\" }.from(\"text\").to(Object.new)",
+    "name": "is expected to change from \"text\" to Object"
+  },
+  {
+    "source": "expect(subject).to_not equal(\"text\")",
+    "name": "is expected not to equal \"text\""
+  },
+  {
+    "source": "is_expected.not_to eq(\"text\")",
+    "name": "is expected not to eq \"text\""
+  },
+  {
+    "source": "should_not eq(\"text\")",
+    "name": "is expected not to eq \"text\""
+  },
+  {
+    "source": "expect { raise \"executed\" }.to raise_error(\"text\")",
+    "name": "is expected to raise error \"text\""
+  },
+  {
+    "source": "expect(subject).to eq(\"text\"); 1",
+    "name": "is expected to eq \"text\""
+  },
+  {
+    "source": "local = 1; expect(subject).to eq(\"text\")",
+    "name": "is expected to eq \"text\""
+  },
+  {
+    "source": "expect(subject).to eq(\"x\" * 1000)",
+    "name": "is expected to eq \"x\" * 1000"
+  },
+  {
+    "source": "expect(subject).to eq(Object.new)",
+    "name": "is expected to eq Object"
+  },
+  {
+    "source": "expect(subject).to eq([Object.new, String.new])",
+    "name": "is expected to eq [\"Object\", \"String\"]"
+  },
+  {
+    "source": "expect(subject).to eq({left: Object.new, right: String.new})",
+    "name": "is expected to eq {:left => Object, :right => String}"
+  },
+  {
+    "source": "expect(subject).to eq(Object.new.new)",
+    "name": "is expected to eq Object"
+  },
+  {
+    "source": "expect(subject).to eq(Object.new.class.new)",
+    "name": "is expected to eq Object.class.new"
+  },
+  {
+    "source": "expect(subject).to eq(Object.new { raise \"executed\" })",
+    "name": "is expected to eq Object"
+  },
+  {
+    "source": "expect(subject).to eq([Object.new, [Hash.new]])",
+    "name": "is expected to eq [\"Object\", \"[\\\"Hash\\\"]\"]"
+  }
+]
