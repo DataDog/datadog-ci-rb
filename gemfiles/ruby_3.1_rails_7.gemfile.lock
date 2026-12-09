@@ -1,6 +1,6 @@
 GIT
   remote: https://github.com/DataDog/dd-trace-rb.git
-  revision: 754584450d4cb97ce886d761409ea3c604667d9c
+  revision: 1fa60020fc18e45e46d1e7e391295c65e3fc98ac
   branch: master
   specs:
     datadog (2.50.0.dev)
@@ -120,7 +120,7 @@ GEM
       reline (>= 0.3.8)
     diff-lcs (1.6.2)
     docile (1.4.1)
-    drb (2.2.3)
+    drb (2.3.0)
     erb (4.0.4.1)
       cgi (>= 0.3.3)
     erubi (1.13.1)
@@ -176,8 +176,8 @@ GEM
     pp (0.6.4)
       prettyprint
     prettyprint (0.2.1)
-    prism (2.1.0)
-    psych (5.5.1)
+    prism (2.2.0)
+    psych (5.5.2)
       date
       stringio
     public_suffix (6.0.2)
@@ -230,7 +230,7 @@ GEM
       tsort
     reline (0.7.0)
       io-console (~> 0.5)
-    rexml (3.4.5)
+    rexml (3.4.6)
     rspec (3.13.2)
       rspec-core (~> 3.13.0)
       rspec-expectations (~> 3.13.0)
