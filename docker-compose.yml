@@ -85,7 +85,7 @@ services:
       - .:/app
       - bundle-4.0:/usr/local/bundle
   datadog-ci-4.1:
-    build: ./docker/ruby-4.1
+    build: ./tasks/docker/ruby-4.1
     working_dir: /app
     command: /bin/bash
     env_file: ./.env

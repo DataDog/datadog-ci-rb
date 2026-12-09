@@ -79,11 +79,17 @@ RSpec.describe "ActiveSupport::TestCase instrumentation" do
 
     before do
       Minitest::Runnable.reset
-      require_relative "test/test_calculator"
+      klass = Class.new(ActiveSupport::TestCase) do
+        def test_metadata
+          assert true
+        end
+      end
+      stub_const("GitHubActionsMetadataTest", klass)
       Minitest.run([])
     end
 
     it "records serialized CI environment variables" do
+      expect(test_spans).to have(1).items
       variables = JSON.parse(test_tracing.shared_tags.fetch(Datadog::CI::Ext::Environment::TAG_CI_ENV_VARS))
 
       expect(variables).to include("GITHUB_REPOSITORY" => "DataDog/datadog-ci-rb", "GITHUB_RUN_ID" => "123")
@@ -136,6 +142,17 @@ RSpec.describe "ActiveSupport::TestCase instrumentation" do
   end
 
   context "with ActiveSupport parallel executor" do
+    around do |example|
+      original_executor = Minitest.parallel_executor
+      original_seed = Minitest.seed
+      original_test_order = ActiveSupport.test_order
+      example.run
+    ensure
+      Minitest.parallel_executor = original_executor
+      Minitest.seed = original_seed
+      ActiveSupport.test_order = original_test_order
+    end
+
     let(:marker_file) { Tempfile.new("datadog-active-support-parallel") }
     let(:marker_path) { marker_file.path }
 
