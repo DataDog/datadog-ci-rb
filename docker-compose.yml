@@ -85,7 +85,7 @@ services:
       - .:/app
       - bundle-4.0:/usr/local/bundle
   datadog-ci-4.1:
-    image: ghcr.io/datadog/images-rb/engines/ruby:4.1-gnu-gcc-gd1c928bd5cfe2e60d03d871a68497e556a8706b3
+    build: ./docker/ruby-4.1
     working_dir: /app
     command: /bin/bash
     env_file: ./.env

@@ -68,6 +68,28 @@ RSpec.describe "ActiveSupport::TestCase instrumentation" do
     end
   end
 
+  context "with GitHub Actions metadata" do
+    around do |example|
+      ClimateControl.modify(
+        "GITHUB_SHA" => "a" * 40,
+        "GITHUB_REPOSITORY" => "DataDog/datadog-ci-rb",
+        "GITHUB_RUN_ID" => "123"
+      ) { example.run }
+    end
+
+    before do
+      Minitest::Runnable.reset
+      require_relative "test/test_calculator"
+      Minitest.run([])
+    end
+
+    it "records serialized CI environment variables" do
+      variables = JSON.parse(test_tracing.shared_tags.fetch(Datadog::CI::Ext::Environment::TAG_CI_ENV_VARS))
+
+      expect(variables).to include("GITHUB_REPOSITORY" => "DataDog/datadog-ci-rb", "GITHUB_RUN_ID" => "123")
+    end
+  end
+
   context "when mixin creates methods dynamically" do
     before do
       Minitest::Runnable.reset
