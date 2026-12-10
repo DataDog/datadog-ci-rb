@@ -102,4 +102,17 @@ RSpec.describe Datadog::CI::Contrib::RSpec::AnonymousExampleName, "compiled call
       expect(callbacks).to be_empty
     end
   end
+  it "keeps normalized identities distinct when literal hash keys have the same shortened text" do
+    prefix = "k" * 80
+    names = ["a", "b"].map do |value|
+      source = "# frozen_string_literal: true\nproc { should eq({#{(prefix + "A").inspect} => \"z\", #{(prefix + "B").inspect} => #{value.inspect}}) }"
+      target = RubyVM::InstructionSequence.compile(source).eval
+      name = described_class.call(target, normalize_arrays: true)
+
+      expect(name).not_to be_nil
+      Datadog::CI::Utils::TestName.normalize(name)
+    end
+
+    expect(names.uniq.length).to eq(2)
+  end
 end
