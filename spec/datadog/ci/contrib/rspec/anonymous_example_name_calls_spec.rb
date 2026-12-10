@@ -68,4 +68,21 @@ RSpec.describe Datadog::CI::Contrib::RSpec::AnonymousExampleName, "compiled call
     expect(name).not_to be_nil
     expect(callbacks).to be_empty
   end
+  {"rational" => "1r", "complex" => "1i"}.each do |label, literal|
+    it "does not hash #{label} keys while computing the name" do
+      target = RubyVM::InstructionSequence.compile("proc { should eq({#{literal} => dynamic_value, 2 => 3}) }").eval
+      callbacks = []
+      observer = TracePoint.new(:call, :c_call) do |event|
+        if [:hash, :eql?].include?(event.method_id) &&
+            (Rational === event.self || Complex === event.self)
+          callbacks << event.method_id
+        end
+      end
+
+      name = observer.enable { described_class.call(target) }
+
+      expect(name).not_to be_nil
+      expect(callbacks).to be_empty
+    end
+  end
 end
