@@ -241,30 +241,31 @@ module Datadog
 
               if entry.is_a?(Array) && entry[0] == :opt_new
                 call_data = entry[1]
-                if call_data.is_a?(Hash) && call_data[:mid] == :new && call_data[:orig_argc].to_i.zero?
-                  receiver_index = previous_instruction_index(body, index - 1)
-                  return nil unless receiver_index
+                # Stop at the outer constructor. Its arguments can contain another `opt_new`.
+                return nil unless call_data.is_a?(Hash) && call_data[:mid] == :new && call_data[:orig_argc].to_i.zero?
 
-                  if body[receiver_index][0] == :swap
-                    nil_index = previous_instruction_index(body, receiver_index - 1)
-                    return nil unless nil_index
-                    return nil unless body[nil_index][0] == :putnil
+                receiver_index = previous_instruction_index(body, index - 1)
+                return nil unless receiver_index
 
-                    receiver_index = previous_instruction_index(body, nil_index - 1)
-                    return nil unless receiver_index
-
-                    return render_expression_ending_at(body, receiver_index)
-                  end
-
-                  receiver_expression = render_expression_ending_at(body, receiver_index)
-                  return nil unless receiver_expression
-
-                  nil_index = previous_instruction_index(body, receiver_expression[1])
+                if body[receiver_index][0] == :swap
+                  nil_index = previous_instruction_index(body, receiver_index - 1)
                   return nil unless nil_index
                   return nil unless body[nil_index][0] == :putnil
 
-                  return [receiver_expression[0], nil_index - 1]
+                  receiver_index = previous_instruction_index(body, nil_index - 1)
+                  return nil unless receiver_index
+
+                  return render_expression_ending_at(body, receiver_index)
                 end
+
+                receiver_expression = render_expression_ending_at(body, receiver_index)
+                return nil unless receiver_expression
+
+                nil_index = previous_instruction_index(body, receiver_expression[1])
+                return nil unless nil_index
+                return nil unless body[nil_index][0] == :putnil
+
+                return [receiver_expression[0], nil_index - 1]
               end
 
               index -= 1
