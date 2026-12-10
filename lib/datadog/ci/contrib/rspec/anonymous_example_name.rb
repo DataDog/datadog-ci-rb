@@ -244,19 +244,25 @@ module Datadog
               else
                 return false
               end
-              return false unless key.instance_of?(NilClass) || key.instance_of?(TrueClass) || key.instance_of?(FalseClass) ||
-                key.instance_of?(String) || key.instance_of?(Symbol) || key.instance_of?(Integer) || key.instance_of?(Float)
-
               rendered_key = values[(instructions.length - index - 1) * 2]
-              # Positive and negative zero are the same hash key.
-              identity = (rendered_key == "-0.0") ? "0.0" : rendered_key
-              return false if seen.key?(identity)
-
-              seen[identity] = true
+              return false unless unique_primitive_hash_key?(key, rendered_key, seen)
             end
             true
           end
           private_class_method :unique_literal_hash_keys?
+
+          def self.unique_primitive_hash_key?(key, rendered_key, seen)
+            return false unless key.instance_of?(NilClass) || key.instance_of?(TrueClass) || key.instance_of?(FalseClass) ||
+              key.instance_of?(String) || key.instance_of?(Symbol) || key.instance_of?(Integer) || key.instance_of?(Float)
+
+            # Positive and negative zero are the same hash key.
+            identity = (rendered_key == "-0.0") ? "0.0" : rendered_key
+            return false if seen.key?(identity)
+
+            seen[identity] = true
+            true
+          end
+          private_class_method :unique_primitive_hash_key?
 
           def self.render_optimized_new_expression(body, index, normalize_arrays = false)
             # Ruby 4 uses `opt_new` and a final `pop` for constructors with no arguments.
@@ -517,14 +523,18 @@ module Datadog
           end
           private_class_method :render_array_literal
 
-          # Sort hash keys so equivalent literal hashes render consistently across
-          # Ruby versions and construction paths.
+          # Apply the same key ordering rules to folded and constructed hashes.
           def self.render_hash_literal(value)
             return "{}" unless value.is_a?(Hash)
 
+            seen = {}
+            unique_keys = true
             pairs = value.map do |key, entry|
-              "#{render_literal(key)} => #{render_literal(entry)}"
-            end.sort
+              rendered_key = render_literal(key)
+              unique_keys &&= unique_primitive_hash_key?(key, rendered_key, seen)
+              "#{rendered_key} => #{render_literal(entry)}"
+            end
+            pairs.sort! if unique_keys
 
             "{#{pairs.join(", ")}}"
           end
