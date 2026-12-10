@@ -3446,7 +3446,7 @@ RSpec.describe "RSpec instrumentation" do
       def run_keyword_matcher_examples(dry_run: false)
         with_new_rspec_environment do
           RSpec.describe "KeywordMatcherExamples" do
-            def keyword_value(value, option: nil)
+            define_method(:keyword_value) do |value, option: nil|
               value
             end
 

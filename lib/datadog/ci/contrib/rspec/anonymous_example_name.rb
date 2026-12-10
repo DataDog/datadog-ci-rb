@@ -104,6 +104,7 @@ module Datadog
             return nil unless expectation_call_index
 
             call_data = body[expectation_call_index][1]
+            return nil if call_data[:kw_arg]
             return nil unless call_data[:orig_argc].to_i == 1
 
             matcher_expression = render_expression_ending_at(body, expectation_call_index - 1)
@@ -281,6 +282,8 @@ module Datadog
           def self.render_send_expression(body, index, instruction)
             call_data = instruction[1]
             return nil unless call_data.is_a?(Hash)
+            # Keyword values occupy extra stack entries that this reader cannot render.
+            return nil if call_data[:kw_arg]
 
             arguments_expression = render_expression_list_ending_at(body, index - 1, call_data[:orig_argc].to_i)
             return nil unless arguments_expression
