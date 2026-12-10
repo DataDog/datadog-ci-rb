@@ -1660,7 +1660,7 @@
     "name": "is expected to eq {0.0 => dynamic_value, -0.0 => 2}"
   },
   {
-    "source": "should eq({-0.0 => 2, 0.0 => dynamic_value})",
-    "name": null
+    "source": "should eq({-0.0 => dynamic_value, 0.0 => 2})",
+    "name": "is expected to eq {-0.0 => dynamic_value, 0.0 => 2}"
   }
 ]
