@@ -37,4 +37,18 @@ RSpec.describe Datadog::CI::Contrib::RSpec::AnonymousExampleName, "compiled call
 
     expect(described_class.call(target)).to be_nil
   end
+  {
+    "should eq([Object.new])" => "is expected to eq ARRAY",
+    "should eq([self])" => "is expected to eq ARRAY",
+    "should eq([[Object.new]])" => "is expected to eq ARRAY",
+    'should eq("[Object]")' => 'is expected to eq "[Object]"',
+    'should match(/[Object]/)' => 'is expected to match /[Object]/'
+  }.each do |source, expected_name|
+    it "preserves array normalization for #{source}" do
+      target = RubyVM::InstructionSequence.compile("proc { #{source} }").eval
+
+      expect(described_class.call(target, normalize_arrays: true)).to eq(expected_name)
+    end
+  end
+
 end

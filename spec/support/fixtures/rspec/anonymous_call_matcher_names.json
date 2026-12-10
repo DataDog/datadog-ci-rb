@@ -1630,5 +1630,29 @@
   {
     "source": "should eq({\"a\" => 2, :a => 1})",
     "name": "is expected to eq {\"a\" => 2, :a => 1}"
+  },
+  {
+    "source": "should eq({key => {a: 1}, key => 2})",
+    "name": "is expected to eq {key => {:a => 1}, key => 2}"
+  },
+  {
+    "source": "should eq({key => 2, key => {a: 1}})",
+    "name": "is expected to eq {key => 2, key => {:a => 1}}"
+  },
+  {
+    "source": "should eq({first_key => {a: 1}, second_key => 2})",
+    "name": "is expected to eq {first_key => {:a => 1}, second_key => 2}"
+  },
+  {
+    "source": "should eq({second_key => 2, first_key => {a: 1}})",
+    "name": "is expected to eq {second_key => 2, first_key => {:a => 1}}"
+  },
+  {
+    "source": "local = :same; other = :same; should eq({local => {a: 1}, other => 2})",
+    "name": "is expected to eq {local => {:a => 1}, local => 2}"
+  },
+  {
+    "source": "local = :same; other = :same; should eq({other => 2, local => {a: 1}})",
+    "name": "is expected to eq {local => 2, local => {:a => 1}}"
   }
 ]
