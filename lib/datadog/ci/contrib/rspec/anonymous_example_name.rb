@@ -221,7 +221,9 @@ module Datadog
 
             values = expression[0]
             pairs = values.each_slice(2).map { |key, value| "#{key} => #{value}" }
-            pairs.sort! if unique_literal_hash_keys?(key_metadata)
+            if unique_literal_hash_keys?(key_metadata)
+              pairs = pairs.sort_by.with_index { |_pair, pair_index| key_metadata[key_metadata.length - pair_index * 2 - 1] }
+            end
             ["{#{pairs.join(", ")}}", expression[1]]
           end
           private_class_method :render_new_hash_expression
@@ -549,13 +551,15 @@ module Datadog
             return "{}" unless value.is_a?(Hash)
 
             seen = {}
+            keys = []
             unique_keys = true
             pairs = value.map do |key, entry|
               rendered_key = render_literal(key, false)
+              keys << rendered_key
               unique_keys &&= unique_primitive_hash_key?(key, rendered_key, seen)
               "#{trim(rendered_key, MAX_RENDERED_VALUE_LENGTH)} => #{render_literal(entry)}"
             end
-            pairs.sort! if unique_keys
+            pairs = pairs.sort_by.with_index { |_pair, pair_index| keys[pair_index] } if unique_keys
 
             "{#{pairs.join(", ")}}"
           end
