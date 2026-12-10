@@ -85,4 +85,21 @@ RSpec.describe Datadog::CI::Contrib::RSpec::AnonymousExampleName, "compiled call
       expect(callbacks).to be_empty
     end
   end
+  {"integer" => ["0", Integer], "float" => ["0.0", Float]}.each do |label, (literal, type)|
+    it "does not call #{label} class comparison callbacks while computing the name" do
+      target = RubyVM::InstructionSequence.compile("proc { should eq({#{literal} => dynamic_value, 2 => 3}) }").eval
+      callbacks = []
+      observer = TracePoint.new(:call, :c_call) do |event|
+        if event.method_id == :=== && event.self.equal?(type) &&
+            event.path.end_with?("/anonymous_example_name.rb")
+          callbacks << event.method_id
+        end
+      end
+
+      name = observer.enable { described_class.call(target) }
+
+      expect(name).not_to be_nil
+      expect(callbacks).to be_empty
+    end
+  end
 end
