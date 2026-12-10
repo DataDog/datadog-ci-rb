@@ -396,7 +396,7 @@ module Datadog
               return nil unless expression
 
               value = (expression[0] == SELF_VALUE) ? "self" : expression[0]
-              if key_instruction
+              if key_metadata && key_instruction
                 # Keep full key text for uniqueness before shortening its display.
                 key_metadata << key_instruction << value
                 value = trim(value, MAX_RENDERED_VALUE_LENGTH) if untrimmed_key
