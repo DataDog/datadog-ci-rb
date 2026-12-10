@@ -105,7 +105,7 @@ RSpec.describe Datadog::CI::Contrib::RSpec::AnonymousExampleName, "compiled call
   it "keeps normalized identities distinct when literal hash keys have the same shortened text" do
     prefix = "k" * 80
     names = ["a", "b"].map do |value|
-      source = "# frozen_string_literal: true\nproc { should eq({#{(prefix + "A").inspect} => \"z\", #{(prefix + "B").inspect} => #{value.inspect}}) }"
+      source = "# frozen_string_literal: true\nproc { should eq({#{(prefix + "B").inspect} => \"z\", #{(prefix + "A").inspect} => #{value.inspect}}) }"
       target = RubyVM::InstructionSequence.compile(source).eval
       name = described_class.call(target, normalize_arrays: true)
 
@@ -114,5 +114,23 @@ RSpec.describe Datadog::CI::Contrib::RSpec::AnonymousExampleName, "compiled call
     end
 
     expect(names.uniq.length).to eq(2)
+  end
+  [true, false].each do |specialized|
+    {"unspecified" => nil, "mutable" => false, "frozen" => true}.each do |mode, frozen_literals|
+      it "preserves hash key/value associations with #{mode} literals and specialized instructions #{specialized}" do
+        prefix = "k" * 80
+        names = [["a", "b"], ["b", "a"]].map do |left, right|
+          directive = frozen_literals.nil? ? "" : "# frozen_string_literal: #{frozen_literals}\n"
+          source = "#{directive}proc { should eq({#{(prefix + "A").inspect} => #{left.inspect}, #{(prefix + "B").inspect} => #{right.inspect}}) }"
+          target = RubyVM::InstructionSequence.compile(source, specialized_instruction: specialized).eval
+          name = described_class.call(target, normalize_arrays: true)
+
+          expect(name).not_to be_nil
+          Datadog::CI::Utils::TestName.normalize(name)
+        end
+
+        expect(names.uniq.length).to eq(2)
+      end
+    end
   end
 end
