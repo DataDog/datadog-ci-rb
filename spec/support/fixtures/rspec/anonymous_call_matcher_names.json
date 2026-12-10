@@ -1,0 +1,1494 @@
+[
+  {
+    "source": "subject.should eql({\"left\" => 0, \"right\" => f(f([0], &block), &:to_s)})",
+    "name": null
+  },
+  {
+    "source": "block = -> { raise \"block executed\" }; subject.should include({\"first\" => 0, \"last\" => f(f({}, &-> { raise \"block executed\" }), &:to_s)})",
+    "name": null
+  },
+  {
+    "source": "expect(subject).to eql({\"first\" => 2, \"right\" => f(f(f(f(\"\", &block), &block), &nil), &nil)})",
+    "name": null
+  },
+  {
+    "source": "expect(subject).to eql({\"first\" => 0, \"last\" => f(0, &nil)})",
+    "name": null
+  },
+  {
+    "source": "block = -> { raise \"block executed\" }; is_expected.to eql({\"first\" => 2, \"last\" => f(f(f(f({\"k\" => 1}, &:to_s), &-> { raise \"block executed\" }), &:to_s), &block)})",
+    "name": null
+  },
+  {
+    "source": "block = -> { raise \"block executed\" }; is_expected.to include({\"left\" => 1, \"right\" => f(f(f([0], &block), &:to_s), &nil)})",
+    "name": null
+  },
+  {
+    "source": "subject.should contain_exactly({\"left\" => 1, \"last\" => f(f(false, &nil), &-> { raise \"block executed\" })})",
+    "name": null
+  },
+  {
+    "source": "expect(subject).to eql({\"first\" => 2, \"last\" => f(true, &:to_s)})",
+    "name": null
+  },
+  {
+    "source": "should eq({\"left\" => 1, \"last\" => f(f(f(f(0, &nil), &block), &nil), &block)})",
+    "name": null
+  },
+  {
+    "source": "block = -> { raise \"block executed\" }; should contain_exactly({\"first\" => 2, \"right\" => f(\"\", &block)})",
+    "name": null
+  },
+  {
+    "source": "expect(subject).to eq({\"first\" => 2, \"last\" => f(f(f(f([], &nil), &nil), &-> { raise \"block executed\" }), &block)})",
+    "name": null
+  },
+  {
+    "source": "block = -> { raise \"block executed\" }; is_expected.to eql({\"left\" => 1, \"last\" => f(-1, &:to_s)})",
+    "name": null
+  },
+  {
+    "source": "is_expected.to include({\"first\" => 1, \"last\" => f(f({\"k\" => 1}, &:to_s), &-> { raise \"block executed\" })})",
+    "name": null
+  },
+  {
+    "source": "block = -> { raise \"block executed\" }; is_expected.to eql({\"first\" => 0, \"right\" => f(f(f(true, &:to_s), &nil), &:to_s)})",
+    "name": null
+  },
+  {
+    "source": "expect(subject).to contain_exactly({\"first\" => 2, \"last\" => f(f(f(f(false, &:to_s), &nil), &nil), &:to_s)})",
+    "name": null
+  },
+  {
+    "source": "should eql({\"left\" => 2, \"right\" => f(f(f(f(nil, &nil), &nil), &-> { raise \"block executed\" }), &-> { raise \"block executed\" })})",
+    "name": null
+  },
+  {
+    "source": "should include({\"first\" => 1, \"last\" => f(f(\"\", &:to_s), &nil)})",
+    "name": null
+  },
+  {
+    "source": "expect(subject).to contain_exactly({\"first\" => 2, \"right\" => f(f(f({}, &-> { raise \"block executed\" }), &-> { raise \"block executed\" }), &block)})",
+    "name": null
+  },
+  {
+    "source": "expect(subject).to eql({\"first\" => 2, \"right\" => f(f(f(f(\"\", &:to_s), &:to_s), &block), &:to_s)})",
+    "name": null
+  },
+  {
+    "source": "block = -> { raise \"block executed\" }; is_expected.to eql({\"first\" => 0, \"last\" => f(f(f(f(\"\", &:to_s), &-> { raise \"block executed\" }), &-> { raise \"block executed\" }), &block)})",
+    "name": null
+  },
+  {
+    "source": "block = -> { raise \"block executed\" }; should contain_exactly({\"left\" => 2, \"right\" => f(f({\"k\" => 1}, &-> { raise \"block executed\" }), &nil)})",
+    "name": null
+  },
+  {
+    "source": "block = -> { raise \"block executed\" }; should include({\"first\" => 1, \"right\" => f(f(f(f(nil, &-> { raise \"block executed\" }), &:to_s), &-> { raise \"block executed\" }), &nil)})",
+    "name": null
+  },
+  {
+    "source": "should eql({\"first\" => 0, \"last\" => f(f(f(\"\", &-> { raise \"block executed\" }), &-> { raise \"block executed\" }), &-> { raise \"block executed\" })})",
+    "name": null
+  },
+  {
+    "source": "is_expected.to include({\"left\" => 1, \"last\" => f(f(0, &nil), &:to_s)})",
+    "name": null
+  },
+  {
+    "source": "is_expected.to eq({\"first\" => 1, \"last\" => f(f(-1, &block), &-> { raise \"block executed\" })})",
+    "name": null
+  },
+  {
+    "source": "expect(subject).to contain_exactly({\"first\" => 0, \"last\" => f(f(f(f(0, &nil), &nil), &nil), &:to_s)})",
+    "name": null
+  },
+  {
+    "source": "subject.should include({\"left\" => 0, \"last\" => f(f(f(nil, &nil), &nil), &block)})",
+    "name": null
+  },
+  {
+    "source": "block = -> { raise \"block executed\" }; is_expected.to eql({\"first\" => 1, \"last\" => f(f(f(nil, &nil), &block), &block)})",
+    "name": null
+  },
+  {
+    "source": "expect(subject).to eql({\"first\" => 0, \"last\" => f(0, &block)})",
+    "name": null
+  },
+  {
+    "source": "block = -> { raise \"block executed\" }; expect(subject).to contain_exactly({\"first\" => 2, \"last\" => f(f(f(0, &block), &block), &:to_s)})",
+    "name": null
+  },
+  {
+    "source": "should eql({\"first\" => 1, \"last\" => f(f(f(1, &block), &nil), &-> { raise \"block executed\" })})",
+    "name": null
+  },
+  {
+    "source": "expect(subject).to include({\"left\" => 2, \"last\" => f(f(f(f(\"\u03b2\", &:to_s), &-> { raise \"block executed\" }), &nil), &:to_s)})",
+    "name": null
+  },
+  {
+    "source": "should include({\"left\" => 0, \"right\" => f(\"\", &:to_s)})",
+    "name": null
+  },
+  {
+    "source": "subject.should eql({\"left\" => 0, \"last\" => f(f(f({}, &nil), &:to_s), &-> { raise \"block executed\" })})",
+    "name": null
+  },
+  {
+    "source": "block = -> { raise \"block executed\" }; expect(subject).to eq({\"first\" => 0, \"last\" => f(f(f(\"\", &-> { raise \"block executed\" }), &block), &nil)})",
+    "name": null
+  },
+  {
+    "source": "expect(subject).to include({\"first\" => 0, \"right\" => f(\"\u03b2\", &:to_s)})",
+    "name": null
+  },
+  {
+    "source": "block = -> { raise \"block executed\" }; is_expected.to eql({\"first\" => 1, \"last\" => f(f(f(f(\"alpha\", &-> { raise \"block executed\" }), &nil), &:to_s), &nil)})",
+    "name": null
+  },
+  {
+    "source": "should eq({\"left\" => 1, \"right\" => f(f(\"alpha\", &:to_s), &nil)})",
+    "name": null
+  },
+  {
+    "source": "should include({\"left\" => 0, \"right\" => f(f([], &:to_s), &block)})",
+    "name": null
+  },
+  {
+    "source": "subject.should include({\"first\" => 1, \"last\" => f(f(\"\u03b2\", &-> { raise \"block executed\" }), &:to_s)})",
+    "name": null
+  },
+  {
+    "source": "expect(subject).to eql({\"first\" => 0, \"last\" => f(f(f(f(\"alpha\", &-> { raise \"block executed\" }), &block), &nil), &:to_s)})",
+    "name": null
+  },
+  {
+    "source": "block = -> { raise \"block executed\" }; should include({\"left\" => 0, \"right\" => f(f(f(nil, &nil), &-> { raise \"block executed\" }), &nil)})",
+    "name": null
+  },
+  {
+    "source": "expect(subject).to eq({\"first\" => 2, \"right\" => f(f(f(0, &:to_s), &block), &:to_s)})",
+    "name": null
+  },
+  {
+    "source": "expect(subject).to include({\"first\" => 0, \"last\" => f(f(false, &:to_s), &block)})",
+    "name": null
+  },
+  {
+    "source": "block = -> { raise \"block executed\" }; expect(subject).to contain_exactly({\"left\" => 2, \"right\" => f(f(f(-1, &:to_s), &block), &:to_s)})",
+    "name": null
+  },
+  {
+    "source": "subject.should eql({\"left\" => 1, \"right\" => f(f(f(\"\", &nil), &:to_s), &:to_s)})",
+    "name": null
+  },
+  {
+    "source": "block = -> { raise \"block executed\" }; should include({\"left\" => 2, \"last\" => f(f(-1, &nil), &:to_s)})",
+    "name": null
+  },
+  {
+    "source": "is_expected.to include({\"left\" => 2, \"last\" => f(\"alpha\", &nil)})",
+    "name": null
+  },
+  {
+    "source": "block = -> { raise \"block executed\" }; is_expected.to eq({\"first\" => 1, \"right\" => f(f(f([0], &-> { raise \"block executed\" }), &nil), &nil)})",
+    "name": null
+  },
+  {
+    "source": "subject.should eq({\"left\" => 0, \"right\" => f(f(f(true, &-> { raise \"block executed\" }), &block), &nil)})",
+    "name": null
+  },
+  {
+    "source": "should eql({\"left\" => 2, \"last\" => f(f(f(nil, &nil), &:to_s), &block)})",
+    "name": null
+  },
+  {
+    "source": "is_expected.to eq({\"first\" => 1, \"last\" => f(f(f(f(true, &nil), &block), &-> { raise \"block executed\" }), &block)})",
+    "name": null
+  },
+  {
+    "source": "should eql({\"first\" => 1, \"last\" => f(f(f({\"k\" => 1}, &-> { raise \"block executed\" }), &:to_s), &nil)})",
+    "name": null
+  },
+  {
+    "source": "should eq({\"left\" => 1, \"last\" => f(f(\"alpha\", &nil), &block)})",
+    "name": null
+  },
+  {
+    "source": "expect(subject).to contain_exactly({\"first\" => 1, \"last\" => f(f(f(f(\"\", &block), &nil), &-> { raise \"block executed\" }), &nil)})",
+    "name": null
+  },
+  {
+    "source": "should eql({\"first\" => 1, \"right\" => f(true, &nil)})",
+    "name": null
+  },
+  {
+    "source": "subject.should include({\"first\" => 0, \"right\" => f(f(f(true, &:to_s), &block), &-> { raise \"block executed\" })})",
+    "name": null
+  },
+  {
+    "source": "block = -> { raise \"block executed\" }; should eq({\"first\" => 0, \"right\" => f(\"\", &block)})",
+    "name": null
+  },
+  {
+    "source": "block = -> { raise \"block executed\" }; should include({\"first\" => 2, \"right\" => f(f(f(f(false, &block), &:to_s), &nil), &nil)})",
+    "name": null
+  },
+  {
+    "source": "should include({\"first\" => 0, \"last\" => f(f({}, &:to_s), &block)})",
+    "name": null
+  },
+  {
+    "source": "expect(subject).to include({\"first\" => 2, \"last\" => f(7, &block)})",
+    "name": null
+  },
+  {
+    "source": "is_expected.to eql({\"first\" => 1, \"last\" => f(f([], &-> { raise \"block executed\" }), &:to_s)})",
+    "name": null
+  },
+  {
+    "source": "block = -> { raise \"block executed\" }; is_expected.to include({\"first\" => 0, \"right\" => f(nil, &nil)})",
+    "name": null
+  },
+  {
+    "source": "subject.should include({\"left\" => 2, \"last\" => f(f(\"\u03b2\", &nil), &:to_s)})",
+    "name": null
+  },
+  {
+    "source": "is_expected.to contain_exactly({\"left\" => 1, \"last\" => f({\"k\" => 1}, &-> { raise \"block executed\" })})",
+    "name": null
+  },
+  {
+    "source": "block = -> { raise \"block executed\" }; subject.should contain_exactly({\"left\" => 2, \"right\" => f(f(0, &-> { raise \"block executed\" }), &nil)})",
+    "name": null
+  },
+  {
+    "source": "should contain_exactly({\"first\" => 2, \"last\" => f(f([], &-> { raise \"block executed\" }), &nil)})",
+    "name": null
+  },
+  {
+    "source": "block = -> { raise \"block executed\" }; expect(subject).to eq({\"left\" => 0, \"last\" => f(f(f(f(7, &block), &nil), &block), &:to_s)})",
+    "name": null
+  },
+  {
+    "source": "should include({\"left\" => 2, \"right\" => f(f({\"k\" => 1}, &:to_s), &:to_s)})",
+    "name": null
+  },
+  {
+    "source": "subject.should eq({\"left\" => 0, \"last\" => f(f({\"k\" => 1}, &-> { raise \"block executed\" }), &-> { raise \"block executed\" })})",
+    "name": null
+  },
+  {
+    "source": "block = -> { raise \"block executed\" }; is_expected.to contain_exactly({\"left\" => 2, \"right\" => f(f(f(false, &-> { raise \"block executed\" }), &block), &block)})",
+    "name": null
+  },
+  {
+    "source": "should eql({\"first\" => 1, \"last\" => f(f(f(f({}, &-> { raise \"block executed\" }), &-> { raise \"block executed\" }), &nil), &-> { raise \"block executed\" })})",
+    "name": null
+  },
+  {
+    "source": "expect(subject).to eql({\"first\" => 1, \"right\" => f(f([0], &nil), &block)})",
+    "name": null
+  },
+  {
+    "source": "subject.should include({\"left\" => 1, \"last\" => f([0], &-> { raise \"block executed\" })})",
+    "name": null
+  },
+  {
+    "source": "subject.should contain_exactly({\"first\" => 0, \"last\" => f([], &-> { raise \"block executed\" })})",
+    "name": null
+  },
+  {
+    "source": "block = -> { raise \"block executed\" }; expect(subject).to include({\"left\" => 1, \"last\" => f(f(7, &block), &:to_s)})",
+    "name": null
+  },
+  {
+    "source": "is_expected.to eq({\"first\" => 2, \"last\" => f(f(f(\"\u03b2\", &-> { raise \"block executed\" }), &nil), &block)})",
+    "name": null
+  },
+  {
+    "source": "block = -> { raise \"block executed\" }; subject.should contain_exactly({\"left\" => 1, \"right\" => f(\"alpha\", &:to_s)})",
+    "name": null
+  },
+  {
+    "source": "block = -> { raise \"block executed\" }; subject.should eql({\"first\" => 1, \"right\" => f(f(f(true, &:to_s), &:to_s), &block)})",
+    "name": null
+  },
+  {
+    "source": "should include({\"first\" => 0, \"last\" => f({}, &-> { raise \"block executed\" })})",
+    "name": null
+  },
+  {
+    "source": "expect(subject).to eq({\"first\" => 2, \"right\" => f(0, &block)})",
+    "name": null
+  },
+  {
+    "source": "should eql({\"first\" => 0, \"right\" => f(f([], &block), &-> { raise \"block executed\" })})",
+    "name": null
+  },
+  {
+    "source": "block = -> { raise \"block executed\" }; subject.should contain_exactly({\"first\" => 1, \"right\" => f({\"k\" => 1}, &block)})",
+    "name": null
+  },
+  {
+    "source": "should eq({\"left\" => 2, \"last\" => f(f(f(\"\", &block), &-> { raise \"block executed\" }), &-> { raise \"block executed\" })})",
+    "name": null
+  },
+  {
+    "source": "should include({\"left\" => 0, \"last\" => f(\"alpha\", &nil)})",
+    "name": null
+  },
+  {
+    "source": "block = -> { raise \"block executed\" }; is_expected.to include({\"left\" => 2, \"right\" => f(f(f(7, &nil), &block), &-> { raise \"block executed\" })})",
+    "name": null
+  },
+  {
+    "source": "should contain_exactly({\"first\" => 2, \"right\" => f(f(0, &block), &block)})",
+    "name": null
+  },
+  {
+    "source": "expect(subject).to contain_exactly({\"left\" => 1, \"right\" => f(7, &:to_s)})",
+    "name": null
+  },
+  {
+    "source": "block = -> { raise \"block executed\" }; subject.should contain_exactly({\"left\" => 0, \"right\" => f(f(0, &-> { raise \"block executed\" }), &-> { raise \"block executed\" })})",
+    "name": null
+  },
+  {
+    "source": "should eql({\"first\" => 2, \"last\" => f(f({}, &:to_s), &-> { raise \"block executed\" })})",
+    "name": null
+  },
+  {
+    "source": "should eql({\"left\" => 0, \"last\" => f(f({}, &nil), &-> { raise \"block executed\" })})",
+    "name": null
+  },
+  {
+    "source": "is_expected.to eql({\"first\" => 1, \"right\" => f(f(nil, &nil), &nil)})",
+    "name": null
+  },
+  {
+    "source": "expect(subject).to contain_exactly({\"left\" => 0, \"last\" => f(f(f(nil, &:to_s), &nil), &-> { raise \"block executed\" })})",
+    "name": null
+  },
+  {
+    "source": "block = -> { raise \"block executed\" }; should eq({\"left\" => 1, \"right\" => f(f(f(f(-1, &:to_s), &nil), &nil), &-> { raise \"block executed\" })})",
+    "name": null
+  },
+  {
+    "source": "is_expected.to include({\"first\" => 1, \"right\" => f(f(-1, &:to_s), &block)})",
+    "name": null
+  },
+  {
+    "source": "block = -> { raise \"block executed\" }; expect(subject).to eq({\"left\" => 0, \"right\" => f(f(f(f(1, &-> { raise \"block executed\" }), &nil), &-> { raise \"block executed\" }), &:to_s)})",
+    "name": null
+  },
+  {
+    "source": "block = -> { raise \"block executed\" }; should eql({\"left\" => 2, \"right\" => f(f(f([], &nil), &nil), &:to_s)})",
+    "name": null
+  },
+  {
+    "source": "expect(subject).to eql({\"left\" => 2, \"last\" => f(f(f(f(7, &-> { raise \"block executed\" }), &-> { raise \"block executed\" }), &block), &-> { raise \"block executed\" })})",
+    "name": null
+  },
+  {
+    "source": "expect(subject).to contain_exactly({\"first\" => 0, \"last\" => f(f(f(nil, &-> { raise \"block executed\" }), &-> { raise \"block executed\" }), &-> { raise \"block executed\" })})",
+    "name": null
+  },
+  {
+    "source": "is_expected.to eql({\"left\" => 2, \"right\" => f(\"\", &nil)})",
+    "name": null
+  },
+  {
+    "source": "expect(subject).to eq({\"first\" => 0, \"last\" => f(f(f(1, &nil), &:to_s), &-> { raise \"block executed\" })})",
+    "name": null
+  },
+  {
+    "source": "expect(subject).to contain_exactly({\"first\" => 0, \"right\" => f(f(f(\"alpha\", &block), &nil), &block)})",
+    "name": null
+  },
+  {
+    "source": "should eql({\"left\" => 0, \"right\" => f(\"\u03b2\", &:to_s)})",
+    "name": null
+  },
+  {
+    "source": "block = -> { raise \"block executed\" }; expect(subject).to contain_exactly({\"left\" => 0, \"right\" => f(\"alpha\", &-> { raise \"block executed\" })})",
+    "name": null
+  },
+  {
+    "source": "expect(subject).to eq({\"left\" => 0, \"last\" => f(f(false, &block), &:to_s)})",
+    "name": null
+  },
+  {
+    "source": "block = -> { raise \"block executed\" }; is_expected.to eql({\"first\" => 1, \"last\" => f(f(f(0, &-> { raise \"block executed\" }), &block), &block)})",
+    "name": null
+  },
+  {
+    "source": "is_expected.to eq({\"left\" => 2, \"last\" => f(f(7, &-> { raise \"block executed\" }), &:to_s)})",
+    "name": null
+  },
+  {
+    "source": "expect(subject).to contain_exactly({\"first\" => 2, \"last\" => f(false, &nil)})",
+    "name": null
+  },
+  {
+    "source": "is_expected.to eq({\"first\" => 0, \"last\" => f(f(\"alpha\", &block), &-> { raise \"block executed\" })})",
+    "name": null
+  },
+  {
+    "source": "is_expected.to eq({\"left\" => 0, \"right\" => f(7, &-> { raise \"block executed\" })})",
+    "name": null
+  },
+  {
+    "source": "subject.should eql({\"left\" => 0, \"last\" => f([], &:to_s)})",
+    "name": null
+  },
+  {
+    "source": "block = -> { raise \"block executed\" }; is_expected.to eq({\"first\" => 2, \"last\" => f(f(f(f({}, &:to_s), &:to_s), &nil), &-> { raise \"block executed\" })})",
+    "name": null
+  },
+  {
+    "source": "is_expected.to include({\"first\" => 2, \"right\" => f(f(f(\"alpha\", &block), &:to_s), &block)})",
+    "name": null
+  },
+  {
+    "source": "block = -> { raise \"block executed\" }; expect(subject).to eql({\"left\" => 1, \"right\" => f(f(1, &block), &block)})",
+    "name": null
+  },
+  {
+    "source": "is_expected.to eq({\"first\" => 2, \"last\" => f(\"\", &-> { raise \"block executed\" })})",
+    "name": null
+  },
+  {
+    "source": "expect(subject).to include({\"left\" => 1, \"last\" => f({}, &:to_s)})",
+    "name": null
+  },
+  {
+    "source": "is_expected.to include({\"left\" => 0, \"right\" => f(f(f(f(\"\", &:to_s), &-> { raise \"block executed\" }), &:to_s), &-> { raise \"block executed\" })})",
+    "name": null
+  },
+  {
+    "source": "is_expected.to contain_exactly({\"first\" => 1, \"last\" => f(f(f(f(\"\u03b2\", &-> { raise \"block executed\" }), &-> { raise \"block executed\" }), &nil), &block)})",
+    "name": null
+  },
+  {
+    "source": "block = -> { raise \"block executed\" }; is_expected.to contain_exactly({\"left\" => 0, \"last\" => f(f(f(1, &:to_s), &:to_s), &nil)})",
+    "name": null
+  },
+  {
+    "source": "block = -> { raise \"block executed\" }; should eq({\"left\" => 2, \"last\" => f(true, &block)})",
+    "name": null
+  },
+  {
+    "source": "expect(subject).to contain_exactly({\"left\" => 0, \"right\" => f(f(\"\", &block), &-> { raise \"block executed\" })})",
+    "name": null
+  },
+  {
+    "source": "expect(subject).to eq({\"left\" => 1, \"right\" => f(f(f(f(\"alpha\", &:to_s), &nil), &nil), &-> { raise \"block executed\" })})",
+    "name": null
+  },
+  {
+    "source": "expect(subject).to include({\"left\" => 2, \"right\" => f(f(f(7, &block), &block), &-> { raise \"block executed\" })})",
+    "name": null
+  },
+  {
+    "source": "block = -> { raise \"block executed\" }; is_expected.to eql({\"first\" => 2, \"last\" => f(f(f([0], &block), &:to_s), &-> { raise \"block executed\" })})",
+    "name": null
+  },
+  {
+    "source": "subject.should eq({\"first\" => 1, \"last\" => f(f([], &nil), &nil)})",
+    "name": null
+  },
+  {
+    "source": "expect(subject).to eql({\"first\" => 2, \"right\" => f(f(f(1, &block), &nil), &block)})",
+    "name": null
+  },
+  {
+    "source": "subject.should eq({\"left\" => 0, \"last\" => f(f(nil, &block), &block)})",
+    "name": null
+  },
+  {
+    "source": "expect(subject).to eql({\"first\" => 0, \"last\" => f(f(f(7, &nil), &-> { raise \"block executed\" }), &:to_s)})",
+    "name": null
+  },
+  {
+    "source": "block = -> { raise \"block executed\" }; should contain_exactly({\"left\" => 0, \"last\" => f(f(f(\"\u03b2\", &-> { raise \"block executed\" }), &:to_s), &-> { raise \"block executed\" })})",
+    "name": null
+  },
+  {
+    "source": "is_expected.to contain_exactly({\"first\" => 1, \"last\" => f(f(f(f(-1, &nil), &-> { raise \"block executed\" }), &nil), &block)})",
+    "name": null
+  },
+  {
+    "source": "is_expected.to include({\"first\" => 1, \"right\" => f([0], &nil)})",
+    "name": null
+  },
+  {
+    "source": "should contain_exactly({\"first\" => 2, \"last\" => f(f(\"\", &block), &-> { raise \"block executed\" })})",
+    "name": null
+  },
+  {
+    "source": "subject.should contain_exactly({\"left\" => 0, \"right\" => f(f(f(f(false, &:to_s), &:to_s), &-> { raise \"block executed\" }), &:to_s)})",
+    "name": null
+  },
+  {
+    "source": "block = -> { raise \"block executed\" }; subject.should contain_exactly({\"first\" => 1, \"last\" => f(f(f(\"alpha\", &-> { raise \"block executed\" }), &-> { raise \"block executed\" }), &:to_s)})",
+    "name": null
+  },
+  {
+    "source": "expect(subject).to eq({\"left\" => 1, \"last\" => f(1, &:to_s)})",
+    "name": null
+  },
+  {
+    "source": "is_expected.to eq({\"left\" => 1, \"right\" => f(f(f(f(nil, &-> { raise \"block executed\" }), &block), &block), &-> { raise \"block executed\" })})",
+    "name": null
+  },
+  {
+    "source": "block = -> { raise \"block executed\" }; is_expected.to eq({\"first\" => 1, \"last\" => f(f(0, &:to_s), &:to_s)})",
+    "name": null
+  },
+  {
+    "source": "should contain_exactly({\"first\" => 2, \"last\" => f(f(f(f(true, &-> { raise \"block executed\" }), &-> { raise \"block executed\" }), &nil), &-> { raise \"block executed\" })})",
+    "name": null
+  },
+  {
+    "source": "block = -> { raise \"block executed\" }; subject.should eql({\"left\" => 0, \"last\" => f(f(f([0], &:to_s), &-> { raise \"block executed\" }), &-> { raise \"block executed\" })})",
+    "name": null
+  },
+  {
+    "source": "expect(subject).to contain_exactly({\"left\" => 2, \"right\" => f(f(f({}, &-> { raise \"block executed\" }), &nil), &nil)})",
+    "name": null
+  },
+  {
+    "source": "is_expected.to eq({\"first\" => 1, \"right\" => f(1, &-> { raise \"block executed\" })})",
+    "name": null
+  },
+  {
+    "source": "block = -> { raise \"block executed\" }; should include({\"first\" => 1, \"last\" => f(f(f(f(-1, &-> { raise \"block executed\" }), &nil), &-> { raise \"block executed\" }), &-> { raise \"block executed\" })})",
+    "name": null
+  },
+  {
+    "source": "subject.should contain_exactly({\"first\" => 2, \"right\" => f(f(f(7, &block), &:to_s), &-> { raise \"block executed\" })})",
+    "name": null
+  },
+  {
+    "source": "block = -> { raise \"block executed\" }; expect(subject).to eql({\"first\" => 2, \"last\" => f(f(f(f([0], &:to_s), &nil), &-> { raise \"block executed\" }), &:to_s)})",
+    "name": null
+  },
+  {
+    "source": "is_expected.to eql({\"first\" => 1, \"last\" => f(f(f(\"\", &block), &nil), &nil)})",
+    "name": null
+  },
+  {
+    "source": "block = -> { raise \"block executed\" }; is_expected.to eql({\"left\" => 0, \"last\" => f(f(f(\"\", &-> { raise \"block executed\" }), &-> { raise \"block executed\" }), &:to_s)})",
+    "name": null
+  },
+  {
+    "source": "is_expected.to eq({\"first\" => 2, \"right\" => f([0], &:to_s)})",
+    "name": null
+  },
+  {
+    "source": "subject.should include({\"left\" => 1, \"right\" => f(f(f(true, &:to_s), &-> { raise \"block executed\" }), &-> { raise \"block executed\" })})",
+    "name": null
+  },
+  {
+    "source": "subject.should include({\"first\" => 2, \"last\" => f(f({\"k\" => 1}, &block), &-> { raise \"block executed\" })})",
+    "name": null
+  },
+  {
+    "source": "expect(subject).to include({\"first\" => 2, \"right\" => f(f(f(-1, &nil), &:to_s), &nil)})",
+    "name": null
+  },
+  {
+    "source": "block = -> { raise \"block executed\" }; subject.should contain_exactly({\"first\" => 0, \"last\" => f(1, &-> { raise \"block executed\" })})",
+    "name": null
+  },
+  {
+    "source": "block = -> { raise \"block executed\" }; expect(subject).to eq({\"left\" => 0, \"right\" => f(f(f(false, &block), &block), &nil)})",
+    "name": null
+  },
+  {
+    "source": "should include({\"left\" => 0, \"right\" => f(f(f(f(-1, &:to_s), &nil), &block), &-> { raise \"block executed\" })})",
+    "name": null
+  },
+  {
+    "source": "is_expected.to eql({\"first\" => 2, \"right\" => f(f(nil, &block), &block)})",
+    "name": null
+  },
+  {
+    "source": "block = -> { raise \"block executed\" }; expect(subject).to contain_exactly({\"first\" => 0, \"last\" => f(0, &:to_s)})",
+    "name": null
+  },
+  {
+    "source": "expect(subject).to contain_exactly({\"left\" => 1, \"last\" => f(f(f(1, &:to_s), &:to_s), &nil)})",
+    "name": null
+  },
+  {
+    "source": "subject.should include({\"first\" => 2, \"last\" => f(f(f(f(true, &-> { raise \"block executed\" }), &-> { raise \"block executed\" }), &:to_s), &:to_s)})",
+    "name": null
+  },
+  {
+    "source": "block = -> { raise \"block executed\" }; is_expected.to eq({\"first\" => 0, \"right\" => f(f(f(f(7, &:to_s), &block), &block), &-> { raise \"block executed\" })})",
+    "name": null
+  },
+  {
+    "source": "should contain_exactly({\"first\" => 1, \"right\" => f(f(f(f(true, &block), &:to_s), &nil), &block)})",
+    "name": null
+  },
+  {
+    "source": "subject.should eq({\"first\" => 2, \"right\" => f(f(f(1, &block), &:to_s), &-> { raise \"block executed\" })})",
+    "name": null
+  },
+  {
+    "source": "block = -> { raise \"block executed\" }; should eql({\"left\" => 1, \"right\" => f(0, &:to_s)})",
+    "name": null
+  },
+  {
+    "source": "subject.should include({\"left\" => 1, \"right\" => f(f({\"k\" => 1}, &block), &block)})",
+    "name": null
+  },
+  {
+    "source": "is_expected.to contain_exactly({\"first\" => 1, \"last\" => f(f(f(nil, &block), &nil), &-> { raise \"block executed\" })})",
+    "name": null
+  },
+  {
+    "source": "is_expected.to include({\"left\" => 2, \"right\" => f(f({}, &nil), &-> { raise \"block executed\" })})",
+    "name": null
+  },
+  {
+    "source": "subject.should include({\"first\" => 1, \"right\" => f(\"\", &-> { raise \"block executed\" })})",
+    "name": null
+  },
+  {
+    "source": "block = -> { raise \"block executed\" }; is_expected.to eql({\"first\" => 1, \"right\" => f([], &block)})",
+    "name": null
+  },
+  {
+    "source": "is_expected.to contain_exactly({\"left\" => 2, \"right\" => f(f(false, &nil), &block)})",
+    "name": null
+  },
+  {
+    "source": "block = -> { raise \"block executed\" }; expect(subject).to include({\"first\" => 1, \"right\" => f(1, &:to_s)})",
+    "name": null
+  },
+  {
+    "source": "block = -> { raise \"block executed\" }; subject.should include({\"first\" => 0, \"right\" => f(f(\"alpha\", &block), &block)})",
+    "name": null
+  },
+  {
+    "source": "should eq({\"left\" => 2, \"last\" => f(f(f(f(0, &block), &:to_s), &-> { raise \"block executed\" }), &block)})",
+    "name": null
+  },
+  {
+    "source": "subject.should eql({\"left\" => 0, \"last\" => f(f(f([], &nil), &-> { raise \"block executed\" }), &nil)})",
+    "name": null
+  },
+  {
+    "source": "is_expected.to eq({\"left\" => 1, \"right\" => f(f(f(f([], &-> { raise \"block executed\" }), &:to_s), &nil), &nil)})",
+    "name": null
+  },
+  {
+    "source": "should eql({\"first\" => 1, \"right\" => f(f(true, &block), &-> { raise \"block executed\" })})",
+    "name": null
+  },
+  {
+    "source": "block = -> { raise \"block executed\" }; is_expected.to eq({\"left\" => 0, \"right\" => f(f(false, &nil), &-> { raise \"block executed\" })})",
+    "name": null
+  },
+  {
+    "source": "expect(subject).to eq({\"first\" => 0, \"last\" => f(f(f(f(\"alpha\", &block), &nil), &:to_s), &nil)})",
+    "name": null
+  },
+  {
+    "source": "block = -> { raise \"block executed\" }; is_expected.to eq({\"first\" => 2, \"last\" => f(f(f(f(1, &:to_s), &-> { raise \"block executed\" }), &-> { raise \"block executed\" }), &block)})",
+    "name": null
+  },
+  {
+    "source": "should include({\"first\" => 1, \"right\" => f(f(0, &block), &-> { raise \"block executed\" })})",
+    "name": null
+  },
+  {
+    "source": "subject.should eq({\"left\" => 1, \"right\" => f(f(f(f({\"k\" => 1}, &nil), &block), &-> { raise \"block executed\" }), &nil)})",
+    "name": null
+  },
+  {
+    "source": "is_expected.to eql({\"first\" => 1, \"last\" => f({}, &nil)})",
+    "name": null
+  },
+  {
+    "source": "expect(subject).to include({\"first\" => 0, \"right\" => f(f(f(f([], &-> { raise \"block executed\" }), &nil), &nil), &:to_s)})",
+    "name": null
+  },
+  {
+    "source": "block = -> { raise \"block executed\" }; is_expected.to eq({\"left\" => 0, \"last\" => f(f(\"\", &:to_s), &-> { raise \"block executed\" })})",
+    "name": null
+  },
+  {
+    "source": "subject.should eql({\"left\" => 1, \"last\" => f(f(false, &:to_s), &:to_s)})",
+    "name": null
+  },
+  {
+    "source": "should eq({\"left\" => 1, \"last\" => f(f(\"\u03b2\", &-> { raise \"block executed\" }), &nil)})",
+    "name": null
+  },
+  {
+    "source": "is_expected.to eq({\"first\" => 0, \"last\" => f(f(f(\"alpha\", &:to_s), &:to_s), &-> { raise \"block executed\" })})",
+    "name": null
+  },
+  {
+    "source": "subject.should contain_exactly({\"first\" => 1, \"right\" => f(f(-1, &nil), &block)})",
+    "name": null
+  },
+  {
+    "source": "expect(subject).to include({\"left\" => 1, \"right\" => f(f(\"alpha\", &:to_s), &nil)})",
+    "name": null
+  },
+  {
+    "source": "block = -> { raise \"block executed\" }; should include({\"first\" => 1, \"right\" => f(f([0], &-> { raise \"block executed\" }), &nil)})",
+    "name": null
+  },
+  {
+    "source": "expect(subject).to eql({\"left\" => 0, \"right\" => f(f({\"k\" => 1}, &-> { raise \"block executed\" }), &nil)})",
+    "name": null
+  },
+  {
+    "source": "should eql({\"first\" => 2, \"last\" => f(f(f([], &-> { raise \"block executed\" }), &-> { raise \"block executed\" }), &-> { raise \"block executed\" })})",
+    "name": null
+  },
+  {
+    "source": "is_expected.to include({\"first\" => 2, \"right\" => f(f(0, &-> { raise \"block executed\" }), &:to_s)})",
+    "name": null
+  },
+  {
+    "source": "subject.should contain_exactly({\"first\" => 0, \"last\" => f(7, &:to_s)})",
+    "name": null
+  },
+  {
+    "source": "subject.should eql({\"left\" => 0, \"last\" => f({}, &nil)})",
+    "name": null
+  },
+  {
+    "source": "block = -> { raise \"block executed\" }; expect(subject).to contain_exactly({\"first\" => 1, \"right\" => f(f(f(true, &block), &-> { raise \"block executed\" }), &block)})",
+    "name": null
+  },
+  {
+    "source": "expect(subject).to contain_exactly({\"first\" => 1, \"right\" => f([0], &block)})",
+    "name": null
+  },
+  {
+    "source": "block = -> { raise \"block executed\" }; should eql({\"first\" => 2, \"right\" => f(0, &block)})",
+    "name": null
+  },
+  {
+    "source": "block = -> { raise \"block executed\" }; should contain_exactly({\"first\" => 1, \"last\" => f(f(f(\"alpha\", &nil), &block), &-> { raise \"block executed\" })})",
+    "name": null
+  },
+  {
+    "source": "expect(subject).to include({\"left\" => 0, \"last\" => f(f(f({}, &block), &block), &-> { raise \"block executed\" })})",
+    "name": null
+  },
+  {
+    "source": "block = -> { raise \"block executed\" }; expect(subject).to eq({\"first\" => 2, \"right\" => f(f(\"\", &-> { raise \"block executed\" }), &:to_s)})",
+    "name": null
+  },
+  {
+    "source": "block = -> { raise \"block executed\" }; is_expected.to eql({\"left\" => 1, \"right\" => f(f(f(f(1, &:to_s), &nil), &nil), &:to_s)})",
+    "name": null
+  },
+  {
+    "source": "block = -> { raise \"block executed\" }; is_expected.to include({\"first\" => 1, \"last\" => f(f(f(f({}, &block), &:to_s), &nil), &nil)})",
+    "name": null
+  },
+  {
+    "source": "expect(subject).to eql({\"first\" => 2, \"last\" => f(f(\"\", &block), &:to_s)})",
+    "name": null
+  },
+  {
+    "source": "subject.should eq({\"left\" => 1, \"last\" => f(f(f(f(-1, &nil), &-> { raise \"block executed\" }), &nil), &:to_s)})",
+    "name": null
+  },
+  {
+    "source": "block = -> { raise \"block executed\" }; subject.should eql({\"first\" => 2, \"last\" => f(f(f({}, &:to_s), &block), &:to_s)})",
+    "name": null
+  },
+  {
+    "source": "block = -> { raise \"block executed\" }; expect(subject).to contain_exactly({\"first\" => 1, \"last\" => f(f(\"\u03b2\", &:to_s), &-> { raise \"block executed\" })})",
+    "name": null
+  },
+  {
+    "source": "subject.should contain_exactly({\"first\" => 2, \"right\" => f(1, &:to_s)})",
+    "name": null
+  },
+  {
+    "source": "subject.should contain_exactly({\"first\" => 0, \"right\" => f(0, &:to_s)})",
+    "name": null
+  },
+  {
+    "source": "should eql({\"left\" => 2, \"last\" => f(f(f(7, &-> { raise \"block executed\" }), &nil), &-> { raise \"block executed\" })})",
+    "name": null
+  },
+  {
+    "source": "subject.should include({\"first\" => 1, \"last\" => f([0], &:to_s)})",
+    "name": null
+  },
+  {
+    "source": "block = -> { raise \"block executed\" }; expect(subject).to eql({\"left\" => 2, \"last\" => f([0], &block)})",
+    "name": null
+  },
+  {
+    "source": "should include({\"first\" => 2, \"right\" => f(1, &nil)})",
+    "name": null
+  },
+  {
+    "source": "should contain_exactly({\"first\" => 2, \"right\" => f(f(f([0], &-> { raise \"block executed\" }), &:to_s), &:to_s)})",
+    "name": null
+  },
+  {
+    "source": "should eql({\"first\" => 1, \"last\" => f(f(f([], &-> { raise \"block executed\" }), &block), &nil)})",
+    "name": null
+  },
+  {
+    "source": "block = -> { raise \"block executed\" }; is_expected.to include({\"left\" => 0, \"right\" => f(-1, &nil)})",
+    "name": null
+  },
+  {
+    "source": "should include({\"first\" => 0, \"right\" => f(f(nil, &nil), &-> { raise \"block executed\" })})",
+    "name": null
+  },
+  {
+    "source": "should eql({\"first\" => 0, \"last\" => f(f(f([0], &block), &nil), &-> { raise \"block executed\" })})",
+    "name": null
+  },
+  {
+    "source": "subject.should contain_exactly({\"first\" => 2, \"right\" => f(f(f(f(\"alpha\", &nil), &:to_s), &:to_s), &nil)})",
+    "name": null
+  },
+  {
+    "source": "should eql({\"left\" => 2, \"last\" => f(f(f(f([0], &block), &:to_s), &nil), &nil)})",
+    "name": null
+  },
+  {
+    "source": "subject.should contain_exactly({\"first\" => 0, \"right\" => f(f(f(f([], &-> { raise \"block executed\" }), &-> { raise \"block executed\" }), &nil), &:to_s)})",
+    "name": null
+  },
+  {
+    "source": "subject.should eql({\"first\" => 0, \"right\" => f(f(f([0], &block), &:to_s), &:to_s)})",
+    "name": null
+  },
+  {
+    "source": "block = -> { raise \"block executed\" }; is_expected.to eq({\"left\" => 0, \"last\" => f(f(f({}, &block), &block), &block)})",
+    "name": null
+  },
+  {
+    "source": "expect(subject).to eq({\"first\" => 2, \"last\" => f(f({\"k\" => 1}, &-> { raise \"block executed\" }), &block)})",
+    "name": null
+  },
+  {
+    "source": "should eql({\"first\" => 1, \"right\" => f(f({\"k\" => 1}, &block), &nil)})",
+    "name": null
+  },
+  {
+    "source": "is_expected.to eql({\"left\" => 1, \"last\" => f(f(f(-1, &nil), &:to_s), &-> { raise \"block executed\" })})",
+    "name": null
+  },
+  {
+    "source": "block = -> { raise \"block executed\" }; is_expected.to contain_exactly({\"left\" => 0, \"right\" => f(f(0, &nil), &:to_s)})",
+    "name": null
+  },
+  {
+    "source": "is_expected.to contain_exactly({\"left\" => 2, \"right\" => f(false, &block)})",
+    "name": null
+  },
+  {
+    "source": "subject.should eql({\"first\" => 0, \"last\" => f(f(f(1, &nil), &-> { raise \"block executed\" }), &:to_s)})",
+    "name": null
+  },
+  {
+    "source": "block = -> { raise \"block executed\" }; subject.should contain_exactly({\"left\" => 1, \"last\" => f(f(f(f(\"alpha\", &block), &block), &nil), &block)})",
+    "name": null
+  },
+  {
+    "source": "should contain_exactly({\"left\" => 2, \"last\" => f(false, &nil)})",
+    "name": null
+  },
+  {
+    "source": "block = -> { raise \"block executed\" }; should contain_exactly({\"first\" => 0, \"right\" => f(f(f(f(false, &:to_s), &:to_s), &block), &:to_s)})",
+    "name": null
+  },
+  {
+    "source": "subject.should eql({\"left\" => 2, \"last\" => f(f(f(true, &:to_s), &nil), &block)})",
+    "name": null
+  },
+  {
+    "source": "block = -> { raise \"block executed\" }; should eq({\"first\" => 1, \"last\" => f(f(f(f({}, &:to_s), &:to_s), &:to_s), &nil)})",
+    "name": null
+  },
+  {
+    "source": "block = -> { raise \"block executed\" }; expect(subject).to eq({\"left\" => 0, \"last\" => f(f(f(f(\"alpha\", &block), &-> { raise \"block executed\" }), &block), &:to_s)})",
+    "name": null
+  },
+  {
+    "source": "is_expected.to include({\"first\" => 2, \"right\" => f(nil, &:to_s)})",
+    "name": null
+  },
+  {
+    "source": "block = -> { raise \"block executed\" }; should eq({\"first\" => 0, \"right\" => f(f(\"\", &block), &nil)})",
+    "name": null
+  },
+  {
+    "source": "block = -> { raise \"block executed\" }; expect(subject).to contain_exactly({\"first\" => 1, \"last\" => f([], &block)})",
+    "name": null
+  },
+  {
+    "source": "subject.should eql({\"first\" => 0, \"last\" => f({\"k\" => 1}, &:to_s)})",
+    "name": null
+  },
+  {
+    "source": "should eq({\"left\" => 2, \"last\" => f([0], &:to_s)})",
+    "name": null
+  },
+  {
+    "source": "block = -> { raise \"block executed\" }; is_expected.to contain_exactly({\"left\" => 1, \"last\" => f(f(\"\u03b2\", &nil), &block)})",
+    "name": null
+  },
+  {
+    "source": "is_expected.to contain_exactly({\"first\" => 0, \"last\" => f(f(f(7, &:to_s), &-> { raise \"block executed\" }), &-> { raise \"block executed\" })})",
+    "name": null
+  },
+  {
+    "source": "subject.should eql({\"first\" => 2, \"last\" => f(f(f(f(\"\", &block), &:to_s), &-> { raise \"block executed\" }), &-> { raise \"block executed\" })})",
+    "name": null
+  },
+  {
+    "source": "block = -> { raise \"block executed\" }; should eq({\"left\" => 1, \"right\" => f(f(-1, &block), &:to_s)})",
+    "name": null
+  },
+  {
+    "source": "block = -> { raise \"block executed\" }; should include({\"first\" => 0, \"right\" => f(-1, &:to_s)})",
+    "name": null
+  },
+  {
+    "source": "expect(subject).to include({\"left\" => 1, \"right\" => f(f(f(f(-1, &:to_s), &-> { raise \"block executed\" }), &nil), &nil)})",
+    "name": null
+  },
+  {
+    "source": "subject.should contain_exactly({\"left\" => 0, \"right\" => f(\"\", &-> { raise \"block executed\" })})",
+    "name": null
+  },
+  {
+    "source": "should eq({\"left\" => 0, \"right\" => f(f(f(1, &-> { raise \"block executed\" }), &-> { raise \"block executed\" }), &nil)})",
+    "name": null
+  },
+  {
+    "source": "expect(subject).to eql({\"left\" => 1, \"last\" => f(f([], &-> { raise \"block executed\" }), &nil)})",
+    "name": null
+  },
+  {
+    "source": "block = -> { raise \"block executed\" }; expect(subject).to eq({\"left\" => 2, \"right\" => f(f(f(\"alpha\", &:to_s), &-> { raise \"block executed\" }), &:to_s)})",
+    "name": null
+  },
+  {
+    "source": "expect(subject).to eq({\"first\" => 0, \"last\" => f(f(-1, &block), &-> { raise \"block executed\" })})",
+    "name": null
+  },
+  {
+    "source": "should contain_exactly({\"left\" => 1, \"right\" => f(f([], &:to_s), &:to_s)})",
+    "name": null
+  },
+  {
+    "source": "expect(subject).to include({\"first\" => 2, \"last\" => f(f(\"\u03b2\", &block), &nil)})",
+    "name": null
+  },
+  {
+    "source": "subject.should eql({\"left\" => 1, \"last\" => f(f(\"\", &nil), &nil)})",
+    "name": null
+  },
+  {
+    "source": "block = -> { raise \"block executed\" }; expect(subject).to include({\"first\" => 0, \"right\" => f(f(f(f(1, &nil), &:to_s), &:to_s), &-> { raise \"block executed\" })})",
+    "name": null
+  },
+  {
+    "source": "is_expected.to contain_exactly({\"left\" => 2, \"last\" => f(f(f(1, &nil), &:to_s), &block)})",
+    "name": null
+  },
+  {
+    "source": "subject.should include({\"first\" => 1, \"last\" => f(0, &:to_s)})",
+    "name": null
+  },
+  {
+    "source": "should eq({\"left\" => 1, \"right\" => f(f(f(f(\"\", &block), &-> { raise \"block executed\" }), &nil), &:to_s)})",
+    "name": null
+  },
+  {
+    "source": "block = -> { raise \"block executed\" }; expect(subject).to eq({\"first\" => 1, \"last\" => f(f(true, &nil), &nil)})",
+    "name": null
+  },
+  {
+    "source": "block = -> { raise \"block executed\" }; is_expected.to contain_exactly({\"first\" => 2, \"last\" => f(f(f(0, &:to_s), &nil), &nil)})",
+    "name": null
+  },
+  {
+    "source": "block = -> { raise \"block executed\" }; subject.should eql({\"first\" => 0, \"last\" => f(f(f(\"alpha\", &nil), &:to_s), &:to_s)})",
+    "name": null
+  },
+  {
+    "source": "should eql({\"left\" => 2, \"last\" => f(f(false, &:to_s), &nil)})",
+    "name": null
+  },
+  {
+    "source": "block = -> { raise \"block executed\" }; expect(subject).to eql({\"first\" => 0, \"right\" => f(f(f(f(false, &-> { raise \"block executed\" }), &-> { raise \"block executed\" }), &block), &-> { raise \"block executed\" })})",
+    "name": null
+  },
+  {
+    "source": "block = -> { raise \"block executed\" }; expect(subject).to eq({\"left\" => 2, \"last\" => f(f(\"\", &:to_s), &:to_s)})",
+    "name": null
+  },
+  {
+    "source": "block = -> { raise \"block executed\" }; is_expected.to eq({\"left\" => 0, \"last\" => f(f(f([0], &:to_s), &block), &block)})",
+    "name": null
+  },
+  {
+    "source": "subject.should eq({\"first\" => 1, \"last\" => f(f(f(-1, &-> { raise \"block executed\" }), &:to_s), &-> { raise \"block executed\" })})",
+    "name": null
+  },
+  {
+    "source": "block = -> { raise \"block executed\" }; is_expected.to contain_exactly({\"left\" => 0, \"right\" => f(f(nil, &:to_s), &nil)})",
+    "name": null
+  },
+  {
+    "source": "subject.should eql({\"first\" => 2, \"last\" => f([0], &:to_s)})",
+    "name": null
+  },
+  {
+    "source": "expect(subject).to contain_exactly({\"left\" => 0, \"last\" => f(f(f(nil, &block), &block), &-> { raise \"block executed\" })})",
+    "name": null
+  },
+  {
+    "source": "block = -> { raise \"block executed\" }; should eq({\"left\" => 0, \"right\" => f(\"alpha\", &-> { raise \"block executed\" })})",
+    "name": null
+  },
+  {
+    "source": "is_expected.to contain_exactly({\"first\" => 1, \"right\" => f([], &block)})",
+    "name": null
+  },
+  {
+    "source": "subject.should eql({\"first\" => 1, \"right\" => f(\"alpha\", &:to_s)})",
+    "name": null
+  },
+  {
+    "source": "should include({\"left\" => 2, \"right\" => f(f(f(1, &nil), &:to_s), &nil)})",
+    "name": null
+  },
+  {
+    "source": "expect(subject).to eq({\"left\" => 1, \"right\" => f(f({\"k\" => 1}, &-> { raise \"block executed\" }), &nil)})",
+    "name": null
+  },
+  {
+    "source": "expect(subject).to contain_exactly({\"first\" => 2, \"right\" => f(f(true, &nil), &nil)})",
+    "name": null
+  },
+  {
+    "source": "should include({\"first\" => 0, \"last\" => f(f(f(f(false, &:to_s), &nil), &nil), &block)})",
+    "name": null
+  },
+  {
+    "source": "block = -> { raise \"block executed\" }; expect(subject).to eql({\"first\" => 1, \"right\" => f(true, &nil)})",
+    "name": null
+  },
+  {
+    "source": "should contain_exactly({\"left\" => 0, \"right\" => f(f(nil, &nil), &block)})",
+    "name": null
+  },
+  {
+    "source": "block = -> { raise \"block executed\" }; is_expected.to include({\"first\" => 2, \"right\" => f(f(f(\"\u03b2\", &block), &nil), &block)})",
+    "name": null
+  },
+  {
+    "source": "block = -> { raise \"block executed\" }; expect(subject).to eq({\"left\" => 2, \"right\" => f(f(\"\", &:to_s), &-> { raise \"block executed\" })})",
+    "name": null
+  },
+  {
+    "source": "expect(subject).to contain_exactly({\"first\" => 2, \"last\" => f(f(f(f(0, &block), &:to_s), &block), &-> { raise \"block executed\" })})",
+    "name": null
+  },
+  {
+    "source": "subject.should eql({\"left\" => 1, \"right\" => f(f(1, &nil), &nil)})",
+    "name": null
+  },
+  {
+    "source": "subject.should include({\"first\" => 0, \"right\" => f(\"alpha\", &-> { raise \"block executed\" })})",
+    "name": null
+  },
+  {
+    "source": "block = -> { raise \"block executed\" }; should include({\"first\" => 0, \"last\" => f(f(f(f(nil, &nil), &block), &-> { raise \"block executed\" }), &-> { raise \"block executed\" })})",
+    "name": null
+  },
+  {
+    "source": "subject.should contain_exactly({\"first\" => 2, \"last\" => f(\"alpha\", &-> { raise \"block executed\" })})",
+    "name": null
+  },
+  {
+    "source": "is_expected.to contain_exactly({\"first\" => 0, \"right\" => f(f(-1, &nil), &block)})",
+    "name": null
+  },
+  {
+    "source": "expect(subject).to eq({\"first\" => 0, \"right\" => f(f(false, &block), &nil)})",
+    "name": null
+  },
+  {
+    "source": "block = -> { raise \"block executed\" }; subject.should include({\"left\" => 1, \"last\" => f(f(f(\"\u03b2\", &nil), &block), &-> { raise \"block executed\" })})",
+    "name": null
+  },
+  {
+    "source": "block = -> { raise \"block executed\" }; should eql({\"first\" => 0, \"last\" => f(f(nil, &block), &nil)})",
+    "name": null
+  },
+  {
+    "source": "block = -> { raise \"block executed\" }; is_expected.to include({\"first\" => 0, \"right\" => f(f(1, &-> { raise \"block executed\" }), &nil)})",
+    "name": null
+  },
+  {
+    "source": "should eq({\"first\" => 0, \"last\" => f(f(f(\"\", &-> { raise \"block executed\" }), &nil), &nil)})",
+    "name": null
+  },
+  {
+    "source": "subject.should eq({\"first\" => 1, \"right\" => f(f(7, &block), &-> { raise \"block executed\" })})",
+    "name": null
+  },
+  {
+    "source": "block = -> { raise \"block executed\" }; is_expected.to eq({\"left\" => 2, \"last\" => f(f(1, &:to_s), &-> { raise \"block executed\" })})",
+    "name": null
+  },
+  {
+    "source": "block = -> { raise \"block executed\" }; should eq({\"left\" => 2, \"right\" => f(f(f([0], &-> { raise \"block executed\" }), &:to_s), &:to_s)})",
+    "name": null
+  },
+  {
+    "source": "subject.should eql({\"left\" => 2, \"right\" => f(f(1, &nil), &nil)})",
+    "name": null
+  },
+  {
+    "source": "is_expected.to eql({\"first\" => 0, \"right\" => f(f(f(nil, &:to_s), &nil), &block)})",
+    "name": null
+  },
+  {
+    "source": "subject.should contain_exactly({\"left\" => 0, \"right\" => f(f(\"\", &block), &nil)})",
+    "name": null
+  },
+  {
+    "source": "expect(subject).to eq({\"first\" => 2, \"right\" => f(f(f(f(7, &:to_s), &:to_s), &-> { raise \"block executed\" }), &block)})",
+    "name": null
+  },
+  {
+    "source": "subject.should eql({\"first\" => 0, \"right\" => f([], &nil)})",
+    "name": null
+  },
+  {
+    "source": "block = -> { raise \"block executed\" }; is_expected.to eql({\"first\" => 0, \"right\" => f(f(f(\"\u03b2\", &-> { raise \"block executed\" }), &nil), &nil)})",
+    "name": null
+  },
+  {
+    "source": "block = -> { raise \"block executed\" }; should contain_exactly({\"left\" => 0, \"right\" => f(f(false, &:to_s), &block)})",
+    "name": null
+  },
+  {
+    "source": "expect(subject).to eq({\"first\" => 0, \"last\" => f(f(f(f({\"k\" => 1}, &nil), &nil), &block), &:to_s)})",
+    "name": null
+  },
+  {
+    "source": "subject.should include({\"first\" => 0, \"last\" => f(\"\u03b2\", &-> { raise \"block executed\" })})",
+    "name": null
+  },
+  {
+    "source": "subject.should eq({\"left\" => 0, \"right\" => f(f(Array.new, &block), &block)})",
+    "name": null
+  },
+  {
+    "source": "args = [1]; kwargs = {option: 0}; subject.should include({\"left\" => 0, \"right\" => f(f((Hash.new).then { |v| v }, &block), &block)})",
+    "name": null
+  },
+  {
+    "source": "subject.should contain_exactly(f({\"left\" => 2, \"right\" => f(f(self, &block), &block)}, &block))",
+    "name": null
+  },
+  {
+    "source": "should eq(f(0, &block))",
+    "name": null
+  },
+  {
+    "source": "should_not eq(f(0, &block))",
+    "name": null
+  },
+  {
+    "source": "is_expected.to eq(f(0, &block))",
+    "name": null
+  },
+  {
+    "source": "expect(subject).to eq(f(0, &block))",
+    "name": null
+  },
+  {
+    "source": "should eq(f(f(0, &block), &block))",
+    "name": null
+  },
+  {
+    "source": "should_not eq(f(f(0, &block), &block))",
+    "name": null
+  },
+  {
+    "source": "is_expected.to eq(f(f(0, &block), &block))",
+    "name": null
+  },
+  {
+    "source": "expect(subject).to eq(f(f(0, &block), &block))",
+    "name": null
+  },
+  {
+    "source": "should eq(f(0, &nil))",
+    "name": null
+  },
+  {
+    "source": "should_not eq(f(0, &nil))",
+    "name": null
+  },
+  {
+    "source": "is_expected.to eq(f(0, &nil))",
+    "name": null
+  },
+  {
+    "source": "expect(subject).to eq(f(0, &nil))",
+    "name": null
+  },
+  {
+    "source": "should eq(f(0, &:to_s))",
+    "name": null
+  },
+  {
+    "source": "should_not eq(f(0, &:to_s))",
+    "name": null
+  },
+  {
+    "source": "is_expected.to eq(f(0, &:to_s))",
+    "name": null
+  },
+  {
+    "source": "expect(subject).to eq(f(0, &:to_s))",
+    "name": null
+  },
+  {
+    "source": "should eq(f(0, &-> { raise \"executed\" }))",
+    "name": null
+  },
+  {
+    "source": "should_not eq(f(0, &-> { raise \"executed\" }))",
+    "name": null
+  },
+  {
+    "source": "is_expected.to eq(f(0, &-> { raise \"executed\" }))",
+    "name": null
+  },
+  {
+    "source": "expect(subject).to eq(f(0, &-> { raise \"executed\" }))",
+    "name": null
+  },
+  {
+    "source": "should eq(f(*args))",
+    "name": null
+  },
+  {
+    "source": "should_not eq(f(*args))",
+    "name": null
+  },
+  {
+    "source": "is_expected.to eq(f(*args))",
+    "name": null
+  },
+  {
+    "source": "expect(subject).to eq(f(*args))",
+    "name": null
+  },
+  {
+    "source": "should eq(f(*[0]))",
+    "name": null
+  },
+  {
+    "source": "should_not eq(f(*[0]))",
+    "name": null
+  },
+  {
+    "source": "is_expected.to eq(f(*[0]))",
+    "name": null
+  },
+  {
+    "source": "expect(subject).to eq(f(*[0]))",
+    "name": null
+  },
+  {
+    "source": "should eq(f(0, **kwargs))",
+    "name": null
+  },
+  {
+    "source": "should_not eq(f(0, **kwargs))",
+    "name": null
+  },
+  {
+    "source": "is_expected.to eq(f(0, **kwargs))",
+    "name": null
+  },
+  {
+    "source": "expect(subject).to eq(f(0, **kwargs))",
+    "name": null
+  },
+  {
+    "source": "should eq(f(*args, **kwargs, &block))",
+    "name": null
+  },
+  {
+    "source": "should_not eq(f(*args, **kwargs, &block))",
+    "name": null
+  },
+  {
+    "source": "is_expected.to eq(f(*args, **kwargs, &block))",
+    "name": null
+  },
+  {
+    "source": "expect(subject).to eq(f(*args, **kwargs, &block))",
+    "name": null
+  },
+  {
+    "source": "should(*args)",
+    "name": null
+  },
+  {
+    "source": "should eq(0), &block",
+    "name": null
+  },
+  {
+    "source": "expect(subject).to eq(0), &block",
+    "name": null
+  },
+  {
+    "source": "should eq({\"left\" => 0, \"right\" => f(f(0, &block), &block)})",
+    "name": null
+  },
+  {
+    "source": "should eq(self)",
+    "name": "is expected to eq self"
+  },
+  {
+    "source": "should eq([self])",
+    "name": "is expected to eq [self]"
+  },
+  {
+    "source": "should eq({self => self})",
+    "name": "is expected to eq {self => self}"
+  },
+  {
+    "source": "should eq(f(self))",
+    "name": "is expected to eq f self"
+  },
+  {
+    "source": "should eq([f(0), \"text\"])",
+    "name": "is expected to eq [f 0, \"text\"]"
+  },
+  {
+    "source": "should eq([1, f(0)])",
+    "name": "is expected to eq [1, f 0]"
+  },
+  {
+    "source": "should eq([Object.new, \"text\"])",
+    "name": "is expected to eq [Object, \"text\"]"
+  },
+  {
+    "source": "should_not eq(self)",
+    "name": "is expected not to eq self"
+  },
+  {
+    "source": "should_not eq([self])",
+    "name": "is expected not to eq [self]"
+  },
+  {
+    "source": "should_not eq({self => self})",
+    "name": "is expected not to eq {self => self}"
+  },
+  {
+    "source": "should_not eq(f(self))",
+    "name": "is expected not to eq f self"
+  },
+  {
+    "source": "should_not eq([f(0), \"text\"])",
+    "name": "is expected not to eq [f 0, \"text\"]"
+  },
+  {
+    "source": "should_not eq([1, f(0)])",
+    "name": "is expected not to eq [1, f 0]"
+  },
+  {
+    "source": "should_not eq([Object.new, \"text\"])",
+    "name": "is expected not to eq [Object, \"text\"]"
+  },
+  {
+    "source": "is_expected.to eq(self)",
+    "name": "is expected to eq self"
+  },
+  {
+    "source": "is_expected.to eq([self])",
+    "name": "is expected to eq [self]"
+  },
+  {
+    "source": "is_expected.to eq({self => self})",
+    "name": "is expected to eq {self => self}"
+  },
+  {
+    "source": "is_expected.to eq(f(self))",
+    "name": "is expected to eq f self"
+  },
+  {
+    "source": "is_expected.to eq([f(0), \"text\"])",
+    "name": "is expected to eq [f 0, \"text\"]"
+  },
+  {
+    "source": "is_expected.to eq([1, f(0)])",
+    "name": "is expected to eq [1, f 0]"
+  },
+  {
+    "source": "is_expected.to eq([Object.new, \"text\"])",
+    "name": "is expected to eq [Object, \"text\"]"
+  },
+  {
+    "source": "expect(subject).to eq(self)",
+    "name": "is expected to eq self"
+  },
+  {
+    "source": "expect(subject).to eq([self])",
+    "name": "is expected to eq [self]"
+  },
+  {
+    "source": "expect(subject).to eq({self => self})",
+    "name": "is expected to eq {self => self}"
+  },
+  {
+    "source": "expect(subject).to eq(f(self))",
+    "name": "is expected to eq f self"
+  },
+  {
+    "source": "expect(subject).to eq([f(0), \"text\"])",
+    "name": "is expected to eq [f 0, \"text\"]"
+  },
+  {
+    "source": "expect(subject).to eq([1, f(0)])",
+    "name": "is expected to eq [1, f 0]"
+  },
+  {
+    "source": "expect(subject).to eq([Object.new, \"text\"])",
+    "name": "is expected to eq [Object, \"text\"]"
+  },
+  {
+    "source": "should eq(0)",
+    "name": "is expected to eq 0"
+  },
+  {
+    "source": "should eq(:__datadog_rspec_self__)",
+    "name": "is expected to eq :__datadog_rspec_self__"
+  }
+]
