@@ -1042,5 +1042,145 @@
   {
     "source": "expect(subject).to eq([Object.new, [Hash.new]])",
     "name": "is expected to eq [\"Object\", \"[\\\"Hash\\\"]\"]"
+  },
+  {
+    "source": "should eq(Array.new(Array.new))",
+    "name": "is expected to eq Array.new(Array)",
+    "ruby4_name": null
+  },
+  {
+    "source": "should eq([Array.new(Array.new)])",
+    "name": "is expected to eq [\"Array.new(Array)\"]",
+    "ruby4_name": null
+  },
+  {
+    "source": "should eq({x: Array.new(Array.new)})",
+    "name": "is expected to eq {:x => Array.new(Array)}",
+    "ruby4_name": null
+  },
+  {
+    "source": "should eq([Array.new(Array.new), [Array.new]])",
+    "name": "is expected to eq [\"Array.new(Array)\", \"[\\\"Array\\\"]\"]",
+    "ruby4_name": null
+  },
+  {
+    "source": "should eq({x: [Array.new(Array.new)], y: Hash.new})",
+    "name": "is expected to eq {:x => [\"Array.new(Array)\"], :y => Hash}",
+    "ruby4_name": null
+  },
+  {
+    "source": "should eq(String.new(String.new))",
+    "name": "is expected to eq String.new(String)",
+    "ruby4_name": null
+  },
+  {
+    "source": "should eq([String.new(String.new)])",
+    "name": "is expected to eq [\"String.new(String)\"]",
+    "ruby4_name": null
+  },
+  {
+    "source": "should eq({x: String.new(String.new)})",
+    "name": "is expected to eq {:x => String.new(String)}",
+    "ruby4_name": null
+  },
+  {
+    "source": "should eq([String.new(String.new), [Array.new]])",
+    "name": "is expected to eq [\"String.new(String)\", \"[\\\"Array\\\"]\"]",
+    "ruby4_name": null
+  },
+  {
+    "source": "should eq({x: [String.new(String.new)], y: Hash.new})",
+    "name": "is expected to eq {:x => [\"String.new(String)\"], :y => Hash}",
+    "ruby4_name": null
+  },
+  {
+    "source": "should_not eq(Array.new(Array.new))",
+    "name": "is expected not to eq Array.new(Array)",
+    "ruby4_name": null
+  },
+  {
+    "source": "should_not eq([Array.new(Array.new)])",
+    "name": "is expected not to eq [\"Array.new(Array)\"]",
+    "ruby4_name": null
+  },
+  {
+    "source": "should_not eq({x: Array.new(Array.new)})",
+    "name": "is expected not to eq {:x => Array.new(Array)}",
+    "ruby4_name": null
+  },
+  {
+    "source": "should_not eq([Array.new(Array.new), [Array.new]])",
+    "name": "is expected not to eq [\"Array.new(Array)\", \"[\\\"Array\\\"]\"]",
+    "ruby4_name": null
+  },
+  {
+    "source": "should_not eq({x: [Array.new(Array.new)], y: Hash.new})",
+    "name": "is expected not to eq {:x => [\"Array.new(Array)\"], :y => Hash}",
+    "ruby4_name": null
+  },
+  {
+    "source": "should_not eq(String.new(String.new))",
+    "name": "is expected not to eq String.new(String)",
+    "ruby4_name": null
+  },
+  {
+    "source": "should_not eq([String.new(String.new)])",
+    "name": "is expected not to eq [\"String.new(String)\"]",
+    "ruby4_name": null
+  },
+  {
+    "source": "should_not eq({x: String.new(String.new)})",
+    "name": "is expected not to eq {:x => String.new(String)}",
+    "ruby4_name": null
+  },
+  {
+    "source": "should_not eq([String.new(String.new), [Array.new]])",
+    "name": "is expected not to eq [\"String.new(String)\", \"[\\\"Array\\\"]\"]",
+    "ruby4_name": null
+  },
+  {
+    "source": "should_not eq({x: [String.new(String.new)], y: Hash.new})",
+    "name": "is expected not to eq {:x => [\"String.new(String)\"], :y => Hash}",
+    "ruby4_name": null
+  },
+  {
+    "source": "should eq(Array.new(1, Array.new))",
+    "name": "is expected to eq Array.new(1, Array)",
+    "ruby4_name": null
+  },
+  {
+    "source": "expect(subject).to eq(Array.new(1, Array.new))",
+    "name": "is expected to eq Array.new(1, Array)",
+    "ruby4_name": null
+  },
+  {
+    "source": "should eq(Array.new(2, String.new))",
+    "name": "is expected to eq Array.new(2, String)",
+    "ruby4_name": null
+  },
+  {
+    "source": "expect(subject).to eq(Array.new(2, String.new))",
+    "name": "is expected to eq Array.new(2, String)",
+    "ruby4_name": null
+  },
+  {
+    "source": "should eq(Array.new(Array.new(1, Array.new)))",
+    "name": "is expected to eq Array.new(Array.new(1, Array))",
+    "ruby4_name": null
+  },
+  {
+    "source": "expect(subject).to eq(Array.new(Array.new(1, Array.new)))",
+    "name": "is expected to eq Array.new(Array.new(1, Array))",
+    "ruby4_name": null
+  },
+  {
+    "source": "should eq(String.new(String.new).dup)",
+    "name": "is expected to eq String.new(String).dup",
+    "ruby4_name": null
+  },
+  {
+    "source": "expect(subject).to eq(String.new(String.new).dup)",
+    "name": "is expected to eq String.new(String).dup",
+    "ruby4_name": null
   }
 ]

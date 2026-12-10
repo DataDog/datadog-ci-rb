@@ -6,6 +6,7 @@ require "datadog/ci/contrib/rspec/anonymous_example_name"
 
 RSpec.describe Datadog::CI::Contrib::RSpec::AnonymousExampleName, "compiled matcher expressions" do
   cases = JSON.parse(File.read(File.expand_path("../../../../support/fixtures/rspec/anonymous_matcher_names.json", __dir__)))
+  optimized_constructors = Gem::Version.new(RUBY_VERSION) >= Gem::Version.new("4.0")
 
   before do
     skip "anonymous example names require Ruby #{described_class::MINIMUM_RUBY_VERSION}+" unless described_class.supported?
@@ -20,6 +21,7 @@ RSpec.describe Datadog::CI::Contrib::RSpec::AnonymousExampleName, "compiled matc
           target = RubyVM::InstructionSequence.compile(source).eval
           name = test_case.fetch("name")
           name = test_case.fetch("frozen_name", name) if frozen_literals
+          name = test_case.fetch("ruby4_name", name) if optimized_constructors
 
           expect(described_class.call(target)).to eq(name)
         end
