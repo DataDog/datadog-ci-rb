@@ -34,6 +34,44 @@ RSpec.describe Datadog::CI::Contrib::RSpec::AnonymousExampleName do
         expect(name).to eq("is expected to eq Object")
       end
 
+      it "does not invoke constructors while rendering matcher arguments" do
+        constructor = Class.new
+        stub_const("AnonymousExampleConstructor", constructor)
+        expect(constructor).not_to receive(:new)
+
+        name = described_class.call(proc { expect(1).to eq(AnonymousExampleConstructor.new) })
+
+        expect(name).to eq("is expected to eq AnonymousExampleConstructor")
+      end
+
+      {
+        "Ruby 4.0" => [[:opt_getconstant_path, [:Object]], [:putnil], [:swap]],
+        "Ruby 4.1" => [[:putnil], [:opt_getconstant_path, [:Object]]]
+      }.each do |version, receiver_instructions|
+        it "renders the optimized constructor layout from #{version}" do
+          target = proc {}
+          body = [
+            [:putself],
+            [:opt_send_without_block, {mid: :is_expected, orig_argc: 0}],
+            [:putself],
+            *receiver_instructions,
+            [:opt_new, {mid: :new, orig_argc: 0}, :label_new],
+            [:opt_send_without_block, {mid: :initialize, orig_argc: 0}],
+            [:jump, :label_end],
+            :label_new,
+            [:opt_send_without_block, {mid: :new, orig_argc: 0}],
+            [:swap],
+            :label_end,
+            [:pop],
+            [:opt_send_without_block, {mid: :eq, orig_argc: 1}],
+            [:opt_send_without_block, {mid: :to, orig_argc: 1}]
+          ]
+          allow(RubyVM::InstructionSequence).to receive(:of).with(target).and_return(iseq_with_body(body))
+
+          expect(described_class.call(target)).to eq("is expected to eq Object")
+        end
+      end
+
       it "renders class constants" do
         name = described_class.call(proc { expect(Object).to eq(Object) })
 

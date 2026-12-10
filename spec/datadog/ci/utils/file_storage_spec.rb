@@ -321,7 +321,7 @@ RSpec.describe Datadog::CI::Utils::FileStorage do
         RUBY
         child_output = IO.popen(
           {described_class::ENV_NAMESPACE => namespace},
-          [Gem.ruby, "-Ilib", "-rdatadog/ci", "-e", child_script],
+          [Gem.ruby, "-Ilib", "-rbundler/setup", "-rdatadog/ci", "-e", child_script],
           &:read
         )
 

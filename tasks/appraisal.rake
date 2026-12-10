@@ -54,7 +54,7 @@ namespace :appraisal do # rubocop:disable Metrics/BlockLength
     ruby_versions(args.to_a).each do |ruby_version|
       cmd = []
       cmd << ["gem", "install", "bundler", "-v", bundler_version(ruby_version)] if bundler_version(ruby_version)
-      cmd << [*bundle(ruby_version), "config", "without", "check"]
+      cmd << [*bundle(ruby_version), "config", "without", (ruby_version == "4.1") ? "check:development" : "check"]
       cmd << [*bundle(ruby_version), "install"]
       cmd << ["bundle", "exec", "appraisal", "generate"]
 
@@ -73,7 +73,7 @@ namespace :appraisal do # rubocop:disable Metrics/BlockLength
     ruby_versions(args.to_a).each do |ruby_version|
       cmd = []
       cmd << ["gem", "install", "bundler", "-v", bundler_version(ruby_version)] if bundler_version(ruby_version)
-      cmd << [*bundle(ruby_version), "config", "without", "check"]
+      cmd << [*bundle(ruby_version), "config", "without", (ruby_version == "4.1") ? "check:development" : "check"]
       cmd << [*bundle(ruby_version), "install"]
       cmd << ["bundle", "exec", "appraisal", "generate"]
       cmd << ["bundle", "exec", "appraisal", "install"]
@@ -93,7 +93,7 @@ namespace :appraisal do # rubocop:disable Metrics/BlockLength
     ruby_versions(args.to_a).each do |ruby_version|
       cmd = []
       cmd << ["gem", "install", "bundler", "-v", bundler_version(ruby_version)] if bundler_version(ruby_version)
-      cmd << [*bundle(ruby_version), "config", "without", "check"]
+      cmd << [*bundle(ruby_version), "config", "without", (ruby_version == "4.1") ? "check:development" : "check"]
       cmd << [*bundle(ruby_version), "install"]
       cmd << ["bundle", "exec", "appraisal", "generate"]
       cmd << ["bundle", "exec", "appraisal", "update"]
@@ -111,7 +111,7 @@ namespace :appraisal do # rubocop:disable Metrics/BlockLength
     ruby_versions(args.to_a).each do |ruby_version|
       cmd = []
       cmd << ["gem", "install", "bundler", "-v", bundler_version(ruby_version)] if bundler_version(ruby_version)
-      cmd << [*bundle(ruby_version), "config", "without", "check"]
+      cmd << [*bundle(ruby_version), "config", "without", (ruby_version == "4.1") ? "check:development" : "check"]
       p lockfile_prefix(ruby_version)
       Dir["gemfiles/#{lockfile_prefix(ruby_version)}_*.gemfile.lock"].each do |lockfile|
         gemfile = lockfile.gsub(/\.lock$/, "")
@@ -139,7 +139,8 @@ RUBY_VERSIONS = [
   "3.2",
   "3.3",
   "3.4",
-  "4.0" # ADD NEW RUBIES HERE
+  "4.0",
+  "4.1" # ADD NEW RUBIES HERE
 ].freeze
 
 FORCE_BUNDLER_VERSION = {
@@ -149,5 +150,6 @@ FORCE_BUNDLER_VERSION = {
   "3.2" => "2.3.26",
   "3.3" => "2.4.19",
   "3.4" => "2.5.17",
-  "4.0" => "4.0.0" # ADD NEW RUBIES HERE
+  "4.0" => "4.0.0",
+  "4.1" => "4.0.19" # ADD NEW RUBIES HERE
 }.freeze

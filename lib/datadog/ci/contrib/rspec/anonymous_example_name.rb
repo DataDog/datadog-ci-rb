@@ -9,6 +9,9 @@ module Datadog
 
           SELF_VALUE = :__datadog_rspec_self__
           EMPTY_ARGUMENTS = [].freeze
+          # Fixed positional calls use FCALL, VCALL, and ARGS_SIMPLE flags.
+          # Ruby 3.2 also uses bit 5 for inline blocks.
+          SIMPLE_CALL_FLAGS = (1 << 2) | (1 << 3) | (1 << 4) | (RUBY_VERSION.start_with?("3.2.") ? (1 << 5) : 0)
           MINIMUM_RUBY_VERSION = Gem::Version.new("3.2")
 
           EXPECTATION_METHODS = {
@@ -104,6 +107,7 @@ module Datadog
             return nil unless expectation_call_index
 
             call_data = body[expectation_call_index][1]
+            return nil unless simple_call?(call_data)
             return nil unless call_data[:orig_argc].to_i == 1
 
             matcher_expression = render_expression_ending_at(body, expectation_call_index - 1)
@@ -158,7 +162,7 @@ module Datadog
           # producer instruction, render only shapes we understand, and return the
           # previous instruction index so callers can continue rendering earlier
           # stack values without evaluating user code.
-          def self.render_expression_ending_at(body, index)
+          def self.render_expression_ending_at(body, index, truncate_literals = true)
             return nil unless index
 
             index = previous_instruction_index(body, index)
@@ -172,8 +176,8 @@ module Datadog
               [SELF_VALUE, index - 1]
             when :putnil
               ["nil", index - 1]
-            when :putobject, :putchilledstring, :putstring
-              [render_literal(instruction[1]), index - 1]
+            when :putobject, :putchilledstring, :putstring, :dupchilledstring, :dupstring
+              [render_literal(instruction[1], truncate_literals), index - 1]
             when :duparray
               [render_array_literal(instruction[1]), index - 1]
             when :duphash
@@ -201,6 +205,7 @@ module Datadog
             expression = render_expression_list_ending_at(body, index - 1, body[index][1].to_i)
             return nil unless expression
 
+            # Keep the existing array format for the shared name normalizer.
             [render_array_literal(expression[0]), expression[1]]
           end
           private_class_method :render_new_array_expression
@@ -209,53 +214,118 @@ module Datadog
           # pairs instead of inspecting a runtime Hash, keeping generated names
           # deterministic even when the original values are local variables.
           def self.render_new_hash_expression(body, index)
-            expression = render_expression_list_ending_at(body, index - 1, body[index][1].to_i)
+            key_metadata = []
+            expression = render_expression_list_ending_at(body, index - 1, body[index][1].to_i, key_metadata: key_metadata)
             return nil unless expression
 
             values = expression[0]
             pairs = values.each_slice(2).map { |key, value| "#{key} => #{value}" }
+            if unique_literal_hash_keys?(key_metadata)
+              pairs = pairs.sort_by.with_index { |_pair, pair_index| key_metadata[key_metadata.length - pair_index * 2 - 1] }
+            end
             ["{#{pairs.join(", ")}}", expression[1]]
           end
           private_class_method :render_new_hash_expression
 
+          # Dynamic or repeated keys can alias. Preserve their assignment order.
+          def self.unique_literal_hash_keys?(metadata)
+            return true if metadata.length < 4
+
+            seen = {}
+            index = 0
+            while index < metadata.length
+              instruction = metadata[index]
+              key = case instruction[0]
+              when :putobject, :putstring, :putchilledstring, :dupstring, :dupchilledstring
+                instruction[1]
+              when :putnil
+                nil
+              when :putobject_INT2FIX_0_
+                0
+              when :putobject_INT2FIX_1_
+                1
+              else
+                return false
+              end
+              return false unless unique_primitive_hash_key?(key, metadata[index + 1], seen)
+
+              index += 2
+            end
+            true
+          end
+          private_class_method :unique_literal_hash_keys?
+
+          def self.literal_hash_key_instruction?(instruction)
+            case instruction[0]
+            when :putobject, :putstring, :putchilledstring, :dupstring, :dupchilledstring
+              true
+            else
+              false
+            end
+          end
+          private_class_method :literal_hash_key_instruction?
+
+          def self.unique_primitive_hash_key?(key, rendered_key, seen)
+            return false unless key.instance_of?(NilClass) || key.instance_of?(TrueClass) || key.instance_of?(FalseClass) ||
+              key.instance_of?(String) || key.instance_of?(Symbol) || key.instance_of?(Integer) || key.instance_of?(Float)
+
+            # Positive and negative zero are the same hash key.
+            identity = (rendered_key == "-0.0") ? "0.0" : rendered_key
+            return false if seen.key?(identity)
+
+            seen[identity] = true
+            true
+          end
+          private_class_method :unique_primitive_hash_key?
+
           def self.render_optimized_new_expression(body, index)
-            # Ruby 4 compiles zero-argument `Class.new` with `opt_new` followed by
-            # constructor bookkeeping and a final `pop`. Collapse that whole shape
-            # back to the receiver class so `Object.new` renders as stable `Object`.
+            # Ruby 4 uses `opt_new` and a final `pop` for constructors with no arguments.
+            # Render the receiver as a class name without invoking the constructor.
             swap_index = previous_instruction_index(body, index - 1)
             return nil unless swap_index
             return nil unless body[swap_index][0] == :swap
 
-            receiver_index = optimized_new_receiver_index(body, swap_index - 1)
-            return nil unless receiver_index
-
-            receiver_expression = render_expression_ending_at(body, receiver_index)
+            receiver_expression = render_optimized_new_receiver(body, swap_index - 1)
             return nil unless receiver_expression
 
             [render_send(receiver_expression[0], :new, EMPTY_ARGUMENTS, nil), receiver_expression[1]]
           end
           private_class_method :render_optimized_new_expression
 
-          # Ruby 4's optimized constructor bytecode places the receiver before
-          # `putnil`, `swap`, and `opt_new`. Find that receiver so the outer `pop`
-          # handler can render `Object.new` as the stable class name `Object`.
-          def self.optimized_new_receiver_index(body, index)
+          # Ruby 4.0 places the receiver before `putnil` and `swap`.
+          # Ruby 4.1 places `putnil` before the receiver.
+          # Return the receiver and the preceding instruction for either layout.
+          def self.render_optimized_new_receiver(body, index)
             while index >= 0
               entry = body[index]
 
               if entry.is_a?(Array) && entry[0] == :opt_new
                 call_data = entry[1]
-                if call_data.is_a?(Hash) && call_data[:mid] == :new && call_data[:orig_argc].to_i.zero?
-                  swap_index = previous_instruction_index(body, index - 1)
-                  return nil unless swap_index
-                  return nil unless body[swap_index][0] == :swap
+                # Stop at the outer constructor. Its arguments can contain another `opt_new`.
+                return nil unless call_data.is_a?(Hash) && simple_call?(call_data) && call_data[:mid] == :new && call_data[:orig_argc].to_i.zero?
 
-                  nil_index = previous_instruction_index(body, swap_index - 1)
+                receiver_index = previous_instruction_index(body, index - 1)
+                return nil unless receiver_index
+
+                if body[receiver_index][0] == :swap
+                  nil_index = previous_instruction_index(body, receiver_index - 1)
                   return nil unless nil_index
                   return nil unless body[nil_index][0] == :putnil
 
-                  return previous_instruction_index(body, nil_index - 1)
+                  receiver_index = previous_instruction_index(body, nil_index - 1)
+                  return nil unless receiver_index
+
+                  return render_expression_ending_at(body, receiver_index)
                 end
+
+                receiver_expression = render_expression_ending_at(body, receiver_index)
+                return nil unless receiver_expression
+
+                nil_index = previous_instruction_index(body, receiver_expression[1])
+                return nil unless nil_index
+                return nil unless body[nil_index][0] == :putnil
+
+                return [receiver_expression[0], nil_index - 1]
               end
 
               index -= 1
@@ -263,7 +333,7 @@ module Datadog
 
             nil
           end
-          private_class_method :optimized_new_receiver_index
+          private_class_method :render_optimized_new_receiver
 
           # Method calls consume arguments first and the receiver last. Render that
           # stack shape backwards, then format the send as matcher-style text when
@@ -271,6 +341,7 @@ module Datadog
           def self.render_send_expression(body, index, instruction)
             call_data = instruction[1]
             return nil unless call_data.is_a?(Hash)
+            return nil unless simple_call?(call_data)
 
             arguments_expression = render_expression_list_ending_at(body, index - 1, call_data[:orig_argc].to_i)
             return nil unless arguments_expression
@@ -300,20 +371,38 @@ module Datadog
           end
           private_class_method :render_send_expression
 
+          # Splats and passed blocks have stack operands that this reader cannot render.
+          def self.simple_call?(call_data)
+            !call_data[:kw_arg] && (call_data[:flag].to_i & ~SIMPLE_CALL_FLAGS).zero?
+          end
+          private_class_method :simple_call?
+
           # Render `count` adjacent stack expressions ending at `index`.
           # Arguments appear on the stack left-to-right, but because we scan from
           # the end, each rendered value is written back into its original slot.
-          def self.render_expression_list_ending_at(body, index, count)
+          def self.render_expression_list_ending_at(body, index, count, key_metadata: nil)
             return [EMPTY_ARGUMENTS, index] if count <= 0
 
             arguments = Array.new(count)
             argument_index = count - 1
 
             while argument_index >= 0
-              expression = render_expression_ending_at(body, index)
+              key_instruction = nil
+              if key_metadata && argument_index.even?
+                key_index = previous_instruction_index(body, index)
+                key_instruction = body[key_index] if key_index
+              end
+              untrimmed_key = key_instruction && literal_hash_key_instruction?(key_instruction)
+              expression = render_expression_ending_at(body, index, !untrimmed_key)
               return nil unless expression
 
-              arguments[argument_index] = expression[0]
+              value = (expression[0] == SELF_VALUE) ? "self" : expression[0]
+              if key_metadata && key_instruction
+                # Keep full key text for uniqueness before shortening its display.
+                key_metadata << key_instruction << value
+                value = trim(value, MAX_RENDERED_VALUE_LENGTH) if untrimmed_key
+              end
+              arguments[argument_index] = value
               index = expression[1]
               argument_index -= 1
             end
@@ -418,7 +507,7 @@ module Datadog
           # Literal operands are embedded in bytecode and safe to read. For any
           # object-like value, use the class name instead of `inspect` so memory
           # addresses cannot leak into test identities.
-          def self.render_literal(value)
+          def self.render_literal(value, truncate = true)
             rendered_value =
               case value
               when nil
@@ -443,7 +532,7 @@ module Datadog
                 value.class.name || "value"
               end
 
-            trim(rendered_value, MAX_RENDERED_VALUE_LENGTH)
+            truncate ? trim(rendered_value, MAX_RENDERED_VALUE_LENGTH) : rendered_value
           end
           private_class_method :render_literal
 
@@ -456,14 +545,20 @@ module Datadog
           end
           private_class_method :render_array_literal
 
-          # Sort hash keys so equivalent literal hashes render consistently across
-          # Ruby versions and construction paths.
+          # Apply the same key ordering rules to folded and constructed hashes.
           def self.render_hash_literal(value)
             return "{}" unless value.is_a?(Hash)
 
-            pairs = value.keys.sort_by(&:to_s).map do |key|
-              "#{render_literal(key)} => #{render_literal(value[key])}"
+            seen = {}
+            keys = []
+            unique_keys = true
+            pairs = value.map do |key, entry|
+              rendered_key = render_literal(key, false)
+              keys << rendered_key
+              unique_keys &&= unique_primitive_hash_key?(key, rendered_key, seen)
+              "#{trim(rendered_key, MAX_RENDERED_VALUE_LENGTH)} => #{render_literal(entry)}"
             end
+            pairs = pairs.sort_by.with_index { |_pair, pair_index| keys[pair_index] } if unique_keys
 
             "{#{pairs.join(", ")}}"
           end

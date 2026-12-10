@@ -23,6 +23,9 @@ jobs:
         engine:
           # ADD NEW RUBIES HERE
           - name: ruby
+            version: '4.1'
+            image: ghcr.io/datadog/images-rb/engines/ruby:4.1-gnu-gcc-gd1c928bd5cfe2e60d03d871a68497e556a8706b3
+          - name: ruby
             version: '4.0'
           - name: ruby
             version: '3.4'
@@ -37,12 +40,17 @@ jobs:
           - name: ruby
             version: '2.7'
     container:
-      image: 'ghcr.io/datadog/images-rb/engines/${{ matrix.engine.name }}:${{ matrix.engine.version }}'
+      image: ${{ matrix.engine.image || format('ghcr.io/datadog/images-rb/engines/{0}:{1}', matrix.engine.name, matrix.engine.version) }}
+    env:
+      BUNDLE_WITHOUT: ${{ matrix.engine.version == '4.1' && 'check:development' || '' }}
     steps:
       - name: Checkout code
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
+      - name: Install Ruby 4.1 build prerequisites
+        if: matrix.engine.version == '4.1'
+        run: apt-get update && apt-get install -y --no-install-recommends xz-utils
       - name: Bundle
         run: bundle install
       - name: Generate gemfiles

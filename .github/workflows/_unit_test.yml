@@ -12,12 +12,18 @@ on:
       alias:
         required: true
         type: string
+      image:
+        description: Container image for the Ruby runtime.
+        required: false
+        type: string
+env:
+  BUNDLE_WITHOUT: ${{ inputs.version == '4.1' && 'check:development' || '' }}
 jobs:
   batch:
     runs-on: ubuntu-24.04
     name: batch
     container:
-      image: ghcr.io/datadog/images-rb/engines/${{ inputs.engine }}:${{ inputs.version }}
+      image: ${{ inputs.image || format('ghcr.io/datadog/images-rb/engines/{0}:{1}', inputs.engine, inputs.version) }}
     outputs:
       batches: '${{ steps.set-batches.outputs.batches }}'
     steps:
@@ -44,7 +50,7 @@ jobs:
       matrix:
         include: '${{ fromJSON(needs.batch.outputs.batches) }}'
     container:
-      image: ghcr.io/datadog/images-rb/engines/${{ inputs.engine }}:${{ inputs.version }}-gnu-gcc
+      image: ${{ inputs.image || format('ghcr.io/datadog/images-rb/engines/{0}:{1}-gnu-gcc', inputs.engine, inputs.version) }}
       env:
         BUNDLE_GEMFILE: '${{ matrix.gemfile }}'
     steps:
@@ -54,6 +60,9 @@ jobs:
       - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
           name: lock-${{ inputs.alias }}-${{ github.run_id }}
+      - name: Install Ruby 4.1 build prerequisites
+        if: inputs.version == '4.1'
+        run: apt-get update && apt-get install -y --no-install-recommends xz-utils
       - run: bundle install && bundle exec rake compile_ext
       - name: Configure RSpec
         run: ln -s .rspec-local.example .rspec-local

@@ -43,7 +43,7 @@ RSpec.describe Datadog::CI::Contrib::FileAccess::Integration do
   end
 
   it "does not patch File when the library is required or manually instrumented before configuration" do
-    output, status = Open3.capture2e(RbConfig.ruby, "-Ilib", "-rdatadog/ci", "-e", <<~RUBY)
+    output, status = Open3.capture2e(RbConfig.ruby, "-Ilib", "-rbundler/setup", "-rdatadog/ci", "-e", <<~RUBY)
       original = File.method(:read).owner
       Datadog.configure { |c| c.ci.enabled = true }
       Datadog::CI::Contrib::Instrumentation.instrument(:fileaccess)
@@ -137,7 +137,7 @@ RSpec.describe Datadog::CI::Contrib::FileAccess::Integration do
     end
 
     it "leaves File unpatched in a fresh process" do
-      output, status = Open3.capture2e(RbConfig.ruby, "-Ilib", "-rdatadog/ci", "-e", <<~RUBY)
+      output, status = Open3.capture2e(RbConfig.ruby, "-Ilib", "-rbundler/setup", "-rdatadog/ci", "-e", <<~RUBY)
         Datadog.configure do |config|
           config.telemetry.enabled = false
           config.diagnostics.startup_logs.enabled = false

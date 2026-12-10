@@ -3338,6 +3338,435 @@ RSpec.describe "RSpec instrumentation" do
       end
     end
 
+    context "with nested constructor matcher arguments" do
+      include_context "CI mode activated" do
+        let(:integration_name) { :rspec }
+        let(:faulty_session_threshold) { 100 }
+        let(:slow_test_retries_payload) { {"5s" => 3} }
+      end
+
+      let(:nested_constructor_names) do
+        if Gem::Version.new(RUBY_VERSION) >= Gem::Version.new("4.0")
+          ["array anonymous example", "string anonymous example", "control"]
+        else
+          ["array is expected to eq Array.new(Array)", "string is expected to eq String.new(String)", "control"]
+        end
+      end
+      let(:nested_constructor_suite) { "NestedConstructorExamples at #{spec_file}" }
+
+      before { skip_unless_anonymous_example_names_supported! }
+
+      def run_nested_constructor_examples(dry_run: false)
+        with_new_rspec_environment do
+          RSpec.describe "NestedConstructorExamples" do
+            context "array" do
+              subject { [] }
+              it { should eq(Array.new(Array.new)) } # standard:disable Style/EmptyLiteral
+            end
+            context "string" do
+              subject { "" }
+              it { should eq(String.new(String.new)) } # standard:disable Style/EmptyLiteral, Performance/UnfreezeString
+            end
+            it("control") { expect(1).to eq(1) }
+          end
+
+          arguments = %w[--pattern none --format documentation]
+          arguments << "--dry-run" if dry_run
+          options = ::RSpec::Core::ConfigurationOptions.new(arguments)
+          ::RSpec::Core::Runner.new(options).run(StringIO.new, StringIO.new)
+        end
+      end
+
+      it "preserves the names of unsupported optimized constructors" do
+        expect(run_nested_constructor_examples).to eq(0)
+        expect(test_spans.map(&:name)).to match_array(nested_constructor_names)
+        expect(test_spans).to all(have_pass_status)
+      end
+
+      context "with early flake detection" do
+        let(:early_flake_detection_enabled) { true }
+        let(:known_tests) { Set.new(nested_constructor_names.map { |name| "#{nested_constructor_suite}.#{name}." }) }
+
+        it "runs every known example once" do
+          expect(run_nested_constructor_examples).to eq(0)
+          expect(test_spans.map(&:name)).to match_array(nested_constructor_names)
+          expect(test_spans).to all(have_pass_status)
+          expect(test_spans).to all(have_test_tag(:is_new, nil))
+          expect(test_spans).to all(have_test_tag(:is_retry, nil))
+        end
+      end
+
+      context "with test impact analysis" do
+        let(:itr_enabled) { true }
+        let(:tests_skipping_enabled) { true }
+        let(:itr_skippable_tests) do
+          Set.new(nested_constructor_names.first(2).each_with_index.map do |name, index|
+            "#{nested_constructor_suite}.#{name}.{\"arguments\":{},\"metadata\":{\"scoped_id\":\"1:#{index + 1}:1\"}}"
+          end)
+        end
+
+        it "matches every selected example by name and parameters" do
+          expect(run_nested_constructor_examples).to eq(0)
+          expect(test_spans.map(&:name)).to match_array(nested_constructor_names)
+          selected_tests = test_spans.reject { |span| span.name == "control" }
+          expect(selected_tests).to have(2).items
+          expect(selected_tests).to all(have_skip_status)
+          expect(selected_tests).to all(have_test_tag(:itr_skipped_by_itr, "true"))
+          expect(test_spans.find { |span| span.name == "control" }).to have_pass_status
+        end
+      end
+
+      context "with test discovery" do
+        let(:test_discovery_enabled) { true }
+
+        after { FileUtils.rm_rf(Datadog::CI::Ext::TestDiscovery::DEFAULT_OUTPUT_PATH) }
+
+        it "discovers the same names without executing examples" do
+          run_nested_constructor_examples(dry_run: true)
+
+          tests = File.readlines(Datadog::CI::Ext::TestDiscovery::DEFAULT_OUTPUT_PATH).map { |line| JSON.parse(line) }
+          expect(tests.map { |test| test.fetch("name") }).to match_array(nested_constructor_names)
+          expect(test_spans).to be_empty
+        end
+      end
+    end
+
+    context "with keyword matcher arguments" do
+      include_context "CI mode activated" do
+        let(:integration_name) { :rspec }
+        let(:faulty_session_threshold) { 100 }
+        let(:slow_test_retries_payload) { {"5s" => 3} }
+      end
+
+      let(:keyword_matcher_names) { ["anonymous example", "control"] }
+      let(:keyword_matcher_suite) { "KeywordMatcherExamples at #{spec_file}" }
+
+      before { skip_unless_anonymous_example_names_supported! }
+
+      def run_keyword_matcher_examples(dry_run: false)
+        with_new_rspec_environment do
+          RSpec.describe "KeywordMatcherExamples" do
+            define_method(:keyword_value) do |value, option: nil|
+              value
+            end
+
+            subject { {left: 0, right: 0} }
+            it { should eq({left: 0, right: keyword_value(0, option: keyword_value(0, option: 0))}) }
+            it("control") { expect(1).to eq(1) }
+          end
+
+          arguments = %w[--pattern none --format documentation]
+          arguments << "--dry-run" if dry_run
+          options = ::RSpec::Core::ConfigurationOptions.new(arguments)
+          ::RSpec::Core::Runner.new(options).run(StringIO.new, StringIO.new)
+        end
+      end
+
+      it "uses the fallback for unsupported keyword expressions" do
+        expect(run_keyword_matcher_examples).to eq(0)
+        expect(test_spans.map(&:name)).to match_array(keyword_matcher_names)
+        expect(test_spans).to all(have_pass_status)
+      end
+
+      context "with early flake detection" do
+        let(:early_flake_detection_enabled) { true }
+        let(:known_tests) { Set.new(keyword_matcher_names.map { |name| "#{keyword_matcher_suite}.#{name}." }) }
+
+        it "runs every known example once" do
+          expect(run_keyword_matcher_examples).to eq(0)
+          expect(test_spans.map(&:name)).to match_array(keyword_matcher_names)
+          expect(test_spans).to all(have_pass_status)
+          expect(test_spans).to all(have_test_tag(:is_new, nil))
+          expect(test_spans).to all(have_test_tag(:is_retry, nil))
+        end
+      end
+
+      context "with test impact analysis" do
+        let(:itr_enabled) { true }
+        let(:tests_skipping_enabled) { true }
+        let(:itr_skippable_tests) do
+          Set.new(keyword_matcher_names.first(1).each_with_index.map do |name, index|
+            "#{keyword_matcher_suite}.#{name}.{\"arguments\":{},\"metadata\":{\"scoped_id\":\"1:#{index + 1}\"}}"
+          end)
+        end
+
+        it "matches every selected example by name and parameters" do
+          expect(run_keyword_matcher_examples).to eq(0)
+          expect(test_spans.map(&:name)).to match_array(keyword_matcher_names)
+          selected_tests = test_spans.reject { |span| span.name == "control" }
+          expect(selected_tests).to have(1).items
+          expect(selected_tests).to all(have_skip_status)
+          expect(selected_tests).to all(have_test_tag(:itr_skipped_by_itr, "true"))
+          expect(test_spans.find { |span| span.name == "control" }).to have_pass_status
+        end
+      end
+
+      context "with test discovery" do
+        let(:test_discovery_enabled) { true }
+
+        after { FileUtils.rm_rf(Datadog::CI::Ext::TestDiscovery::DEFAULT_OUTPUT_PATH) }
+
+        it "discovers the same names without executing examples" do
+          run_keyword_matcher_examples(dry_run: true)
+
+          tests = File.readlines(Datadog::CI::Ext::TestDiscovery::DEFAULT_OUTPUT_PATH).map { |line| JSON.parse(line) }
+          expect(tests.map { |test| test.fetch("name") }).to match_array(keyword_matcher_names)
+          expect(test_spans).to be_empty
+        end
+      end
+    end
+
+    context "with single element array matcher arguments" do
+      include_context "CI mode activated" do
+        let(:integration_name) { :rspec }
+        let(:faulty_session_threshold) { 100 }
+        let(:slow_test_retries_payload) { {"5s" => 3} }
+      end
+
+      let(:single_array_names) { ["is expected not to eq ARRAY", "control"] }
+      let(:single_array_suite) { "SingleArrayExamples at #{spec_file}" }
+
+      before { skip_unless_anonymous_example_names_supported! }
+
+      def run_single_array_examples(dry_run: false)
+        with_new_rspec_environment do
+          RSpec.describe "SingleArrayExamples" do
+            subject { [] }
+            it { should_not eq([Object.new]) }
+            it("control") { expect(1).to eq(1) }
+          end
+
+          arguments = %w[--pattern none --format documentation]
+          arguments << "--dry-run" if dry_run
+          options = ::RSpec::Core::ConfigurationOptions.new(arguments)
+          ::RSpec::Core::Runner.new(options).run(StringIO.new, StringIO.new)
+        end
+      end
+
+      it "preserves the normalized identity of constructor arrays" do
+        expect(run_single_array_examples).to eq(0)
+        expect(test_spans.map(&:name)).to match_array(single_array_names)
+        expect(test_spans).to all(have_pass_status)
+      end
+
+      context "with early flake detection" do
+        let(:early_flake_detection_enabled) { true }
+        let(:known_tests) { Set.new(single_array_names.map { |name| "#{single_array_suite}.#{name}." }) }
+
+        it "runs every known example once" do
+          expect(run_single_array_examples).to eq(0)
+          expect(test_spans.map(&:name)).to match_array(single_array_names)
+          expect(test_spans).to all(have_pass_status)
+          expect(test_spans).to all(have_test_tag(:is_new, nil))
+          expect(test_spans).to all(have_test_tag(:is_retry, nil))
+        end
+      end
+
+      context "with test impact analysis" do
+        let(:itr_enabled) { true }
+        let(:tests_skipping_enabled) { true }
+        let(:itr_skippable_tests) do
+          Set.new(single_array_names.first(1).each_with_index.map do |name, index|
+            "#{single_array_suite}.#{name}.{\"arguments\":{},\"metadata\":{\"scoped_id\":\"1:#{index + 1}\"}}"
+          end)
+        end
+
+        it "matches every selected example by name and parameters" do
+          expect(run_single_array_examples).to eq(0)
+          expect(test_spans.map(&:name)).to match_array(single_array_names)
+          selected_tests = test_spans.reject { |span| span.name == "control" }
+          expect(selected_tests).to have(1).items
+          expect(selected_tests).to all(have_skip_status)
+          expect(selected_tests).to all(have_test_tag(:itr_skipped_by_itr, "true"))
+          expect(test_spans.find { |span| span.name == "control" }).to have_pass_status
+        end
+      end
+
+      context "with test discovery" do
+        let(:test_discovery_enabled) { true }
+
+        after { FileUtils.rm_rf(Datadog::CI::Ext::TestDiscovery::DEFAULT_OUTPUT_PATH) }
+
+        it "discovers the same names without executing examples" do
+          run_single_array_examples(dry_run: true)
+
+          tests = File.readlines(Datadog::CI::Ext::TestDiscovery::DEFAULT_OUTPUT_PATH).map { |line| JSON.parse(line) }
+          expect(tests.map { |test| test.fetch("name") }).to match_array(single_array_names)
+          expect(test_spans).to be_empty
+        end
+      end
+    end
+
+    context "with passed block matcher arguments" do
+      include_context "CI mode activated" do
+        let(:integration_name) { :rspec }
+        let(:faulty_session_threshold) { 100 }
+        let(:slow_test_retries_payload) { {"5s" => 3} }
+      end
+
+      let(:passed_block_names) { ["anonymous example", "control"] }
+      let(:passed_block_suite) { "PassedBlockExamples at #{spec_file}" }
+
+      before { skip_unless_anonymous_example_names_supported! }
+
+      def run_passed_block_examples(dry_run: false)
+        with_new_rspec_environment do
+          RSpec.describe "PassedBlockExamples" do
+            define_method(:call_value) do |value, &block|
+              value
+            end
+
+            let(:forwarded_block) { -> { raise "block executed" } }
+            subject { {left: 0, right: 0} }
+            it { should eq({left: 0, right: call_value(call_value(0, &forwarded_block), &forwarded_block)}) }
+            it("control") { expect(1).to eq(1) }
+          end
+
+          arguments = %w[--pattern none --format documentation]
+          arguments << "--dry-run" if dry_run
+          options = ::RSpec::Core::ConfigurationOptions.new(arguments)
+          ::RSpec::Core::Runner.new(options).run(StringIO.new, StringIO.new)
+        end
+      end
+
+      it "uses the fallback for unsupported passed block expressions" do
+        expect(run_passed_block_examples).to eq(0)
+        expect(test_spans.map(&:name)).to match_array(passed_block_names)
+        expect(test_spans).to all(have_pass_status)
+      end
+
+      context "with early flake detection" do
+        let(:early_flake_detection_enabled) { true }
+        let(:known_tests) { Set.new(passed_block_names.map { |name| "#{passed_block_suite}.#{name}." }) }
+
+        it "runs every known example once" do
+          expect(run_passed_block_examples).to eq(0)
+          expect(test_spans.map(&:name)).to match_array(passed_block_names)
+          expect(test_spans).to all(have_pass_status)
+          expect(test_spans).to all(have_test_tag(:is_new, nil))
+          expect(test_spans).to all(have_test_tag(:is_retry, nil))
+        end
+      end
+
+      context "with test impact analysis" do
+        let(:itr_enabled) { true }
+        let(:tests_skipping_enabled) { true }
+        let(:itr_skippable_tests) do
+          Set.new(passed_block_names.first(1).each_with_index.map do |name, index|
+            "#{passed_block_suite}.#{name}.{\"arguments\":{},\"metadata\":{\"scoped_id\":\"1:#{index + 1}\"}}"
+          end)
+        end
+
+        it "matches every selected example by name and parameters" do
+          expect(run_passed_block_examples).to eq(0)
+          expect(test_spans.map(&:name)).to match_array(passed_block_names)
+          selected_tests = test_spans.reject { |span| span.name == "control" }
+          expect(selected_tests).to have(1).items
+          expect(selected_tests).to all(have_skip_status)
+          expect(selected_tests).to all(have_test_tag(:itr_skipped_by_itr, "true"))
+          expect(test_spans.find { |span| span.name == "control" }).to have_pass_status
+        end
+      end
+
+      context "with test discovery" do
+        let(:test_discovery_enabled) { true }
+
+        after { FileUtils.rm_rf(Datadog::CI::Ext::TestDiscovery::DEFAULT_OUTPUT_PATH) }
+
+        it "discovers the same names without executing examples" do
+          run_passed_block_examples(dry_run: true)
+
+          tests = File.readlines(Datadog::CI::Ext::TestDiscovery::DEFAULT_OUTPUT_PATH).map { |line| JSON.parse(line) }
+          expect(tests.map { |test| test.fetch("name") }).to match_array(passed_block_names)
+          expect(test_spans).to be_empty
+        end
+      end
+    end
+
+    context "with non-frozen string matcher arguments" do
+      include_context "CI mode activated" do
+        let(:integration_name) { :rspec }
+        let(:faulty_session_threshold) { 100 }
+        let(:slow_test_retries_payload) { {"5s" => 3} }
+      end
+
+      let(:string_example_names) do
+        ["is expected to eq \"alpha\"", "is expected to eq \"beta\"", "is expected not to eq Object", "named control"]
+      end
+      let(:string_example_suite) { "AnonymousStringExamples at #{spec_file}" }
+
+      before { skip_unless_anonymous_example_names_supported! }
+
+      def run_anonymous_string_examples(dry_run: false)
+        with_new_rspec_environment do
+          RSpec.describe "AnonymousStringExamples" do
+            it { expect("alpha").to eq("alpha") }
+            it { expect("beta").to eq("beta") }
+            it { expect(Object.new).not_to eq(Object.new) }
+            it("named control") { expect(1).to eq(1) }
+          end
+
+          arguments = %w[--pattern none --format documentation]
+          arguments << "--dry-run" if dry_run
+          options = ::RSpec::Core::ConfigurationOptions.new(arguments)
+          ::RSpec::Core::Runner.new(options).run(StringIO.new, StringIO.new)
+        end
+      end
+
+      it "reports distinct names for different string literals" do
+        expect(run_anonymous_string_examples).to eq(0)
+        expect(test_spans.map(&:name)).to match_array(string_example_names)
+        expect(test_spans).to all(have_pass_status)
+      end
+
+      context "with early flake detection" do
+        let(:early_flake_detection_enabled) { true }
+        let(:known_tests) { Set.new(string_example_names.map { |name| "#{string_example_suite}.#{name}." }) }
+
+        it "runs every known anonymous example once" do
+          expect(run_anonymous_string_examples).to eq(0)
+          expect(test_spans.map(&:name)).to match_array(string_example_names)
+          expect(test_spans).to all(have_pass_status)
+          expect(test_spans).to all(have_test_tag(:is_new, nil))
+          expect(test_spans).to all(have_test_tag(:is_retry, nil))
+        end
+      end
+
+      context "with test impact analysis" do
+        let(:itr_enabled) { true }
+        let(:tests_skipping_enabled) { true }
+        let(:itr_skippable_tests) do
+          Set.new(string_example_names.first(3).each_with_index.map do |name, index|
+            "#{string_example_suite}.#{name}.{\"arguments\":{},\"metadata\":{\"scoped_id\":\"1:#{index + 1}\"}}"
+          end)
+        end
+
+        it "matches every selected anonymous example by name and parameters" do
+          expect(run_anonymous_string_examples).to eq(0)
+          expect(test_spans.map(&:name)).to match_array(string_example_names)
+          selected_tests = test_spans.reject { |span| span.name == "named control" }
+          expect(selected_tests).to have(3).items
+          expect(selected_tests).to all(have_skip_status)
+          expect(selected_tests).to all(have_test_tag(:itr_skipped_by_itr, "true"))
+          expect(test_spans.find { |span| span.name == "named control" }).to have_pass_status
+        end
+      end
+
+      context "with test discovery" do
+        let(:test_discovery_enabled) { true }
+
+        after { FileUtils.rm_rf(Datadog::CI::Ext::TestDiscovery::DEFAULT_OUTPUT_PATH) }
+
+        it "discovers the same names without executing examples" do
+          run_anonymous_string_examples(dry_run: true)
+
+          tests = File.readlines(Datadog::CI::Ext::TestDiscovery::DEFAULT_OUTPUT_PATH).map { |line| JSON.parse(line) }
+          expect(tests.map { |test| test.fetch("name") }).to match_array(string_example_names)
+          expect(test_spans).to be_empty
+        end
+      end
+    end
+
     context "when test discovery is enabled" do
       include_context "CI mode activated" do
         let(:integration_name) { :rspec }

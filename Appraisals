@@ -154,6 +154,9 @@ def self.with_rails_gem(versions: 7)
     appraise "rails-#{rails_v}" do
       gem "rails", "~> #{rails_v}"
 
+      # Rails 5 and 6 pass options that JSON 3 removed.
+      gem "json", "< 3" if rails_v <= 6 && Gem::Version.new("4.1") <= RUBY_VERSION
+
       # Rails 7.2.4 caps both dependencies; newer majors make Bundler prefer older Rails.
       if rails_v == 7 && Gem::Version.new("3.2") <= RUBY_VERSION
         gem "connection_pool", "< 3"

@@ -1,0 +1,538 @@
+[
+  {
+    "source": "should eql({alpha: 1, last: f(f(f(f(2, option: f(f(f(1, option: true ), option: [] ), option: [] )))))})",
+    "name": null
+  },
+  {
+    "source": "should eq({first: 0, beta: f(f(f(1, option: f(f(0, option: true ), option: {} ))))})",
+    "name": null
+  },
+  {
+    "source": "should match({first: 2, last: f(f(f(f(0, option: f(f(2, option: [] ), option: nil )))))})",
+    "name": null
+  },
+  {
+    "source": "should eq({left: 2, right: f(f(1, option: f(2, option: [] )))})",
+    "name": null
+  },
+  {
+    "source": "should eql({left: 2, last: f(f(f(1, option: f(f(2, option: 0 ), option: 0 ))))})",
+    "name": null
+  },
+  {
+    "source": "should eql({left: 0, last: f(f(0, option: f(0, option: nil )))})",
+    "name": null
+  },
+  {
+    "source": "should eq({first: 0, last: f(f(f(f(2, option: f(0, option: 0 )))))})",
+    "name": null
+  },
+  {
+    "source": "should match({first: -1, beta: f(2, option: f(f(-1, option: nil ), option: [] ))})",
+    "name": null
+  },
+  {
+    "source": "should eql({first: 0, right: f(f(f(5, option: f(f(f(0, option: {} ), option: nil ), option: [] ))))})",
+    "name": null
+  },
+  {
+    "source": "should eq({alpha: 5, last: f(f(f(2, option: f(f(f(5, option: {} ), option: 0 ), option: [] ))))})",
+    "name": null
+  },
+  {
+    "source": "should eq({first: 1, last: f(f(0, option: f(f(1, option: [] ), option: 0 )))})",
+    "name": null
+  },
+  {
+    "source": "should eql({alpha: 5, last: f(1, option: f(f(f(5, option: true ), option: nil ), option: true ))})",
+    "name": null
+  },
+  {
+    "source": "should match({left: -1, right: f(f(f(1, option: f(f(f(-1, option: [] ), option: [] ), option: true ))))})",
+    "name": null
+  },
+  {
+    "source": "should eql({first: 0, beta: f(f(f(f(5, option: f(f(0, option: nil ), option: [] )))))})",
+    "name": null
+  },
+  {
+    "source": "should eq({left: 2, right: f(f(f(f(-1, option: f(f(f(2, option: 0 ), option: {} ), option: 0 )))))})",
+    "name": null
+  },
+  {
+    "source": "should eql({left: 5, beta: f(f(0, option: f(f(5, option: {} ), option: nil )))})",
+    "name": null
+  },
+  {
+    "source": "should eq({alpha: -1, beta: f(f(f(f(-1, option: f(-1, option: nil )))))})",
+    "name": null
+  },
+  {
+    "source": "should eq({alpha: 0, right: f(f(f(f(2, option: f(f(0, option: 0 ), option: [] )))))})",
+    "name": null
+  },
+  {
+    "source": "should match({alpha: 0, right: f(f(1, option: f(0, option: [] )))})",
+    "name": null
+  },
+  {
+    "source": "should match({alpha: 0, last: f(f(f(f(0, option: f(f(0, option: {} ), option: [] )))))})",
+    "name": null
+  },
+  {
+    "source": "should eql({first: 1, beta: f(f(f(f(-1, option: f(f(1, option: true ), option: true )))))})",
+    "name": null
+  },
+  {
+    "source": "should eq({first: 2, right: f(f(1, option: f(2, option: [] )))})",
+    "name": null
+  },
+  {
+    "source": "should eql({left: 1, last: f(f(f(1, option: f(f(1, option: {} ), option: nil ))))})",
+    "name": null
+  },
+  {
+    "source": "should eq({alpha: 0, last: f(f(f(f(0, option: f(0, option: {} )))))})",
+    "name": null
+  },
+  {
+    "source": "should eq({left: 2, right: f(f(f(5, option: f(f(f(2, option: nil ), option: true ), option: [] ))))})",
+    "name": null
+  },
+  {
+    "source": "should eq({alpha: 1, last: f(f(0, option: f(1, option: {} )))})",
+    "name": null
+  },
+  {
+    "source": "should eq({left: 5, last: f(5, option: f(f(f(5, option: true ), option: nil ), option: true ))})",
+    "name": null
+  },
+  {
+    "source": "should eql({alpha: 5, last: f(f(f(f(2, option: f(f(f(5, option: 0 ), option: nil ), option: nil )))))})",
+    "name": null
+  },
+  {
+    "source": "should eq({alpha: 2, last: f(f(f(0, option: f(f(f(2, option: 0 ), option: nil ), option: nil ))))})",
+    "name": null
+  },
+  {
+    "source": "should eq({left: 1, beta: f(f(0, option: f(f(f(1, option: {} ), option: [] ), option: true )))})",
+    "name": null
+  },
+  {
+    "source": "should match({left: -1, beta: f(f(5, option: f(-1, option: true )))})",
+    "name": null
+  },
+  {
+    "source": "should eql({left: 5, right: f(f(2, option: f(5, option: [] )))})",
+    "name": null
+  },
+  {
+    "source": "should eq({first: 1, beta: f(-1, option: f(f(f(1, option: nil ), option: 0 ), option: true ))})",
+    "name": null
+  },
+  {
+    "source": "should eq({left: 5, last: f(f(f(1, option: f(5, option: 0 ))))})",
+    "name": null
+  },
+  {
+    "source": "should eql({left: 2, beta: f(f(f(f(0, option: f(f(f(2, option: {} ), option: 0 ), option: {} )))))})",
+    "name": null
+  },
+  {
+    "source": "should eql({first: 5, beta: f(f(f(1, option: f(f(f(5, option: [] ), option: nil ), option: 0 ))))})",
+    "name": null
+  },
+  {
+    "source": "should eql({alpha: -1, last: f(f(f(f(-1, option: f(f(-1, option: {} ), option: 0 )))))})",
+    "name": null
+  },
+  {
+    "source": "should eql({alpha: 0, beta: f(f(f(-1, option: f(0, option: 0 ))))})",
+    "name": null
+  },
+  {
+    "source": "should eq({left: 0, right: f(f(f(0, option: f(0, option: nil ))))})",
+    "name": null
+  },
+  {
+    "source": "should eq({alpha: -1, beta: f(f(f(5, option: f(f(f(-1, option: 0 ), option: {} ), option: {} ))))})",
+    "name": null
+  },
+  {
+    "source": "should match({alpha: 1, beta: f(f(f(0, option: f(f(f(1, option: 0 ), option: nil ), option: [] ))))})",
+    "name": null
+  },
+  {
+    "source": "should eql({left: 2, right: f(f(-1, option: f(f(f(2, option: [] ), option: 0 ), option: [] )))})",
+    "name": null
+  },
+  {
+    "source": "should eq({left: -1, right: f(f(f(-1, option: f(f(f(-1, option: nil ), option: 0 ), option: [] ))))})",
+    "name": null
+  },
+  {
+    "source": "should eq({left: 0, beta: f(2, option: f(f(0, option: {} ), option: {} ))})",
+    "name": null
+  },
+  {
+    "source": "should match({alpha: 0, last: f(f(f(0, option: f(0, option: {} ))))})",
+    "name": null
+  },
+  {
+    "source": "should eq({alpha: 2, beta: f(f(f(0, option: f(f(2, option: [] ), option: true ))))})",
+    "name": null
+  },
+  {
+    "source": "should eq({alpha: 2, beta: f(f(f(f(0, option: f(f(f(2, option: true ), option: {} ), option: 0 )))))})",
+    "name": null
+  },
+  {
+    "source": "should eq({left: -1, last: f(-1, option: f(f(f(-1, option: true ), option: {} ), option: {} ))})",
+    "name": null
+  },
+  {
+    "source": "should eq({first: 5, beta: f(f(2, option: f(f(f(5, option: true ), option: [] ), option: true )))})",
+    "name": null
+  },
+  {
+    "source": "should eql({first: 1, right: f(f(f(5, option: f(f(f(1, option: {} ), option: true ), option: true ))))})",
+    "name": null
+  },
+  {
+    "source": "should eql({alpha: 2, beta: f(0, option: f(f(2, option: [] ), option: 0 ))})",
+    "name": null
+  },
+  {
+    "source": "should eq({alpha: 0, last: f(2, option: f(0, option: {} ))})",
+    "name": null
+  },
+  {
+    "source": "should eql({left: 5, right: f(f(f(f(2, option: f(f(5, option: [] ), option: [] )))))})",
+    "name": null
+  },
+  {
+    "source": "should match({left: 5, beta: f(f(f(0, option: f(5, option: true ))))})",
+    "name": null
+  },
+  {
+    "source": "should match({first: 0, beta: f(f(5, option: f(0, option: true )))})",
+    "name": null
+  },
+  {
+    "source": "should eq({alpha: 5, beta: f(f(f(5, option: f(f(f(5, option: {} ), option: nil ), option: [] ))))})",
+    "name": null
+  },
+  {
+    "source": "should eql({first: -1, last: f(f(5, option: f(f(-1, option: [] ), option: nil )))})",
+    "name": null
+  },
+  {
+    "source": "should match({alpha: 5, beta: f(-1, option: f(f(f(5, option: nil ), option: nil ), option: [] ))})",
+    "name": null
+  },
+  {
+    "source": "should eql({first: 5, last: f(2, option: f(5, option: nil ))})",
+    "name": null
+  },
+  {
+    "source": "should eql({first: 1, last: f(f(f(f(-1, option: f(f(1, option: 0 ), option: [] )))))})",
+    "name": null
+  },
+  {
+    "source": "should eql({first: 0, right: f(f(f(f(1, option: f(0, option: nil )))))})",
+    "name": null
+  },
+  {
+    "source": "should eq({left: -1, last: f(0, option: f(f(f(-1, option: {} ), option: true ), option: nil ))})",
+    "name": null
+  },
+  {
+    "source": "should eq({left: 5, last: f(f(f(f(1, option: f(f(5, option: true ), option: nil )))))})",
+    "name": null
+  },
+  {
+    "source": "should eql({alpha: -1, beta: f(5, option: f(f(f(-1, option: {} ), option: [] ), option: [] ))})",
+    "name": null
+  },
+  {
+    "source": "should eq({left: 0, last: f(f(2, option: f(f(f(0, option: {} ), option: {} ), option: 0 )))})",
+    "name": null
+  },
+  {
+    "source": "should eq({left: 0, beta: f(f(f(-1, option: f(f(0, option: nil ), option: true ))))})",
+    "name": null
+  },
+  {
+    "source": "should match({alpha: 1, right: f(f(-1, option: f(f(1, option: nil ), option: [] )))})",
+    "name": null
+  },
+  {
+    "source": "should eql({alpha: 5, right: f(f(2, option: f(5, option: [] )))})",
+    "name": null
+  },
+  {
+    "source": "should eq({first: 5, beta: f(f(2, option: f(f(f(5, option: nil ), option: {} ), option: {} )))})",
+    "name": null
+  },
+  {
+    "source": "should eql({first: 5, right: f(f(f(f(5, option: f(f(5, option: {} ), option: true )))))})",
+    "name": null
+  },
+  {
+    "source": "should eq({alpha: -1, beta: f(f(2, option: f(f(-1, option: {} ), option: [] )))})",
+    "name": null
+  },
+  {
+    "source": "should eql({alpha: -1, right: f(f(f(f(-1, option: f(f(-1, option: true ), option: 0 )))))})",
+    "name": null
+  },
+  {
+    "source": "should eql({alpha: -1, right: f(f(f(5, option: f(f(-1, option: {} ), option: true ))))})",
+    "name": null
+  },
+  {
+    "source": "should eql({first: -1, last: f(f(f(0, option: f(f(-1, option: nil ), option: true ))))})",
+    "name": null
+  },
+  {
+    "source": "should eql({first: -1, last: f(f(f(-1, option: f(-1, option: nil ))))})",
+    "name": null
+  },
+  {
+    "source": "should match({alpha: 0, beta: f(f(f(f(2, option: f(0, option: nil )))))})",
+    "name": null
+  },
+  {
+    "source": "should eql({left: -1, right: f(2, option: f(-1, option: nil ))})",
+    "name": null
+  },
+  {
+    "source": "should match({alpha: 1, last: f(2, option: f(f(f(1, option: {} ), option: nil ), option: 0 ))})",
+    "name": null
+  },
+  {
+    "source": "should eql({first: 2, beta: f(f(f(1, option: f(f(2, option: nil ), option: [] ))))})",
+    "name": null
+  },
+  {
+    "source": "should eql({alpha: 0, beta: f(f(f(f(5, option: f(0, option: 0 )))))})",
+    "name": null
+  },
+  {
+    "source": "should eql({first: 5, right: f(f(f(f(-1, option: f(f(f(5, option: true ), option: [] ), option: 0 )))))})",
+    "name": null
+  },
+  {
+    "source": "should eq({alpha: 0, right: f(f(-1, option: f(f(0, option: nil ), option: {} )))})",
+    "name": null
+  },
+  {
+    "source": "should match({first: 5, last: f(f(0, option: f(f(f(5, option: true ), option: {} ), option: {} )))})",
+    "name": null
+  },
+  {
+    "source": "should eql({first: 2, last: f(-1, option: f(f(f(2, option: {} ), option: [] ), option: {} ))})",
+    "name": null
+  },
+  {
+    "source": "should eq({left: 0, last: f(f(5, option: f(0, option: {} )))})",
+    "name": null
+  },
+  {
+    "source": "should match({first: -1, right: f(f(f(f(2, option: f(f(f(-1, option: true ), option: nil ), option: nil )))))})",
+    "name": null
+  },
+  {
+    "source": "should match({alpha: 2, right: f(f(f(f(5, option: f(f(2, option: true ), option: [] )))))})",
+    "name": null
+  },
+  {
+    "source": "should eq({first: -1, last: f(f(0, option: f(-1, option: nil )))})",
+    "name": null
+  },
+  {
+    "source": "should eql({first: -1, beta: f(f(-1, option: f(-1, option: nil )))})",
+    "name": null
+  },
+  {
+    "source": "should eql({alpha: -1, beta: f(0, option: f(f(-1, option: 0 ), option: 0 ))})",
+    "name": null
+  },
+  {
+    "source": "should eq({first: 0, beta: f(5, option: f(f(0, option: true ), option: [] ))})",
+    "name": null
+  },
+  {
+    "source": "should eq({alpha: 1, right: f(f(f(5, option: f(1, option: [] ))))})",
+    "name": null
+  },
+  {
+    "source": "should match({left: 0, beta: f(0, option: f(f(0, option: 0 ), option: 0 ))})",
+    "name": null
+  },
+  {
+    "source": "value = (enabled? ? {left: ((((\"quote\\\"\").reverse).freeze).dup).tap { raise \"executed\" }, right: false} : false); should match({left: 0, right: Hash.new(Object.new(factory((-3 * 2), option: factory({\"k0\" => (Array.new(2, {})).dup, \"k1\" => Class.new(Array).new, \"k2\" => Hash.new}, option: [(-2 + 0), (-3 + 0)]).new).new))})",
+    "name": null
+  },
+  {
+    "source": "should eq({left: 0, right: f(0, option: f(0, option: 0))})",
+    "name": null
+  },
+  {
+    "source": "should eq(f(option: 0))",
+    "name": null
+  },
+  {
+    "source": "should_not eq(f(option: 0))",
+    "name": null
+  },
+  {
+    "source": "is_expected.to eq(f(option: 0))",
+    "name": null
+  },
+  {
+    "source": "expect(subject).to eq(f(option: 0))",
+    "name": null
+  },
+  {
+    "source": "should eq(f(0, option: 1))",
+    "name": null
+  },
+  {
+    "source": "should_not eq(f(0, option: 1))",
+    "name": null
+  },
+  {
+    "source": "is_expected.to eq(f(0, option: 1))",
+    "name": null
+  },
+  {
+    "source": "expect(subject).to eq(f(0, option: 1))",
+    "name": null
+  },
+  {
+    "source": "should eq(f(0, option: f(1, option: 2)))",
+    "name": null
+  },
+  {
+    "source": "should_not eq(f(0, option: f(1, option: 2)))",
+    "name": null
+  },
+  {
+    "source": "is_expected.to eq(f(0, option: f(1, option: 2)))",
+    "name": null
+  },
+  {
+    "source": "expect(subject).to eq(f(0, option: f(1, option: 2)))",
+    "name": null
+  },
+  {
+    "source": "should eq(f(left: 0, right: 1))",
+    "name": null
+  },
+  {
+    "source": "should_not eq(f(left: 0, right: 1))",
+    "name": null
+  },
+  {
+    "source": "is_expected.to eq(f(left: 0, right: 1))",
+    "name": null
+  },
+  {
+    "source": "expect(subject).to eq(f(left: 0, right: 1))",
+    "name": null
+  },
+  {
+    "source": "should eq(eq(0, option: 1))",
+    "name": null
+  },
+  {
+    "source": "should_not eq(eq(0, option: 1))",
+    "name": null
+  },
+  {
+    "source": "is_expected.to eq(eq(0, option: 1))",
+    "name": null
+  },
+  {
+    "source": "expect(subject).to eq(eq(0, option: 1))",
+    "name": null
+  },
+  {
+    "source": "should eq(f(0).g(option: 1))",
+    "name": null
+  },
+  {
+    "source": "should_not eq(f(0).g(option: 1))",
+    "name": null
+  },
+  {
+    "source": "is_expected.to eq(f(0).g(option: 1))",
+    "name": null
+  },
+  {
+    "source": "expect(subject).to eq(f(0).g(option: 1))",
+    "name": null
+  },
+  {
+    "source": "should eq(f(0, option: 1).g)",
+    "name": null
+  },
+  {
+    "source": "should_not eq(f(0, option: 1).g)",
+    "name": null
+  },
+  {
+    "source": "is_expected.to eq(f(0, option: 1).g)",
+    "name": null
+  },
+  {
+    "source": "expect(subject).to eq(f(0, option: 1).g)",
+    "name": null
+  },
+  {
+    "source": "should eq({left: 0, right: f(0, option: 1)})",
+    "name": null
+  },
+  {
+    "source": "should_not eq({left: 0, right: f(0, option: 1)})",
+    "name": null
+  },
+  {
+    "source": "is_expected.to eq({left: 0, right: f(0, option: 1)})",
+    "name": null
+  },
+  {
+    "source": "expect(subject).to eq({left: 0, right: f(0, option: 1)})",
+    "name": null
+  },
+  {
+    "source": "should eq(0), option: 1",
+    "name": null
+  },
+  {
+    "source": "should_not eq(0), option: 1",
+    "name": null
+  },
+  {
+    "source": "expect(subject).to eq(0), option: 1",
+    "name": null
+  },
+  {
+    "source": "is_expected.to eq(0), option: 1",
+    "name": null
+  },
+  {
+    "source": "should eq({left: 0, right: 0})",
+    "name": "is expected to eq {:left => 0, :right => 0}"
+  },
+  {
+    "source": "should eq(f(0))",
+    "name": "is expected to eq f 0"
+  },
+  {
+    "source": "expect(subject).to eq(0)",
+    "name": "is expected to eq 0"
+  }
+]
