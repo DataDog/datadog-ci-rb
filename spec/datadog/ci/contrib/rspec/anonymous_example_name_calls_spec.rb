@@ -53,4 +53,20 @@ RSpec.describe Datadog::CI::Contrib::RSpec::AnonymousExampleName, "compiled call
       expect(Datadog::CI::Utils::TestName.normalize(name)).to eq(expected_name)
     end
   end
+  it "does not call numeric key comparison callbacks while computing the name" do
+    target = proc { should eq({0 => dynamic_value, 1 => 2}) }
+    callbacks = []
+    observer = TracePoint.new(:call, :c_call) do |event|
+      if [:==, :eql?, :hash].include?(event.method_id) && event.self.equal?(0) &&
+          event.path.end_with?("/anonymous_example_name.rb")
+        callbacks << event.method_id
+      end
+    end
+
+    name = observer.enable { described_class.call(target) }
+
+    expect(name).not_to be_nil
+    expect(callbacks).to be_empty
+  end
+
 end
