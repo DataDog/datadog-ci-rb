@@ -244,10 +244,14 @@ module Datadog
               else
                 return false
               end
-              return false unless key.nil? || key == true || key == false || key.is_a?(String) || key.is_a?(Symbol) || key.is_a?(Numeric)
-              return false if seen.key?(key)
+              case key
+              when NilClass, TrueClass, FalseClass, String, Symbol, Numeric
+                return false if seen.key?(key)
 
-              seen[key] = true
+                seen[key] = true
+              else
+                return false
+              end
             end
             true
           end

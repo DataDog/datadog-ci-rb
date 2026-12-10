@@ -68,5 +68,4 @@ RSpec.describe Datadog::CI::Contrib::RSpec::AnonymousExampleName, "compiled call
     expect(name).not_to be_nil
     expect(callbacks).to be_empty
   end
-
 end
