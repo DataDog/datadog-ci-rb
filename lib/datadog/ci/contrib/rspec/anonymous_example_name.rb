@@ -245,7 +245,7 @@ module Datadog
                 return false
               end
               case key
-              when NilClass, TrueClass, FalseClass, String, Symbol, Numeric
+              when NilClass, TrueClass, FalseClass, String, Symbol, Integer, Float
                 return false if seen.key?(key)
 
                 seen[key] = true
