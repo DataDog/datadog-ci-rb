@@ -221,17 +221,17 @@ module Datadog
 
             values = expression[0]
             pairs = values.each_slice(2).map { |key, value| "#{key} => #{value}" }
-            pairs.sort! if unique_literal_hash_keys?(key_instructions)
+            pairs.sort! if unique_literal_hash_keys?(key_instructions, values)
             ["{#{pairs.join(", ")}}", expression[1]]
           end
           private_class_method :render_new_hash_expression
 
           # Dynamic or repeated keys can alias. Preserve their assignment order.
-          def self.unique_literal_hash_keys?(instructions)
+          def self.unique_literal_hash_keys?(instructions, values)
             return true if instructions.length < 2
 
             seen = {}
-            instructions.each do |instruction|
+            instructions.each_with_index do |instruction, index|
               key = case instruction[0]
               when :putobject, :putstring, :putchilledstring, :dupstring, :dupchilledstring
                 instruction[1]
@@ -244,14 +244,15 @@ module Datadog
               else
                 return false
               end
-              case key
-              when NilClass, TrueClass, FalseClass, String, Symbol, Integer, Float
-                return false if seen.key?(key)
+              return false unless key.instance_of?(NilClass) || key.instance_of?(TrueClass) || key.instance_of?(FalseClass) ||
+                key.instance_of?(String) || key.instance_of?(Symbol) || key.instance_of?(Integer) || key.instance_of?(Float)
 
-                seen[key] = true
-              else
-                return false
-              end
+              rendered_key = values[(instructions.length - index - 1) * 2]
+              # Positive and negative zero are the same hash key.
+              identity = (rendered_key == "-0.0") ? "0.0" : rendered_key
+              return false if seen.key?(identity)
+
+              seen[identity] = true
             end
             true
           end

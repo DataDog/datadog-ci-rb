@@ -31,7 +31,7 @@ module Datadog
           def self.render_expression_ending_at: (Array[untyped] body, Integer? index, ?bool normalize_arrays) -> [untyped, Integer]?
           def self.render_new_array_expression: (Array[untyped] body, Integer index, ?bool normalize_arrays) -> [String, Integer]?
           def self.render_new_hash_expression: (Array[untyped] body, Integer index, ?bool normalize_arrays) -> [String, Integer]?
-          def self.unique_literal_hash_keys?: (Array[untyped] instructions) -> bool
+          def self.unique_literal_hash_keys?: (Array[untyped] instructions, Array[String] values) -> bool
           def self.render_optimized_new_expression: (Array[untyped] body, Integer index, ?bool normalize_arrays) -> [untyped, Integer]?
           def self.render_optimized_new_receiver: (Array[untyped] body, Integer index, ?bool normalize_arrays) -> [String | Symbol, Integer]?
           def self.render_send_expression: (Array[untyped] body, Integer index, Array[untyped] instruction, ?bool normalize_arrays) -> [untyped, Integer]?
