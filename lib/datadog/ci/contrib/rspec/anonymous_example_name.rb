@@ -162,7 +162,7 @@ module Datadog
           # producer instruction, render only shapes we understand, and return the
           # previous instruction index so callers can continue rendering earlier
           # stack values without evaluating user code.
-          def self.render_expression_ending_at(body, index, normalize_arrays = false)
+          def self.render_expression_ending_at(body, index, normalize_arrays = false, truncate_literals = true)
             return nil unless index
 
             index = previous_instruction_index(body, index)
@@ -177,7 +177,7 @@ module Datadog
             when :putnil
               ["nil", index - 1]
             when :putobject, :putchilledstring, :putstring, :dupchilledstring, :dupstring
-              [render_literal(instruction[1]), index - 1]
+              [render_literal(instruction[1], truncate_literals), index - 1]
             when :duparray
               [render_array_literal(instruction[1]), index - 1]
             when :duphash
@@ -215,23 +215,25 @@ module Datadog
           # pairs instead of inspecting a runtime Hash, keeping generated names
           # deterministic even when the original values are local variables.
           def self.render_new_hash_expression(body, index, normalize_arrays = false)
-            key_instructions = []
-            expression = render_expression_list_ending_at(body, index - 1, body[index][1].to_i, normalize_arrays, key_instructions: key_instructions)
+            key_metadata = []
+            expression = render_expression_list_ending_at(body, index - 1, body[index][1].to_i, normalize_arrays, key_metadata: key_metadata)
             return nil unless expression
 
             values = expression[0]
             pairs = values.each_slice(2).map { |key, value| "#{key} => #{value}" }
-            pairs.sort! if unique_literal_hash_keys?(key_instructions, values)
+            pairs.sort! if unique_literal_hash_keys?(key_metadata)
             ["{#{pairs.join(", ")}}", expression[1]]
           end
           private_class_method :render_new_hash_expression
 
           # Dynamic or repeated keys can alias. Preserve their assignment order.
-          def self.unique_literal_hash_keys?(instructions, values)
-            return true if instructions.length < 2
+          def self.unique_literal_hash_keys?(metadata)
+            return true if metadata.length < 4
 
             seen = {}
-            instructions.each_with_index do |instruction, index|
+            index = 0
+            while index < metadata.length
+              instruction = metadata[index]
               key = case instruction[0]
               when :putobject, :putstring, :putchilledstring, :dupstring, :dupchilledstring
                 instruction[1]
@@ -244,12 +246,23 @@ module Datadog
               else
                 return false
               end
-              rendered_key = values[(instructions.length - index - 1) * 2]
-              return false unless unique_primitive_hash_key?(key, rendered_key, seen)
+              return false unless unique_primitive_hash_key?(key, metadata[index + 1], seen)
+
+              index += 2
             end
             true
           end
           private_class_method :unique_literal_hash_keys?
+
+          def self.literal_hash_key_instruction?(instruction)
+            case instruction[0]
+            when :putobject, :putstring, :putchilledstring, :dupstring, :dupchilledstring
+              true
+            else
+              false
+            end
+          end
+          private_class_method :literal_hash_key_instruction?
 
           def self.unique_primitive_hash_key?(key, rendered_key, seen)
             return false unless key.instance_of?(NilClass) || key.instance_of?(TrueClass) || key.instance_of?(FalseClass) ||
@@ -366,21 +379,29 @@ module Datadog
           # Render `count` adjacent stack expressions ending at `index`.
           # Arguments appear on the stack left-to-right, but because we scan from
           # the end, each rendered value is written back into its original slot.
-          def self.render_expression_list_ending_at(body, index, count, normalize_arrays = false, key_instructions: nil)
+          def self.render_expression_list_ending_at(body, index, count, normalize_arrays = false, key_metadata: nil)
             return [EMPTY_ARGUMENTS, index] if count <= 0
 
             arguments = Array.new(count)
             argument_index = count - 1
 
             while argument_index >= 0
-              if key_instructions && argument_index.even?
+              key_instruction = nil
+              if key_metadata && argument_index.even?
                 key_index = previous_instruction_index(body, index)
-                key_instructions << body[key_index] if key_index
+                key_instruction = body[key_index] if key_index
               end
-              expression = render_expression_ending_at(body, index, normalize_arrays)
+              untrimmed_key = key_instruction && literal_hash_key_instruction?(key_instruction)
+              expression = render_expression_ending_at(body, index, normalize_arrays, !untrimmed_key)
               return nil unless expression
 
-              arguments[argument_index] = (expression[0] == SELF_VALUE) ? "self" : expression[0]
+              value = (expression[0] == SELF_VALUE) ? "self" : expression[0]
+              if key_instruction
+                # Keep full key text for uniqueness before shortening its display.
+                key_metadata << key_instruction << value
+                value = trim(value, MAX_RENDERED_VALUE_LENGTH) if untrimmed_key
+              end
+              arguments[argument_index] = value
               index = expression[1]
               argument_index -= 1
             end
@@ -485,7 +506,7 @@ module Datadog
           # Literal operands are embedded in bytecode and safe to read. For any
           # object-like value, use the class name instead of `inspect` so memory
           # addresses cannot leak into test identities.
-          def self.render_literal(value)
+          def self.render_literal(value, truncate = true)
             rendered_value =
               case value
               when nil
@@ -510,7 +531,7 @@ module Datadog
                 value.class.name || "value"
               end
 
-            trim(rendered_value, MAX_RENDERED_VALUE_LENGTH)
+            truncate ? trim(rendered_value, MAX_RENDERED_VALUE_LENGTH) : rendered_value
           end
           private_class_method :render_literal
 
@@ -530,9 +551,9 @@ module Datadog
             seen = {}
             unique_keys = true
             pairs = value.map do |key, entry|
-              rendered_key = render_literal(key)
+              rendered_key = render_literal(key, false)
               unique_keys &&= unique_primitive_hash_key?(key, rendered_key, seen)
-              "#{rendered_key} => #{render_literal(entry)}"
+              "#{trim(rendered_key, MAX_RENDERED_VALUE_LENGTH)} => #{render_literal(entry)}"
             end
             pairs.sort! if unique_keys
 
