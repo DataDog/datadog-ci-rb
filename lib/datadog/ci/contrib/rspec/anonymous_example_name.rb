@@ -9,6 +9,9 @@ module Datadog
 
           SELF_VALUE = :__datadog_rspec_self__
           EMPTY_ARGUMENTS = [].freeze
+          # Fixed positional calls use FCALL, VCALL, and ARGS_SIMPLE flags.
+          # Ruby 3.2 also uses bit 5 for inline blocks.
+          SIMPLE_CALL_FLAGS = (1 << 2) | (1 << 3) | (1 << 4) | (RUBY_VERSION.start_with?("3.2.") ? (1 << 5) : 0)
           MINIMUM_RUBY_VERSION = Gem::Version.new("3.2")
 
           EXPECTATION_METHODS = {
@@ -104,7 +107,7 @@ module Datadog
             return nil unless expectation_call_index
 
             call_data = body[expectation_call_index][1]
-            return nil if call_data[:kw_arg]
+            return nil unless simple_call?(call_data)
             return nil unless call_data[:orig_argc].to_i == 1
 
             matcher_expression = render_expression_ending_at(body, expectation_call_index - 1)
@@ -202,7 +205,7 @@ module Datadog
             expression = render_expression_list_ending_at(body, index - 1, body[index][1].to_i)
             return nil unless expression
 
-            [render_array_literal(expression[0]), expression[1]]
+            ["[#{expression[0].join(", ")}]", expression[1]]
           end
           private_class_method :render_new_array_expression
 
@@ -243,7 +246,7 @@ module Datadog
               if entry.is_a?(Array) && entry[0] == :opt_new
                 call_data = entry[1]
                 # Stop at the outer constructor. Its arguments can contain another `opt_new`.
-                return nil unless call_data.is_a?(Hash) && call_data[:mid] == :new && call_data[:orig_argc].to_i.zero?
+                return nil unless call_data.is_a?(Hash) && simple_call?(call_data) && call_data[:mid] == :new && call_data[:orig_argc].to_i.zero?
 
                 receiver_index = previous_instruction_index(body, index - 1)
                 return nil unless receiver_index
@@ -282,8 +285,7 @@ module Datadog
           def self.render_send_expression(body, index, instruction)
             call_data = instruction[1]
             return nil unless call_data.is_a?(Hash)
-            # Keyword values occupy extra stack entries that this reader cannot render.
-            return nil if call_data[:kw_arg]
+            return nil unless simple_call?(call_data)
 
             arguments_expression = render_expression_list_ending_at(body, index - 1, call_data[:orig_argc].to_i)
             return nil unless arguments_expression
@@ -313,6 +315,12 @@ module Datadog
           end
           private_class_method :render_send_expression
 
+          # Splats and passed blocks have stack operands that this reader cannot render.
+          def self.simple_call?(call_data)
+            !call_data[:kw_arg] && (call_data[:flag].to_i & ~SIMPLE_CALL_FLAGS).zero?
+          end
+          private_class_method :simple_call?
+
           # Render `count` adjacent stack expressions ending at `index`.
           # Arguments appear on the stack left-to-right, but because we scan from
           # the end, each rendered value is written back into its original slot.
@@ -326,7 +334,7 @@ module Datadog
               expression = render_expression_ending_at(body, index)
               return nil unless expression
 
-              arguments[argument_index] = expression[0]
+              arguments[argument_index] = (expression[0] == SELF_VALUE) ? "self" : expression[0]
               index = expression[1]
               argument_index -= 1
             end
