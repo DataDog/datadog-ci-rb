@@ -1377,7 +1377,7 @@
   },
   {
     "source": "should eq([self])",
-    "name": "is expected to eq [self]"
+    "name": "is expected to eq [\"self\"]"
   },
   {
     "source": "should eq({self => self})",
@@ -1389,15 +1389,15 @@
   },
   {
     "source": "should eq([f(0), \"text\"])",
-    "name": "is expected to eq [f 0, \"text\"]"
+    "name": "is expected to eq [\"f 0\", \"\\\"text\\\"\"]"
   },
   {
     "source": "should eq([1, f(0)])",
-    "name": "is expected to eq [1, f 0]"
+    "name": "is expected to eq [\"1\", \"f 0\"]"
   },
   {
     "source": "should eq([Object.new, \"text\"])",
-    "name": "is expected to eq [Object, \"text\"]"
+    "name": "is expected to eq [\"Object\", \"\\\"text\\\"\"]"
   },
   {
     "source": "should_not eq(self)",
@@ -1405,7 +1405,7 @@
   },
   {
     "source": "should_not eq([self])",
-    "name": "is expected not to eq [self]"
+    "name": "is expected not to eq [\"self\"]"
   },
   {
     "source": "should_not eq({self => self})",
@@ -1417,15 +1417,15 @@
   },
   {
     "source": "should_not eq([f(0), \"text\"])",
-    "name": "is expected not to eq [f 0, \"text\"]"
+    "name": "is expected not to eq [\"f 0\", \"\\\"text\\\"\"]"
   },
   {
     "source": "should_not eq([1, f(0)])",
-    "name": "is expected not to eq [1, f 0]"
+    "name": "is expected not to eq [\"1\", \"f 0\"]"
   },
   {
     "source": "should_not eq([Object.new, \"text\"])",
-    "name": "is expected not to eq [Object, \"text\"]"
+    "name": "is expected not to eq [\"Object\", \"\\\"text\\\"\"]"
   },
   {
     "source": "is_expected.to eq(self)",
@@ -1433,7 +1433,7 @@
   },
   {
     "source": "is_expected.to eq([self])",
-    "name": "is expected to eq [self]"
+    "name": "is expected to eq [\"self\"]"
   },
   {
     "source": "is_expected.to eq({self => self})",
@@ -1445,15 +1445,15 @@
   },
   {
     "source": "is_expected.to eq([f(0), \"text\"])",
-    "name": "is expected to eq [f 0, \"text\"]"
+    "name": "is expected to eq [\"f 0\", \"\\\"text\\\"\"]"
   },
   {
     "source": "is_expected.to eq([1, f(0)])",
-    "name": "is expected to eq [1, f 0]"
+    "name": "is expected to eq [\"1\", \"f 0\"]"
   },
   {
     "source": "is_expected.to eq([Object.new, \"text\"])",
-    "name": "is expected to eq [Object, \"text\"]"
+    "name": "is expected to eq [\"Object\", \"\\\"text\\\"\"]"
   },
   {
     "source": "expect(subject).to eq(self)",
@@ -1461,7 +1461,7 @@
   },
   {
     "source": "expect(subject).to eq([self])",
-    "name": "is expected to eq [self]"
+    "name": "is expected to eq [\"self\"]"
   },
   {
     "source": "expect(subject).to eq({self => self})",
@@ -1473,15 +1473,15 @@
   },
   {
     "source": "expect(subject).to eq([f(0), \"text\"])",
-    "name": "is expected to eq [f 0, \"text\"]"
+    "name": "is expected to eq [\"f 0\", \"\\\"text\\\"\"]"
   },
   {
     "source": "expect(subject).to eq([1, f(0)])",
-    "name": "is expected to eq [1, f 0]"
+    "name": "is expected to eq [\"1\", \"f 0\"]"
   },
   {
     "source": "expect(subject).to eq([Object.new, \"text\"])",
-    "name": "is expected to eq [Object, \"text\"]"
+    "name": "is expected to eq [\"Object\", \"\\\"text\\\"\"]"
   },
   {
     "source": "should eq(0)",
@@ -1493,11 +1493,12 @@
   },
   {
     "source": "should eq([nil, {\"y\" => \"beta\", \"a\" => \"x\"}])",
-    "name": "is expected to eq [nil, {\"a\" => \"x\", \"y\" => \"beta\"}]"
+    "name": "is expected to eq [\"nil\", \"{\\\"a\\\" => \\\"x\\\", \\\"y\\\" => \\\"beta\\\"}\"]"
   },
   {
     "source": "should eq({\"a\" => [false], \"z\" => [\"z\"], \"b\" => {\"a\" => 0}})",
-    "name": "is expected to eq {\"a\" => [false], \"b\" => {\"a\" => 0}, \"z\" => [\"z\"]}"
+    "name": "is expected to eq {\"a\" => [false], \"b\" => {\"a\" => 0}, \"z\" => [\"\\\"z\\\"\"]}",
+    "frozen_name": "is expected to eq {\"a\" => [false], \"b\" => {\"a\" => 0}, \"z\" => [\"z\"]}"
   },
   {
     "source": "should eq({\"z\" => [0], \"b\" => -1, \"y\" => 1})",
@@ -1505,11 +1506,12 @@
   },
   {
     "source": "should eq({\"z\" => [1, true, \"z\"], \"a\" => [7, \"z\"], \"y\" => \"x\"})",
-    "name": "is expected to eq {\"a\" => [7, \"z\"], \"y\" => \"x\", \"z\" => [1, true, \"z\"]}"
+    "name": "is expected to eq {\"a\" => [\"7\", \"\\\"z\\\"\"], \"y\" => \"x\", \"z\" => [\"1\", \"true\", \"\\\"z\\\"\"]}",
+    "frozen_name": "is expected to eq {\"a\" => [7, \"z\"], \"y\" => \"x\", \"z\" => [1, true, \"z\"]}"
   },
   {
     "source": "should eq([{\"a\" => \"z\", \"z\" => true, \"y\" => 0}])",
-    "name": "is expected to eq [{\"a\" => \"z\", \"y\" => 0, \"z\" => true}]"
+    "name": "is expected to eq [\"{\\\"a\\\" => \\\"z\\\", \\\"y\\\" => 0, \\\"z\\\" => true}\"]"
   },
   {
     "source": "should eq({\"b\" => \"alpha\", \"z\" => \"x\", \"y\" => 0})",
@@ -1521,35 +1523,41 @@
   },
   {
     "source": "should eq({\"a\" => [\"alpha\", 1], \"y\" => 7, \"b\" => false})",
-    "name": "is expected to eq {\"a\" => [\"alpha\", 1], \"b\" => false, \"y\" => 7}"
+    "name": "is expected to eq {\"a\" => [\"\\\"alpha\\\"\", \"1\"], \"b\" => false, \"y\" => 7}",
+    "frozen_name": "is expected to eq {\"a\" => [\"alpha\", 1], \"b\" => false, \"y\" => 7}"
   },
   {
     "source": "should eq({\"y\" => [\"alpha\"], \"a\" => nil, \"z\" => [true]})",
-    "name": "is expected to eq {\"a\" => nil, \"y\" => [\"alpha\"], \"z\" => [true]}"
+    "name": "is expected to eq {\"a\" => nil, \"y\" => [\"\\\"alpha\\\"\"], \"z\" => [true]}",
+    "frozen_name": "is expected to eq {\"a\" => nil, \"y\" => [\"alpha\"], \"z\" => [true]}"
   },
   {
     "source": "should eq({\"z\" => {\"a\" => false}, \"b\" => 7, \"y\" => [\"alpha\"]})",
-    "name": "is expected to eq {\"b\" => 7, \"y\" => [\"alpha\"], \"z\" => {\"a\" => false}}"
+    "name": "is expected to eq {\"b\" => 7, \"y\" => [\"\\\"alpha\\\"\"], \"z\" => {\"a\" => false}}",
+    "frozen_name": "is expected to eq {\"b\" => 7, \"y\" => [\"alpha\"], \"z\" => {\"a\" => false}}"
   },
   {
     "source": "should eq([{\"b\" => \"alpha\", \"a\" => \"z\", \"y\" => false}, -1])",
-    "name": "is expected to eq [{\"a\" => \"z\", \"b\" => \"alpha\", \"y\" => false}, -1]"
+    "name": "is expected to eq [\"{\\\"a\\\" => \\\"z\\\", \\\"b\\\" => \\\"alpha\\\", \\\"y\\\" => false}\", \"-1\"]"
   },
   {
     "source": "should eq({\"y\" => [\"x\", \"z\"], \"a\" => {\"a\" => \"alpha\"}})",
-    "name": "is expected to eq {\"a\" => {\"a\" => \"alpha\"}, \"y\" => [\"x\", \"z\"]}"
+    "name": "is expected to eq {\"a\" => {\"a\" => \"alpha\"}, \"y\" => [\"\\\"x\\\"\", \"\\\"z\\\"\"]}",
+    "frozen_name": "is expected to eq {\"a\" => {\"a\" => \"alpha\"}, \"y\" => [\"x\", \"z\"]}"
   },
   {
     "source": "should eq({\"z\" => {\"y\" => false}, \"b\" => 0, \"a\" => [\"z\"]})",
-    "name": "is expected to eq {\"a\" => [\"z\"], \"b\" => 0, \"z\" => {\"y\" => false}}"
+    "name": "is expected to eq {\"a\" => [\"\\\"z\\\"\"], \"b\" => 0, \"z\" => {\"y\" => false}}",
+    "frozen_name": "is expected to eq {\"a\" => [\"z\"], \"b\" => 0, \"z\" => {\"y\" => false}}"
   },
   {
     "source": "should eq({\"b\" => [\"z\"], \"z\" => {\"z\" => false}, \"a\" => 1})",
-    "name": "is expected to eq {\"a\" => 1, \"b\" => [\"z\"], \"z\" => {\"z\" => false}}"
+    "name": "is expected to eq {\"a\" => 1, \"b\" => [\"\\\"z\\\"\"], \"z\" => {\"z\" => false}}",
+    "frozen_name": "is expected to eq {\"a\" => 1, \"b\" => [\"z\"], \"z\" => {\"z\" => false}}"
   },
   {
     "source": "should eq([{\"a\" => 1, \"y\" => 7}, {\"y\" => \"alpha\", \"b\" => 0}])",
-    "name": "is expected to eq [{\"a\" => 1, \"y\" => 7}, {\"b\" => 0, \"y\" => \"alpha\"}]"
+    "name": "is expected to eq [\"{\\\"a\\\" => 1, \\\"y\\\" => 7}\", \"{\\\"b\\\" => 0, \\\"y\\\" => \\\"alpha\\\"}\"]"
   },
   {
     "source": "should eq({\"y\" => \"alpha\", \"b\" => true})",
@@ -1561,19 +1569,22 @@
   },
   {
     "source": "should eq([{\"y\" => \"z\", \"b\" => false, \"a\" => 7}])",
-    "name": "is expected to eq [{\"a\" => 7, \"b\" => false, \"y\" => \"z\"}]"
+    "name": "is expected to eq [\"{\\\"a\\\" => 7, \\\"b\\\" => false, \\\"y\\\" => \\\"z\\\"}\"]"
   },
   {
     "source": "should eq({\"y\" => [true, false, nil], \"b\" => [1, \"x\", 0]})",
-    "name": "is expected to eq {\"b\" => [1, \"x\", 0], \"y\" => [true, false, nil]}"
+    "name": "is expected to eq {\"b\" => [\"1\", \"\\\"x\\\"\", \"0\"], \"y\" => [true, false, nil]}",
+    "frozen_name": "is expected to eq {\"b\" => [1, \"x\", 0], \"y\" => [true, false, nil]}"
   },
   {
     "source": "should eq({\"z\" => [false, \"z\", \"beta\"], \"a\" => -1})",
-    "name": "is expected to eq {\"a\" => -1, \"z\" => [false, \"z\", \"beta\"]}"
+    "name": "is expected to eq {\"a\" => -1, \"z\" => [\"false\", \"\\\"z\\\"\", \"\\\"beta\\\"\"]}",
+    "frozen_name": "is expected to eq {\"a\" => -1, \"z\" => [false, \"z\", \"beta\"]}"
   },
   {
     "source": "should eq({\"b\" => [\"beta\", \"beta\", \"z\"], \"a\" => {\"y\" => 7}})",
-    "name": "is expected to eq {\"a\" => {\"y\" => 7}, \"b\" => [\"beta\", \"beta\", \"z\"]}"
+    "name": "is expected to eq {\"a\" => {\"y\" => 7}, \"b\" => [\"\\\"beta\\\"\", \"\\\"beta\\\"\", \"\\\"z\\\"\"]}",
+    "frozen_name": "is expected to eq {\"a\" => {\"y\" => 7}, \"b\" => [\"beta\", \"beta\", \"z\"]}"
   },
   {
     "source": "should eq({\"y\" => \"x\", \"b\" => false})",
@@ -1585,7 +1596,8 @@
   },
   {
     "source": "should eq({\"z\" => [1, \"z\"], \"a\" => [\"z\", 0], \"b\" => [0, nil, nil]})",
-    "name": "is expected to eq {\"a\" => [\"z\", 0], \"b\" => [0, nil, nil], \"z\" => [1, \"z\"]}"
+    "name": "is expected to eq {\"a\" => [\"\\\"z\\\"\", \"0\"], \"b\" => [0, nil, nil], \"z\" => [\"1\", \"\\\"z\\\"\"]}",
+    "frozen_name": "is expected to eq {\"a\" => [\"z\", 0], \"b\" => [0, nil, nil], \"z\" => [1, \"z\"]}"
   },
   {
     "source": "should eq({\"z\" => {\"b\" => false}, \"y\" => -1, \"b\" => {\"y\" => false}})",
@@ -1593,7 +1605,7 @@
   },
   {
     "source": "should eq([{\"y\" => \"alpha\", \"z\" => 0, \"b\" => \"beta\"}])",
-    "name": "is expected to eq [{\"b\" => \"beta\", \"y\" => \"alpha\", \"z\" => 0}]"
+    "name": "is expected to eq [\"{\\\"b\\\" => \\\"beta\\\", \\\"y\\\" => \\\"alpha\\\", \\\"z\\\" => 0}\"]"
   },
   {
     "source": "should eq({\"b\" => {\"b\" => \"alpha\", \"a\" => nil}})",
@@ -1605,15 +1617,17 @@
   },
   {
     "source": "should eq({\"z\" => [0, \"beta\"], \"a\" => {\"z\" => \"z\"}, \"y\" => \"z\"})",
-    "name": "is expected to eq {\"a\" => {\"z\" => \"z\"}, \"y\" => \"z\", \"z\" => [0, \"beta\"]}"
+    "name": "is expected to eq {\"a\" => {\"z\" => \"z\"}, \"y\" => \"z\", \"z\" => [\"0\", \"\\\"beta\\\"\"]}",
+    "frozen_name": "is expected to eq {\"a\" => {\"z\" => \"z\"}, \"y\" => \"z\", \"z\" => [0, \"beta\"]}"
   },
   {
     "source": "should eq([[false, false, 7], {\"z\" => \"z\", \"b\" => true, \"a\" => 1}])",
-    "name": "is expected to eq [[false, false, 7], {\"a\" => 1, \"b\" => true, \"z\" => \"z\"}]"
+    "name": "is expected to eq [\"[false, false, 7]\", \"{\\\"a\\\" => 1, \\\"b\\\" => true, \\\"z\\\" => \\\"z\\\"}\"]"
   },
   {
     "source": "should eq({\"a\" => [true, 7], \"y\" => \"x\", \"b\" => [-1, \"z\", nil]})",
-    "name": "is expected to eq {\"a\" => [true, 7], \"b\" => [-1, \"z\", nil], \"y\" => \"x\"}"
+    "name": "is expected to eq {\"a\" => [true, 7], \"b\" => [\"-1\", \"\\\"z\\\"\", \"nil\"], \"y\" => \"x\"}",
+    "frozen_name": "is expected to eq {\"a\" => [true, 7], \"b\" => [-1, \"z\", nil], \"y\" => \"x\"}"
   },
   {
     "source": "should eq({\"y\" => \"x\", \"b\" => \"beta\"})",

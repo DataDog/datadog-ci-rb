@@ -49,51 +49,63 @@
   },
   {
     "source": "expect(subject).to eq([\"text\"])",
-    "name": "is expected to eq [\"text\"]"
+    "name": "is expected to eq [\"\\\"text\\\"\"]",
+    "frozen_name": "is expected to eq [\"text\"]"
   },
   {
     "source": "expect(subject).to include([\"text\"])",
-    "name": "is expected to include [\"text\"]"
+    "name": "is expected to include [\"\\\"text\\\"\"]",
+    "frozen_name": "is expected to include [\"text\"]"
   },
   {
     "source": "expect(subject).to contain_exactly([\"text\"])",
-    "name": "is expected to contain exactly [\"text\"]"
+    "name": "is expected to contain exactly [\"\\\"text\\\"\"]",
+    "frozen_name": "is expected to contain exactly [\"text\"]"
   },
   {
     "source": "expect(subject).not_to eq([\"text\"])",
-    "name": "is expected not to eq [\"text\"]"
+    "name": "is expected not to eq [\"\\\"text\\\"\"]",
+    "frozen_name": "is expected not to eq [\"text\"]"
   },
   {
     "source": "expect(subject).not_to include([\"text\"])",
-    "name": "is expected not to include [\"text\"]"
+    "name": "is expected not to include [\"\\\"text\\\"\"]",
+    "frozen_name": "is expected not to include [\"text\"]"
   },
   {
     "source": "expect(subject).not_to contain_exactly([\"text\"])",
-    "name": "is expected not to contain exactly [\"text\"]"
+    "name": "is expected not to contain exactly [\"\\\"text\\\"\"]",
+    "frozen_name": "is expected not to contain exactly [\"text\"]"
   },
   {
     "source": "is_expected.to eq([\"text\"])",
-    "name": "is expected to eq [\"text\"]"
+    "name": "is expected to eq [\"\\\"text\\\"\"]",
+    "frozen_name": "is expected to eq [\"text\"]"
   },
   {
     "source": "is_expected.to include([\"text\"])",
-    "name": "is expected to include [\"text\"]"
+    "name": "is expected to include [\"\\\"text\\\"\"]",
+    "frozen_name": "is expected to include [\"text\"]"
   },
   {
     "source": "is_expected.to contain_exactly([\"text\"])",
-    "name": "is expected to contain exactly [\"text\"]"
+    "name": "is expected to contain exactly [\"\\\"text\\\"\"]",
+    "frozen_name": "is expected to contain exactly [\"text\"]"
   },
   {
     "source": "should eq([\"text\"])",
-    "name": "is expected to eq [\"text\"]"
+    "name": "is expected to eq [\"\\\"text\\\"\"]",
+    "frozen_name": "is expected to eq [\"text\"]"
   },
   {
     "source": "should include([\"text\"])",
-    "name": "is expected to include [\"text\"]"
+    "name": "is expected to include [\"\\\"text\\\"\"]",
+    "frozen_name": "is expected to include [\"text\"]"
   },
   {
     "source": "should contain_exactly([\"text\"])",
-    "name": "is expected to contain exactly [\"text\"]"
+    "name": "is expected to contain exactly [\"\\\"text\\\"\"]",
+    "frozen_name": "is expected to contain exactly [\"text\"]"
   },
   {
     "source": "expect(subject).to eq({x: \"text\"})",
@@ -249,7 +261,7 @@
   },
   {
     "source": "expect(subject).to eq([Object.new, \"text\", Object.new])",
-    "name": "is expected to eq [Object, \"text\", Object]"
+    "name": "is expected to eq [\"Object\", \"\\\"text\\\"\", \"Object\"]"
   },
   {
     "source": "expect(subject).to eq(String.new).and eq(\"text\")",
@@ -261,7 +273,7 @@
   },
   {
     "source": "expect(subject).to eq([String.new, \"text\", Object.new])",
-    "name": "is expected to eq [String, \"text\", Object]"
+    "name": "is expected to eq [\"String\", \"\\\"text\\\"\", \"Object\"]"
   },
   {
     "source": "expect(subject).to eq(Array.new).and eq(\"text\")",
@@ -273,7 +285,7 @@
   },
   {
     "source": "expect(subject).to eq([Array.new, \"text\", Object.new])",
-    "name": "is expected to eq [Array, \"text\", Object]"
+    "name": "is expected to eq [\"Array\", \"\\\"text\\\"\", \"Object\"]"
   },
   {
     "source": "expect(subject).to eq(Hash.new).and eq(\"text\")",
@@ -285,7 +297,7 @@
   },
   {
     "source": "expect(subject).to eq([Hash.new, \"text\", Object.new])",
-    "name": "is expected to eq [Hash, \"text\", Object]"
+    "name": "is expected to eq [\"Hash\", \"\\\"text\\\"\", \"Object\"]"
   },
   {
     "source": "expect(subject).to eq(Set.new).and eq(\"text\")",
@@ -297,7 +309,7 @@
   },
   {
     "source": "expect(subject).to eq([Set.new, \"text\", Object.new])",
-    "name": "is expected to eq [Set, \"text\", Object]"
+    "name": "is expected to eq [\"Set\", \"\\\"text\\\"\", \"Object\"]"
   },
   {
     "source": "expect(subject).to eq(::Object.new).and eq(\"text\")",
@@ -309,7 +321,7 @@
   },
   {
     "source": "expect(subject).to eq([::Object.new, \"text\", Object.new])",
-    "name": "is expected to eq [::Object.new, \"text\", Object]"
+    "name": "is expected to eq [\"::Object.new\", \"\\\"text\\\"\", \"Object\"]"
   },
   {
     "source": "expect(subject).to eq(A::B.new).and eq(\"text\")",
@@ -321,7 +333,7 @@
   },
   {
     "source": "expect(subject).to eq([A::B.new, \"text\", Object.new])",
-    "name": "is expected to eq [A::B, \"text\", Object]"
+    "name": "is expected to eq [\"A::B\", \"\\\"text\\\"\", \"Object\"]"
   },
   {
     "source": "expect(subject).to eq(A::B::C.new).and eq(\"text\")",
@@ -333,7 +345,7 @@
   },
   {
     "source": "expect(subject).to eq([A::B::C.new, \"text\", Object.new])",
-    "name": "is expected to eq [A::B::C, \"text\", Object]"
+    "name": "is expected to eq [\"A::B::C\", \"\\\"text\\\"\", \"Object\"]"
   },
   {
     "source": "expect(subject).to eq(klass.new).and eq(\"text\")",
@@ -345,7 +357,7 @@
   },
   {
     "source": "expect(subject).to eq([klass.new, \"text\", Object.new])",
-    "name": "is expected to eq [klass.new, \"text\", Object]"
+    "name": "is expected to eq [\"klass.new\", \"\\\"text\\\"\", \"Object\"]"
   },
   {
     "source": "expect(subject).to eq(factory.new).and eq(\"text\")",
@@ -357,7 +369,7 @@
   },
   {
     "source": "expect(subject).to eq([factory.new, \"text\", Object.new])",
-    "name": "is expected to eq [factory.new, \"text\", Object]"
+    "name": "is expected to eq [\"factory.new\", \"\\\"text\\\"\", \"Object\"]"
   },
   {
     "source": "expect(subject).to eq(factory(1).new).and eq(\"text\")",
@@ -369,7 +381,7 @@
   },
   {
     "source": "expect(subject).to eq([factory(1).new, \"text\", Object.new])",
-    "name": "is expected to eq [factory 1.new, \"text\", Object]"
+    "name": "is expected to eq [\"factory 1.new\", \"\\\"text\\\"\", \"Object\"]"
   },
   {
     "source": "expect(subject).to eq(Object.new.new).and eq(\"text\")",
@@ -381,7 +393,7 @@
   },
   {
     "source": "expect(subject).to eq([Object.new.new, \"text\", Object.new])",
-    "name": "is expected to eq [Object, \"text\", Object]"
+    "name": "is expected to eq [\"Object\", \"\\\"text\\\"\", \"Object\"]"
   },
   {
     "source": "expect(subject).to eq(Class.new.new).and eq(\"text\")",
@@ -393,7 +405,7 @@
   },
   {
     "source": "expect(subject).to eq([Class.new.new, \"text\", Object.new])",
-    "name": "is expected to eq [Class, \"text\", Object]"
+    "name": "is expected to eq [\"Class\", \"\\\"text\\\"\", \"Object\"]"
   },
   {
     "source": "expect(subject).to eq(Object.new.to_s).and eq(\"text\")",
@@ -405,7 +417,7 @@
   },
   {
     "source": "expect(subject).to eq([Object.new.to_s, \"text\", Object.new])",
-    "name": "is expected to eq [Object.to_s, \"text\", Object]"
+    "name": "is expected to eq [\"Object.to_s\", \"\\\"text\\\"\", \"Object\"]"
   },
   {
     "source": "expect(subject).to eq(Object.new.freeze).and eq(\"text\")",
@@ -417,7 +429,7 @@
   },
   {
     "source": "expect(subject).to eq([Object.new.freeze, \"text\", Object.new])",
-    "name": "is expected to eq [Object.freeze, \"text\", Object]"
+    "name": "is expected to eq [\"Object.freeze\", \"\\\"text\\\"\", \"Object\"]"
   },
   {
     "source": "expect(subject).to eq(Object.new.class.new).and eq(\"text\")",
@@ -429,7 +441,7 @@
   },
   {
     "source": "expect(subject).to eq([Object.new.class.new, \"text\", Object.new])",
-    "name": "is expected to eq [Object.class.new, \"text\", Object]"
+    "name": "is expected to eq [\"Object.class.new\", \"\\\"text\\\"\", \"Object\"]"
   },
   {
     "source": "expect(subject).to eq(Object.new.tap { raise \"executed\" }).and eq(\"text\")",
@@ -441,7 +453,7 @@
   },
   {
     "source": "expect(subject).to eq([Object.new.tap { raise \"executed\" }, \"text\", Object.new])",
-    "name": "is expected to eq [Object.tap, \"text\", Object]"
+    "name": "is expected to eq [\"Object.tap\", \"\\\"text\\\"\", \"Object\"]"
   },
   {
     "source": "expect(subject).to eq(Object.new { raise \"executed\" }).and eq(\"text\")",
@@ -453,7 +465,7 @@
   },
   {
     "source": "expect(subject).to eq([Object.new { raise \"executed\" }, \"text\", Object.new])",
-    "name": "is expected to eq [Object, \"text\", Object]"
+    "name": "is expected to eq [\"Object\", \"\\\"text\\\"\", \"Object\"]"
   },
   {
     "source": "expect(subject).to eq(Object.new()).and eq(\"text\")",
@@ -465,7 +477,7 @@
   },
   {
     "source": "expect(subject).to eq([Object.new(), \"text\", Object.new])",
-    "name": "is expected to eq [Object, \"text\", Object]"
+    "name": "is expected to eq [\"Object\", \"\\\"text\\\"\", \"Object\"]"
   },
   {
     "source": "expect(subject).to eq(local).and eq(\"text\")",
@@ -477,7 +489,7 @@
   },
   {
     "source": "expect(subject).to eq([local, \"text\", Object.new])",
-    "name": "is expected to eq [local, \"text\", Object]"
+    "name": "is expected to eq [\"local\", \"\\\"text\\\"\", \"Object\"]"
   },
   {
     "source": "expect(subject).to eq(nil).and eq(\"text\")",
@@ -489,7 +501,7 @@
   },
   {
     "source": "expect(subject).to eq([nil, \"text\", Object.new])",
-    "name": "is expected to eq [nil, \"text\", Object]"
+    "name": "is expected to eq [\"nil\", \"\\\"text\\\"\", \"Object\"]"
   },
   {
     "source": "expect(subject).to eq(true).and eq(\"text\")",
@@ -501,7 +513,7 @@
   },
   {
     "source": "expect(subject).to eq([true, \"text\", Object.new])",
-    "name": "is expected to eq [true, \"text\", Object]"
+    "name": "is expected to eq [\"true\", \"\\\"text\\\"\", \"Object\"]"
   },
   {
     "source": "expect(subject).to eq(false).and eq(\"text\")",
@@ -513,7 +525,7 @@
   },
   {
     "source": "expect(subject).to eq([false, \"text\", Object.new])",
-    "name": "is expected to eq [false, \"text\", Object]"
+    "name": "is expected to eq [\"false\", \"\\\"text\\\"\", \"Object\"]"
   },
   {
     "source": "expect(subject).to eq(1).and eq(\"text\")",
@@ -525,7 +537,7 @@
   },
   {
     "source": "expect(subject).to eq([1, \"text\", Object.new])",
-    "name": "is expected to eq [1, \"text\", Object]"
+    "name": "is expected to eq [\"1\", \"\\\"text\\\"\", \"Object\"]"
   },
   {
     "source": "expect(subject).to eq(-1).and eq(\"text\")",
@@ -537,7 +549,7 @@
   },
   {
     "source": "expect(subject).to eq([-1, \"text\", Object.new])",
-    "name": "is expected to eq [-1, \"text\", Object]"
+    "name": "is expected to eq [\"-1\", \"\\\"text\\\"\", \"Object\"]"
   },
   {
     "source": "expect(subject).to eq(1.5).and eq(\"text\")",
@@ -549,7 +561,7 @@
   },
   {
     "source": "expect(subject).to eq([1.5, \"text\", Object.new])",
-    "name": "is expected to eq [1.5, \"text\", Object]"
+    "name": "is expected to eq [\"1.5\", \"\\\"text\\\"\", \"Object\"]"
   },
   {
     "source": "expect(subject).to eq(:symbol).and eq(\"text\")",
@@ -561,7 +573,7 @@
   },
   {
     "source": "expect(subject).to eq([:symbol, \"text\", Object.new])",
-    "name": "is expected to eq [:symbol, \"text\", Object]"
+    "name": "is expected to eq [\":symbol\", \"\\\"text\\\"\", \"Object\"]"
   },
   {
     "source": "expect(subject).to eq(\"text\").and eq(Object.new)",
@@ -573,7 +585,7 @@
   },
   {
     "source": "expect(subject).to eq([\"text\", Object.new, Object.new])",
-    "name": "is expected to eq [\"text\", Object, Object]"
+    "name": "is expected to eq [\"\\\"text\\\"\", \"Object\", \"Object\"]"
   },
   {
     "source": "expect(subject).to eq(\"text\").and eq(String.new)",
@@ -585,7 +597,7 @@
   },
   {
     "source": "expect(subject).to eq([\"text\", String.new, Object.new])",
-    "name": "is expected to eq [\"text\", String, Object]"
+    "name": "is expected to eq [\"\\\"text\\\"\", \"String\", \"Object\"]"
   },
   {
     "source": "expect(subject).to eq(\"text\").and eq(Array.new)",
@@ -597,7 +609,7 @@
   },
   {
     "source": "expect(subject).to eq([\"text\", Array.new, Object.new])",
-    "name": "is expected to eq [\"text\", Array, Object]"
+    "name": "is expected to eq [\"\\\"text\\\"\", \"Array\", \"Object\"]"
   },
   {
     "source": "expect(subject).to eq(\"text\").and eq(Hash.new)",
@@ -609,7 +621,7 @@
   },
   {
     "source": "expect(subject).to eq([\"text\", Hash.new, Object.new])",
-    "name": "is expected to eq [\"text\", Hash, Object]"
+    "name": "is expected to eq [\"\\\"text\\\"\", \"Hash\", \"Object\"]"
   },
   {
     "source": "expect(subject).to eq(\"text\").and eq(Set.new)",
@@ -621,7 +633,7 @@
   },
   {
     "source": "expect(subject).to eq([\"text\", Set.new, Object.new])",
-    "name": "is expected to eq [\"text\", Set, Object]"
+    "name": "is expected to eq [\"\\\"text\\\"\", \"Set\", \"Object\"]"
   },
   {
     "source": "expect(subject).to eq(\"text\").and eq(::Object.new)",
@@ -633,7 +645,7 @@
   },
   {
     "source": "expect(subject).to eq([\"text\", ::Object.new, Object.new])",
-    "name": "is expected to eq [\"text\", ::Object.new, Object]"
+    "name": "is expected to eq [\"\\\"text\\\"\", \"::Object.new\", \"Object\"]"
   },
   {
     "source": "expect(subject).to eq(\"text\").and eq(A::B.new)",
@@ -645,7 +657,7 @@
   },
   {
     "source": "expect(subject).to eq([\"text\", A::B.new, Object.new])",
-    "name": "is expected to eq [\"text\", A::B, Object]"
+    "name": "is expected to eq [\"\\\"text\\\"\", \"A::B\", \"Object\"]"
   },
   {
     "source": "expect(subject).to eq(\"text\").and eq(A::B::C.new)",
@@ -657,7 +669,7 @@
   },
   {
     "source": "expect(subject).to eq([\"text\", A::B::C.new, Object.new])",
-    "name": "is expected to eq [\"text\", A::B::C, Object]"
+    "name": "is expected to eq [\"\\\"text\\\"\", \"A::B::C\", \"Object\"]"
   },
   {
     "source": "expect(subject).to eq(\"text\").and eq(klass.new)",
@@ -669,7 +681,7 @@
   },
   {
     "source": "expect(subject).to eq([\"text\", klass.new, Object.new])",
-    "name": "is expected to eq [\"text\", klass.new, Object]"
+    "name": "is expected to eq [\"\\\"text\\\"\", \"klass.new\", \"Object\"]"
   },
   {
     "source": "expect(subject).to eq(\"text\").and eq(factory.new)",
@@ -681,7 +693,7 @@
   },
   {
     "source": "expect(subject).to eq([\"text\", factory.new, Object.new])",
-    "name": "is expected to eq [\"text\", factory.new, Object]"
+    "name": "is expected to eq [\"\\\"text\\\"\", \"factory.new\", \"Object\"]"
   },
   {
     "source": "expect(subject).to eq(\"text\").and eq(factory(1).new)",
@@ -693,7 +705,7 @@
   },
   {
     "source": "expect(subject).to eq([\"text\", factory(1).new, Object.new])",
-    "name": "is expected to eq [\"text\", factory 1.new, Object]"
+    "name": "is expected to eq [\"\\\"text\\\"\", \"factory 1.new\", \"Object\"]"
   },
   {
     "source": "expect(subject).to eq(\"text\").and eq(Object.new.new)",
@@ -705,7 +717,7 @@
   },
   {
     "source": "expect(subject).to eq([\"text\", Object.new.new, Object.new])",
-    "name": "is expected to eq [\"text\", Object, Object]"
+    "name": "is expected to eq [\"\\\"text\\\"\", \"Object\", \"Object\"]"
   },
   {
     "source": "expect(subject).to eq(\"text\").and eq(Class.new.new)",
@@ -717,7 +729,7 @@
   },
   {
     "source": "expect(subject).to eq([\"text\", Class.new.new, Object.new])",
-    "name": "is expected to eq [\"text\", Class, Object]"
+    "name": "is expected to eq [\"\\\"text\\\"\", \"Class\", \"Object\"]"
   },
   {
     "source": "expect(subject).to eq(\"text\").and eq(Object.new.to_s)",
@@ -729,7 +741,7 @@
   },
   {
     "source": "expect(subject).to eq([\"text\", Object.new.to_s, Object.new])",
-    "name": "is expected to eq [\"text\", Object.to_s, Object]"
+    "name": "is expected to eq [\"\\\"text\\\"\", \"Object.to_s\", \"Object\"]"
   },
   {
     "source": "expect(subject).to eq(\"text\").and eq(Object.new.freeze)",
@@ -741,7 +753,7 @@
   },
   {
     "source": "expect(subject).to eq([\"text\", Object.new.freeze, Object.new])",
-    "name": "is expected to eq [\"text\", Object.freeze, Object]"
+    "name": "is expected to eq [\"\\\"text\\\"\", \"Object.freeze\", \"Object\"]"
   },
   {
     "source": "expect(subject).to eq(\"text\").and eq(Object.new.class.new)",
@@ -753,7 +765,7 @@
   },
   {
     "source": "expect(subject).to eq([\"text\", Object.new.class.new, Object.new])",
-    "name": "is expected to eq [\"text\", Object.class.new, Object]"
+    "name": "is expected to eq [\"\\\"text\\\"\", \"Object.class.new\", \"Object\"]"
   },
   {
     "source": "expect(subject).to eq(\"text\").and eq(Object.new.tap { raise \"executed\" })",
@@ -765,7 +777,7 @@
   },
   {
     "source": "expect(subject).to eq([\"text\", Object.new.tap { raise \"executed\" }, Object.new])",
-    "name": "is expected to eq [\"text\", Object.tap, Object]"
+    "name": "is expected to eq [\"\\\"text\\\"\", \"Object.tap\", \"Object\"]"
   },
   {
     "source": "expect(subject).to eq(\"text\").and eq(Object.new { raise \"executed\" })",
@@ -777,7 +789,7 @@
   },
   {
     "source": "expect(subject).to eq([\"text\", Object.new { raise \"executed\" }, Object.new])",
-    "name": "is expected to eq [\"text\", Object, Object]"
+    "name": "is expected to eq [\"\\\"text\\\"\", \"Object\", \"Object\"]"
   },
   {
     "source": "expect(subject).to eq(\"text\").and eq(Object.new())",
@@ -789,7 +801,7 @@
   },
   {
     "source": "expect(subject).to eq([\"text\", Object.new(), Object.new])",
-    "name": "is expected to eq [\"text\", Object, Object]"
+    "name": "is expected to eq [\"\\\"text\\\"\", \"Object\", \"Object\"]"
   },
   {
     "source": "expect(subject).to eq(\"text\").and eq(local)",
@@ -801,7 +813,7 @@
   },
   {
     "source": "expect(subject).to eq([\"text\", local, Object.new])",
-    "name": "is expected to eq [\"text\", local, Object]"
+    "name": "is expected to eq [\"\\\"text\\\"\", \"local\", \"Object\"]"
   },
   {
     "source": "expect(subject).to eq(\"text\").and eq(nil)",
@@ -813,7 +825,7 @@
   },
   {
     "source": "expect(subject).to eq([\"text\", nil, Object.new])",
-    "name": "is expected to eq [\"text\", nil, Object]"
+    "name": "is expected to eq [\"\\\"text\\\"\", \"nil\", \"Object\"]"
   },
   {
     "source": "expect(subject).to eq(\"text\").and eq(true)",
@@ -825,7 +837,7 @@
   },
   {
     "source": "expect(subject).to eq([\"text\", true, Object.new])",
-    "name": "is expected to eq [\"text\", true, Object]"
+    "name": "is expected to eq [\"\\\"text\\\"\", \"true\", \"Object\"]"
   },
   {
     "source": "expect(subject).to eq(\"text\").and eq(false)",
@@ -837,7 +849,7 @@
   },
   {
     "source": "expect(subject).to eq([\"text\", false, Object.new])",
-    "name": "is expected to eq [\"text\", false, Object]"
+    "name": "is expected to eq [\"\\\"text\\\"\", \"false\", \"Object\"]"
   },
   {
     "source": "expect(subject).to eq(\"text\").and eq(1)",
@@ -849,7 +861,7 @@
   },
   {
     "source": "expect(subject).to eq([\"text\", 1, Object.new])",
-    "name": "is expected to eq [\"text\", 1, Object]"
+    "name": "is expected to eq [\"\\\"text\\\"\", \"1\", \"Object\"]"
   },
   {
     "source": "expect(subject).to eq(\"text\").and eq(-1)",
@@ -861,7 +873,7 @@
   },
   {
     "source": "expect(subject).to eq([\"text\", -1, Object.new])",
-    "name": "is expected to eq [\"text\", -1, Object]"
+    "name": "is expected to eq [\"\\\"text\\\"\", \"-1\", \"Object\"]"
   },
   {
     "source": "expect(subject).to eq(\"text\").and eq(1.5)",
@@ -873,7 +885,7 @@
   },
   {
     "source": "expect(subject).to eq([\"text\", 1.5, Object.new])",
-    "name": "is expected to eq [\"text\", 1.5, Object]"
+    "name": "is expected to eq [\"\\\"text\\\"\", \"1.5\", \"Object\"]"
   },
   {
     "source": "expect(subject).to eq(\"text\").and eq(:symbol)",
@@ -885,7 +897,7 @@
   },
   {
     "source": "expect(subject).to eq([\"text\", :symbol, Object.new])",
-    "name": "is expected to eq [\"text\", :symbol, Object]"
+    "name": "is expected to eq [\"\\\"text\\\"\", \":symbol\", \"Object\"]"
   },
   {
     "source": "expect(subject).to eq(\"text\").and eq(\"text\")",
@@ -897,7 +909,7 @@
   },
   {
     "source": "expect(subject).to eq([\"text\", \"text\", Object.new])",
-    "name": "is expected to eq [\"text\", \"text\", Object]"
+    "name": "is expected to eq [\"\\\"text\\\"\", \"\\\"text\\\"\", \"Object\"]"
   },
   {
     "source": "expect(subject).to eq(\"text\").and eq(/x/i)",
@@ -909,7 +921,7 @@
   },
   {
     "source": "expect(subject).to eq([\"text\", /x/i, Object.new])",
-    "name": "is expected to eq [\"text\", /x/i, Object]"
+    "name": "is expected to eq [\"\\\"text\\\"\", \"/x/i\", \"Object\"]"
   },
   {
     "source": "expect(subject).to eq(\"text\").and eq([])",
@@ -921,7 +933,7 @@
   },
   {
     "source": "expect(subject).to eq([\"text\", [], Object.new])",
-    "name": "is expected to eq [\"text\", [], Object]"
+    "name": "is expected to eq [\"\\\"text\\\"\", \"[]\", \"Object\"]"
   },
   {
     "source": "expect(subject).to eq(\"text\").and eq({})",
@@ -933,7 +945,7 @@
   },
   {
     "source": "expect(subject).to eq([\"text\", {}, Object.new])",
-    "name": "is expected to eq [\"text\", {}, Object]"
+    "name": "is expected to eq [\"\\\"text\\\"\", \"{}\", \"Object\"]"
   },
   {
     "source": "expect(subject).to eq(/x/i).and eq(\"text\")",
@@ -945,7 +957,7 @@
   },
   {
     "source": "expect(subject).to eq([/x/i, \"text\", Object.new])",
-    "name": "is expected to eq [/x/i, \"text\", Object]"
+    "name": "is expected to eq [\"/x/i\", \"\\\"text\\\"\", \"Object\"]"
   },
   {
     "source": "expect(subject).to eq([]).and eq(\"text\")",
@@ -957,7 +969,7 @@
   },
   {
     "source": "expect(subject).to eq([[], \"text\", Object.new])",
-    "name": "is expected to eq [[], \"text\", Object]"
+    "name": "is expected to eq [\"[]\", \"\\\"text\\\"\", \"Object\"]"
   },
   {
     "source": "expect(subject).to eq({}).and eq(\"text\")",
@@ -969,7 +981,7 @@
   },
   {
     "source": "expect(subject).to eq([{}, \"text\", Object.new])",
-    "name": "is expected to eq [{}, \"text\", Object]"
+    "name": "is expected to eq [\"{}\", \"\\\"text\\\"\", \"Object\"]"
   },
   {
     "source": "expect(subject).to change { raise \"executed\" }.from(\"text\").to(Object.new)",
@@ -1009,7 +1021,7 @@
   },
   {
     "source": "expect(subject).to eq([Object.new, String.new])",
-    "name": "is expected to eq [Object, String]"
+    "name": "is expected to eq [\"Object\", \"String\"]"
   },
   {
     "source": "expect(subject).to eq({left: Object.new, right: String.new})",
@@ -1029,7 +1041,7 @@
   },
   {
     "source": "expect(subject).to eq([Object.new, [Hash.new]])",
-    "name": "is expected to eq [Object, [Hash]]"
+    "name": "is expected to eq [\"Object\", \"[\\\"Hash\\\"]\"]"
   },
   {
     "source": "should eq(Array.new(Array.new))",
@@ -1038,7 +1050,7 @@
   },
   {
     "source": "should eq([Array.new(Array.new)])",
-    "name": "is expected to eq [Array.new(Array)]",
+    "name": "is expected to eq [\"Array.new(Array)\"]",
     "ruby4_name": null
   },
   {
@@ -1048,12 +1060,12 @@
   },
   {
     "source": "should eq([Array.new(Array.new), [Array.new]])",
-    "name": "is expected to eq [Array.new(Array), [Array]]",
+    "name": "is expected to eq [\"Array.new(Array)\", \"[\\\"Array\\\"]\"]",
     "ruby4_name": null
   },
   {
     "source": "should eq({x: [Array.new(Array.new)], y: Hash.new})",
-    "name": "is expected to eq {:x => [Array.new(Array)], :y => Hash}",
+    "name": "is expected to eq {:x => [\"Array.new(Array)\"], :y => Hash}",
     "ruby4_name": null
   },
   {
@@ -1063,7 +1075,7 @@
   },
   {
     "source": "should eq([String.new(String.new)])",
-    "name": "is expected to eq [String.new(String)]",
+    "name": "is expected to eq [\"String.new(String)\"]",
     "ruby4_name": null
   },
   {
@@ -1073,12 +1085,12 @@
   },
   {
     "source": "should eq([String.new(String.new), [Array.new]])",
-    "name": "is expected to eq [String.new(String), [Array]]",
+    "name": "is expected to eq [\"String.new(String)\", \"[\\\"Array\\\"]\"]",
     "ruby4_name": null
   },
   {
     "source": "should eq({x: [String.new(String.new)], y: Hash.new})",
-    "name": "is expected to eq {:x => [String.new(String)], :y => Hash}",
+    "name": "is expected to eq {:x => [\"String.new(String)\"], :y => Hash}",
     "ruby4_name": null
   },
   {
@@ -1088,7 +1100,7 @@
   },
   {
     "source": "should_not eq([Array.new(Array.new)])",
-    "name": "is expected not to eq [Array.new(Array)]",
+    "name": "is expected not to eq [\"Array.new(Array)\"]",
     "ruby4_name": null
   },
   {
@@ -1098,12 +1110,12 @@
   },
   {
     "source": "should_not eq([Array.new(Array.new), [Array.new]])",
-    "name": "is expected not to eq [Array.new(Array), [Array]]",
+    "name": "is expected not to eq [\"Array.new(Array)\", \"[\\\"Array\\\"]\"]",
     "ruby4_name": null
   },
   {
     "source": "should_not eq({x: [Array.new(Array.new)], y: Hash.new})",
-    "name": "is expected not to eq {:x => [Array.new(Array)], :y => Hash}",
+    "name": "is expected not to eq {:x => [\"Array.new(Array)\"], :y => Hash}",
     "ruby4_name": null
   },
   {
@@ -1113,7 +1125,7 @@
   },
   {
     "source": "should_not eq([String.new(String.new)])",
-    "name": "is expected not to eq [String.new(String)]",
+    "name": "is expected not to eq [\"String.new(String)\"]",
     "ruby4_name": null
   },
   {
@@ -1123,12 +1135,12 @@
   },
   {
     "source": "should_not eq([String.new(String.new), [Array.new]])",
-    "name": "is expected not to eq [String.new(String), [Array]]",
+    "name": "is expected not to eq [\"String.new(String)\", \"[\\\"Array\\\"]\"]",
     "ruby4_name": null
   },
   {
     "source": "should_not eq({x: [String.new(String.new)], y: Hash.new})",
-    "name": "is expected not to eq {:x => [String.new(String)], :y => Hash}",
+    "name": "is expected not to eq {:x => [\"String.new(String)\"], :y => Hash}",
     "ruby4_name": null
   },
   {

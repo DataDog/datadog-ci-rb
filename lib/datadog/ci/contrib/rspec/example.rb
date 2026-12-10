@@ -338,7 +338,7 @@ module Datadog
             end
 
             def datadog_unnamed_example_name
-              example_name = AnonymousExampleName.call(datadog_anonymous_example_block, normalize_arrays: true)
+              example_name = AnonymousExampleName.call(datadog_anonymous_example_block)
               example_name ||= "anonymous example"
 
               "#{metadata[:example_group][:full_description]} #{example_name}"

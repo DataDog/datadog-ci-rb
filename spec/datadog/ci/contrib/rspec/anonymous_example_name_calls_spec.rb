@@ -22,7 +22,10 @@ RSpec.describe Datadog::CI::Contrib::RSpec::AnonymousExampleName, "compiled call
               source = "#{directive}proc { #{test_case.fetch("source")} }"
               target = RubyVM::InstructionSequence.compile(source, specialized_instruction: specialized).eval
 
-              expect(described_class.call(target)).to eq(test_case.fetch("name"))
+              name = test_case.fetch("name")
+              name = test_case.fetch("frozen_name", name) if frozen_literals
+
+              expect(described_class.call(target)).to eq(name)
             end
           end
         end
@@ -48,7 +51,7 @@ RSpec.describe Datadog::CI::Contrib::RSpec::AnonymousExampleName, "compiled call
     it "preserves array normalization for #{source}" do
       target = RubyVM::InstructionSequence.compile("proc { #{source} }").eval
 
-      name = described_class.call(target, normalize_arrays: true)
+      name = described_class.call(target)
 
       expect(Datadog::CI::Utils::TestName.normalize(name)).to eq(expected_name)
     end
@@ -107,7 +110,7 @@ RSpec.describe Datadog::CI::Contrib::RSpec::AnonymousExampleName, "compiled call
     names = ["a", "b"].map do |value|
       source = "# frozen_string_literal: true\nproc { should eq({#{(prefix + "B").inspect} => \"z\", #{(prefix + "A").inspect} => #{value.inspect}}) }"
       target = RubyVM::InstructionSequence.compile(source).eval
-      name = described_class.call(target, normalize_arrays: true)
+      name = described_class.call(target)
 
       expect(name).not_to be_nil
       Datadog::CI::Utils::TestName.normalize(name)
@@ -123,7 +126,7 @@ RSpec.describe Datadog::CI::Contrib::RSpec::AnonymousExampleName, "compiled call
           directive = frozen_literals.nil? ? "" : "# frozen_string_literal: #{frozen_literals}\n"
           source = "#{directive}proc { should eq({#{(prefix + "A").inspect} => #{left.inspect}, #{(prefix + "B").inspect} => #{right.inspect}}) }"
           target = RubyVM::InstructionSequence.compile(source, specialized_instruction: specialized).eval
-          name = described_class.call(target, normalize_arrays: true)
+          name = described_class.call(target)
 
           expect(name).not_to be_nil
           Datadog::CI::Utils::TestName.normalize(name)
