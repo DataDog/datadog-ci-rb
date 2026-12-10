@@ -3,6 +3,7 @@
 require "spec_helper"
 require "json"
 require "datadog/ci/contrib/rspec/anonymous_example_name"
+require "datadog/ci/utils/test_name"
 
 RSpec.describe Datadog::CI::Contrib::RSpec::AnonymousExampleName, "compiled call expressions" do
   cases = JSON.parse(File.read(File.expand_path("../../../../support/fixtures/rspec/anonymous_call_matcher_names.json", __dir__)))
@@ -40,15 +41,16 @@ RSpec.describe Datadog::CI::Contrib::RSpec::AnonymousExampleName, "compiled call
   {
     "should eq([Object.new])" => "is expected to eq ARRAY",
     "should eq([self])" => "is expected to eq ARRAY",
-    "should eq([[Object.new]])" => "is expected to eq ARRAY",
+    "should eq([[1]])" => 'is expected to eq ["ARRAY"]',
     'should eq("[Object]")' => 'is expected to eq "[Object]"',
-    'should match(/[Object]/)' => 'is expected to match /[Object]/'
+    "should match(/[Object]/)" => "is expected to match /[Object]/"
   }.each do |source, expected_name|
     it "preserves array normalization for #{source}" do
       target = RubyVM::InstructionSequence.compile("proc { #{source} }").eval
 
-      expect(described_class.call(target, normalize_arrays: true)).to eq(expected_name)
+      name = described_class.call(target, normalize_arrays: true)
+
+      expect(Datadog::CI::Utils::TestName.normalize(name)).to eq(expected_name)
     end
   end
-
 end

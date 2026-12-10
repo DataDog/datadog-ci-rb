@@ -20,22 +20,23 @@ module Datadog
           MAX_RENDERED_NAME_LENGTH: 180
 
           def self.supported?: () -> bool
-          def self.call: (untyped target) -> String?
+          def self.call: (untyped target, ?normalize_arrays: bool) -> String?
 
           private
 
           def self.iseq_for: (untyped target) -> RubyVM::InstructionSequence?
-          def self.render_iseq: (RubyVM::InstructionSequence iseq) -> String?
+          def self.render_iseq: (RubyVM::InstructionSequence iseq, ?bool normalize_arrays) -> String?
           def self.final_expectation_call_index: (Array[untyped] body) -> Integer?
           def self.expectation_receiver_at?: (Array[untyped] body, Integer index) -> bool
-          def self.render_expression_ending_at: (Array[untyped] body, Integer? index) -> [untyped, Integer]?
-          def self.render_new_array_expression: (Array[untyped] body, Integer index) -> [String, Integer]?
-          def self.render_new_hash_expression: (Array[untyped] body, Integer index) -> [String, Integer]?
-          def self.render_optimized_new_expression: (Array[untyped] body, Integer index) -> [untyped, Integer]?
-          def self.render_optimized_new_receiver: (Array[untyped] body, Integer index) -> [String | Symbol, Integer]?
-          def self.render_send_expression: (Array[untyped] body, Integer index, Array[untyped] instruction) -> [untyped, Integer]?
+          def self.render_expression_ending_at: (Array[untyped] body, Integer? index, ?bool normalize_arrays) -> [untyped, Integer]?
+          def self.render_new_array_expression: (Array[untyped] body, Integer index, ?bool normalize_arrays) -> [String, Integer]?
+          def self.render_new_hash_expression: (Array[untyped] body, Integer index, ?bool normalize_arrays) -> [String, Integer]?
+          def self.unique_literal_hash_keys?: (Array[untyped] instructions) -> bool
+          def self.render_optimized_new_expression: (Array[untyped] body, Integer index, ?bool normalize_arrays) -> [untyped, Integer]?
+          def self.render_optimized_new_receiver: (Array[untyped] body, Integer index, ?bool normalize_arrays) -> [String | Symbol, Integer]?
+          def self.render_send_expression: (Array[untyped] body, Integer index, Array[untyped] instruction, ?bool normalize_arrays) -> [untyped, Integer]?
           def self.simple_call?: (Hash[Symbol, untyped] call_data) -> bool
-          def self.render_expression_list_ending_at: (Array[untyped] body, Integer index, Integer count) -> [Array[untyped], Integer]?
+          def self.render_expression_list_ending_at: (Array[untyped] body, Integer index, Integer count, ?bool normalize_arrays, ?key_instructions: Array[untyped]?) -> [Array[untyped], Integer]?
           def self.previous_instruction_index: (Array[untyped] body, Integer index) -> Integer?
           def self.render_special_expression: (Integer index, Array[untyped] instruction) -> [String, Integer]?
           def self.render_send: (untyped receiver, Symbol method_name, Array[untyped] arguments, untyped block_iseq) -> untyped
