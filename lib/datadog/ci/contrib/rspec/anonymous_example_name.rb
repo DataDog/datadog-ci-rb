@@ -217,7 +217,7 @@ module Datadog
             return nil unless expression
 
             values = expression[0]
-            pairs = values.each_slice(2).map { |key, value| "#{key} => #{value}" }
+            pairs = values.each_slice(2).map { |key, value| "#{key} => #{value}" }.sort
             ["{#{pairs.join(", ")}}", expression[1]]
           end
           private_class_method :render_new_hash_expression
@@ -482,9 +482,9 @@ module Datadog
           def self.render_hash_literal(value)
             return "{}" unless value.is_a?(Hash)
 
-            pairs = value.keys.sort_by(&:to_s).map do |key|
-              "#{render_literal(key)} => #{render_literal(value[key])}"
-            end
+            pairs = value.map do |key, entry|
+              "#{render_literal(key)} => #{render_literal(entry)}"
+            end.sort
 
             "{#{pairs.join(", ")}}"
           end
