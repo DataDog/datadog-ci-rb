@@ -3431,6 +3431,91 @@ RSpec.describe "RSpec instrumentation" do
       end
     end
 
+    context "with keyword matcher arguments" do
+      include_context "CI mode activated" do
+        let(:integration_name) { :rspec }
+        let(:faulty_session_threshold) { 100 }
+        let(:slow_test_retries_payload) { {"5s" => 3} }
+      end
+
+      let(:keyword_matcher_names) { ["anonymous example", "control"] }
+      let(:keyword_matcher_suite) { "KeywordMatcherExamples at #{spec_file}" }
+
+      before { skip_unless_anonymous_example_names_supported! }
+
+      def run_keyword_matcher_examples(dry_run: false)
+        with_new_rspec_environment do
+          RSpec.describe "KeywordMatcherExamples" do
+            def keyword_value(value, option: nil)
+              value
+            end
+
+            subject { {left: 0, right: 0} }
+            it { should eq({left: 0, right: keyword_value(0, option: keyword_value(0, option: 0))}) }
+            it("control") { expect(1).to eq(1) }
+          end
+
+          arguments = %w[--pattern none --format documentation]
+          arguments << "--dry-run" if dry_run
+          options = ::RSpec::Core::ConfigurationOptions.new(arguments)
+          ::RSpec::Core::Runner.new(options).run(StringIO.new, StringIO.new)
+        end
+      end
+
+      it "uses the fallback for unsupported keyword expressions" do
+        expect(run_keyword_matcher_examples).to eq(0)
+        expect(test_spans.map(&:name)).to match_array(keyword_matcher_names)
+        expect(test_spans).to all(have_pass_status)
+      end
+
+      context "with early flake detection" do
+        let(:early_flake_detection_enabled) { true }
+        let(:known_tests) { Set.new(keyword_matcher_names.map { |name| "#{keyword_matcher_suite}.#{name}." }) }
+
+        it "runs every known example once" do
+          expect(run_keyword_matcher_examples).to eq(0)
+          expect(test_spans.map(&:name)).to match_array(keyword_matcher_names)
+          expect(test_spans).to all(have_pass_status)
+          expect(test_spans).to all(have_test_tag(:is_new, nil))
+          expect(test_spans).to all(have_test_tag(:is_retry, nil))
+        end
+      end
+
+      context "with test impact analysis" do
+        let(:itr_enabled) { true }
+        let(:tests_skipping_enabled) { true }
+        let(:itr_skippable_tests) do
+          Set.new(keyword_matcher_names.first(1).each_with_index.map do |name, index|
+            "#{keyword_matcher_suite}.#{name}.{\"arguments\":{},\"metadata\":{\"scoped_id\":\"1:#{index + 1}\"}}"
+          end)
+        end
+
+        it "matches every selected example by name and parameters" do
+          expect(run_keyword_matcher_examples).to eq(0)
+          expect(test_spans.map(&:name)).to match_array(keyword_matcher_names)
+          selected_tests = test_spans.reject { |span| span.name == "control" }
+          expect(selected_tests).to have(1).items
+          expect(selected_tests).to all(have_skip_status)
+          expect(selected_tests).to all(have_test_tag(:itr_skipped_by_itr, "true"))
+          expect(test_spans.find { |span| span.name == "control" }).to have_pass_status
+        end
+      end
+
+      context "with test discovery" do
+        let(:test_discovery_enabled) { true }
+
+        after { FileUtils.rm_rf(Datadog::CI::Ext::TestDiscovery::DEFAULT_OUTPUT_PATH) }
+
+        it "discovers the same names without executing examples" do
+          run_keyword_matcher_examples(dry_run: true)
+
+          tests = File.readlines(Datadog::CI::Ext::TestDiscovery::DEFAULT_OUTPUT_PATH).map { |line| JSON.parse(line) }
+          expect(tests.map { |test| test.fetch("name") }).to match_array(keyword_matcher_names)
+          expect(test_spans).to be_empty
+        end
+      end
+    end
+
     context "with non-frozen string matcher arguments" do
       include_context "CI mode activated" do
         let(:integration_name) { :rspec }
