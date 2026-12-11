@@ -40,7 +40,7 @@ jobs:
           - name: ruby
             version: '2.7'
     container:
-      image: ${{ matrix.engine.image || format('ghcr.io/datadog/images-rb/engines/{0}:{1}', matrix.engine.name, matrix.engine.version) }}
+      image: ${{ matrix.engine.image || format('ghcr.io/datadog/images-rb/engines/{0}:{1}-gnu-gcc', matrix.engine.name, matrix.engine.version) }}
     env:
       BUNDLE_WITHOUT: ${{ matrix.engine.version == '4.1' && 'check:development' || '' }}
     steps:
