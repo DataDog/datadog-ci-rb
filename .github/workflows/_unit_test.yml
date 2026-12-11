@@ -23,7 +23,7 @@ jobs:
     runs-on: ubuntu-24.04
     name: batch
     container:
-      image: ${{ inputs.image || format('ghcr.io/datadog/images-rb/engines/{0}:{1}', inputs.engine, inputs.version) }}
+      image: ${{ inputs.image || format('ghcr.io/datadog/images-rb/engines/{0}:{1}-gnu-gcc', inputs.engine, inputs.version) }}
     outputs:
       batches: '${{ steps.set-batches.outputs.batches }}'
     steps:

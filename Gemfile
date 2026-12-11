@@ -42,8 +42,8 @@ group :check do
 
   # type checks
   if RUBY_VERSION >= "3.4.0" && RUBY_PLATFORM != "java"
-    gem "rbs", "~> 4.2", require: false
-    gem "steep", "~> 2.1", require: false
+    gem "rbs", "~> 4.2.0", require: false
+    gem "steep", "~> 2.1.0", require: false
   end
 
   # memory checks
