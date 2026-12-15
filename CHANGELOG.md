@@ -1,5 +1,12 @@
 ## [Unreleased]
 
+## [1.46.0] - 2026-12-15
+
+### Added
+
+* Allow installing the gem on stable Ruby 4.1 ([#744][])
+* Add Ruby 4.1 preview1 ([#741][])
+
 ## [1.45.0] - 2026-12-07
 
 ### Added
@@ -806,7 +813,8 @@ Currently test suite level visibility is not used by our instrumentation: it wil
 
 - Ruby versions < 2.7 no longer supported ([#8][])
 
-[Unreleased]: https://github.com/DataDog/datadog-ci-rb/compare/v1.45.0...main
+[Unreleased]: https://github.com/DataDog/datadog-ci-rb/compare/v1.46.0...main
+[1.46.0]: https://github.com/DataDog/datadog-ci-rb/compare/v1.45.0...v1.46.0
 [1.45.0]: https://github.com/DataDog/datadog-ci-rb/compare/v1.44.1...v1.45.0
 [1.44.1]: https://github.com/DataDog/datadog-ci-rb/compare/v1.44.0...v1.44.1
 [1.44.0]: https://github.com/DataDog/datadog-ci-rb/compare/v1.43.0...v1.44.0
@@ -1143,3 +1151,5 @@ Currently test suite level visibility is not used by our instrumentation: it wil
 [#733]: https://github.com/DataDog/datadog-ci-rb/issues/733
 [#734]: https://github.com/DataDog/datadog-ci-rb/issues/734
 [#736]: https://github.com/DataDog/datadog-ci-rb/issues/736
+[#741]: https://github.com/DataDog/datadog-ci-rb/issues/741
+[#744]: https://github.com/DataDog/datadog-ci-rb/issues/744
