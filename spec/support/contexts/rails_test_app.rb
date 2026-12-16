@@ -79,7 +79,11 @@ RSpec.shared_context "Rails test app" do
 
       # Semantic Logger settings should be exclusive to `ActiveSupport::TaggedLogging` and `Lograge`
       if config.respond_to?(:rails_semantic_logger)
-        config.rails_semantic_logger.add_file_appender = false
+        if Gem.loaded_specs["rails_semantic_logger"].version >= Gem::Version.new("6.0")
+          config.rails_semantic_logger.appenders.add(file_name: File::NULL)
+        else
+          config.rails_semantic_logger.add_file_appender = false
+        end
       end
     end
 
