@@ -311,6 +311,66 @@ RSpec.describe Datadog::CI::TestTracing::Store::Process do
         t_stop.kill if t_stop.alive?
       end
     end
+
+    it "preserves a test suite registered while stopping existing suites" do
+      finish_started = Queue.new
+      allow_finish = Queue.new
+      test_suite3 = instance_double(Datadog::CI::TestSuite)
+      allow(test_suite3).to receive(:finish)
+
+      allow(test_suite1).to receive(:finish) do
+        finish_started << true
+        allow_finish.pop
+      end
+
+      t_stop = Thread.new { context.stop_all_test_suites }
+      finish_started.pop
+
+      context.fetch_or_activate_test_suite("suite3") { test_suite3 }
+      allow_finish << true
+
+      begin
+        expect(t_stop.join(1)).to eq(t_stop)
+        expect(test_suite1).to have_received(:finish)
+        expect(test_suite2).to have_received(:finish)
+        expect(test_suite3).not_to have_received(:finish)
+        expect(context.active_test_suite("suite1")).to be_nil
+        expect(context.active_test_suite("suite2")).to be_nil
+        expect(context.active_test_suite("suite3")).to be(test_suite3)
+      ensure
+        t_stop.kill if t_stop.alive?
+      end
+    end
+
+    it "preserves a replacement test suite registered under the same name after deactivation" do
+      finish_started = Queue.new
+      allow_finish = Queue.new
+      replacement_suite1 = instance_double(Datadog::CI::TestSuite)
+      allow(replacement_suite1).to receive(:finish)
+
+      allow(test_suite1).to receive(:finish) do
+        context.deactivate_test_suite!("suite1")
+        finish_started << true
+        allow_finish.pop
+      end
+
+      t_stop = Thread.new { context.stop_all_test_suites }
+      finish_started.pop
+
+      context.fetch_or_activate_test_suite("suite1") { replacement_suite1 }
+      allow_finish << true
+
+      begin
+        expect(t_stop.join(1)).to eq(t_stop)
+        expect(test_suite1).to have_received(:finish)
+        expect(test_suite2).to have_received(:finish)
+        expect(replacement_suite1).not_to have_received(:finish)
+        expect(context.active_test_suite("suite1")).to be(replacement_suite1)
+        expect(context.active_test_suite("suite2")).to be_nil
+      ensure
+        t_stop.kill if t_stop.alive?
+      end
+    end
   end
 
   describe "#deactivate_test_suite!" do
