@@ -274,6 +274,43 @@ RSpec.describe Datadog::CI::TestTracing::Store::Process do
       expect(subject.active_test_suite("suite1")).to be_nil
       expect(subject.active_test_suite("suite2")).to be_nil
     end
+
+    it "does not deadlock when a test suite finishes concurrently" do
+      suite_span = Datadog::Tracing::SpanOperation.new("concurrent.suite")
+      suite = Datadog::CI::TestSuite.new(suite_span)
+      suite_entered_finish = Queue.new
+      allow_suite_deactivate = Queue.new
+      test_tracing = double("test_tracing", shared_tags: {})
+
+      t_suite = nil
+      allow(test_tracing).to receive(:deactivate_test_suite) do |name|
+        if Thread.current == t_suite
+          suite_entered_finish << true
+          allow_suite_deactivate.pop
+        end
+        context.deactivate_test_suite!(name)
+      end
+      allow(suite).to receive(:test_tracing).and_return(test_tracing)
+
+      context.fetch_or_activate_test_suite("concurrent.suite") { suite }
+
+      t_suite = Thread.new { suite.finish }
+      suite_entered_finish.pop
+
+      t_stop = Thread.new { context.stop_all_test_suites }
+      # Give t_stop time to enter stop_all_test_suites and acquire Store::Process#@mutex
+      sleep(0.05)
+      allow_suite_deactivate << true
+
+      begin
+        expect(t_suite.join(1)).to eq(t_suite)
+        expect(t_stop.join(1)).to eq(t_stop)
+        expect(context.active_test_suite("concurrent.suite")).to be_nil
+      ensure
+        t_suite.kill if t_suite.alive?
+        t_stop.kill if t_stop.alive?
+      end
+    end
   end
 
   describe "#deactivate_test_suite!" do

@@ -647,6 +647,17 @@ RSpec.describe Datadog::CI::TestImpactAnalysis::Component do
           ]
         )
       end
+
+      it "does not raise when a test finishes after the suite has already locked its impacted files" do
+        test_suite.add_impacted_files(["app/frontend/before.js"])
+        test_span.add_impacted_files(["app/frontend/late_test.js"])
+        test_suite.lock_custom_impacted_files
+
+        allow(Datadog.logger).to receive(:warn)
+
+        expect { component.on_test_finished(test_span, context) }.not_to raise_error
+        expect(Datadog.logger).to have_received(:warn)
+      end
     end
   end
 

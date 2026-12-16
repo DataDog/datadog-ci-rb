@@ -450,6 +450,47 @@ RSpec.describe Datadog::CI::TestTracing::Component do
           end
           it_behaves_like "emits telemetry metric", :inc, Datadog::CI::Ext::Telemetry::METRIC_EVENT_CREATED
           it_behaves_like "emits telemetry metric", :inc, Datadog::CI::Ext::Telemetry::METRIC_EVENT_FINISHED
+
+          context "when the block raises an error" do
+            it "still runs test finish hooks and re-raises the error" do
+              tia = Datadog.send(:components).test_impact_analysis
+              retries = Datadog.send(:components).test_retries
+              allow(tia).to receive(:on_test_finished).and_call_original
+              allow(retries).to receive(:record_test_finished).and_call_original
+              reset_telemetry_spy!
+
+              expect do
+                test_tracing.trace_test("failing block test", test_suite_name, service: test_service, tags: tags) do
+                  raise "boom"
+                end
+              end.to raise_error(RuntimeError, "boom")
+
+              expect(tia).to have_received(:on_test_finished)
+              expect(retries).to have_received(:record_test_finished)
+              expect(received_telemetry_metric?(:inc, Datadog::CI::Ext::Telemetry::METRIC_EVENT_FINISHED)).to be_truthy
+            end
+          end
+
+          context "when the block exits via non-local return" do
+            it "still runs test finish hooks" do
+              tia = Datadog.send(:components).test_impact_analysis
+              retries = Datadog.send(:components).test_retries
+              allow(tia).to receive(:on_test_finished).and_call_original
+              allow(retries).to receive(:record_test_finished).and_call_original
+              reset_telemetry_spy!
+
+              caller = lambda do
+                test_tracing.trace_test("early return test", test_suite_name, service: test_service, tags: tags) do
+                  return :aborted
+                end
+              end
+
+              expect(caller.call).to eq(:aborted)
+              expect(tia).to have_received(:on_test_finished)
+              expect(retries).to have_received(:record_test_finished)
+              expect(received_telemetry_metric?(:inc, Datadog::CI::Ext::Telemetry::METRIC_EVENT_FINISHED)).to be_truthy
+            end
+          end
         end
       end
 

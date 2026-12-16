@@ -255,7 +255,7 @@ module Datadog
           return unless enabled?
 
           if suite_skipping_mode?
-            test.test_suite&.add_impacted_files(test.lock_custom_impacted_files)
+            test.test_suite&.merge_test_impacted_files(test.lock_custom_impacted_files)
             return
           end
 

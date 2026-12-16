@@ -320,10 +320,39 @@ RSpec.describe Datadog::CI::TestImpactAnalysis::Coverage::DDCov do
               )
             end
           end
+
+          it "does not fail if stop is called several times" do
+            cov = described_class.new(root: root, threading_mode: :single, use_allocation_tracing: false)
+            cov.start
+            expect(calculator.add(1, 2)).to eq(3)
+            coverage = cov.stop
+            expect(coverage.keys).to include(absolute_path("calculator/operations/add.rb"))
+
+            expect(cov.stop).to eq({})
+          end
         end
 
         context "in multi threaded code coverage mode" do
           let(:threading_mode) { :multi }
+
+          it "does not remove another collector's line hook when one collector stops" do
+            cov1 = described_class.new(root: root, threading_mode: :multi, use_allocation_tracing: true)
+            cov2 = described_class.new(root: root, threading_mode: :multi, use_allocation_tracing: true)
+
+            cov1.start
+            cov2.start
+
+            expect(calculator.subtract(1, 2)).to eq(-1)
+            cov1_coverage = cov1.stop
+            expect(cov1_coverage.keys).to include(absolute_path("calculator/operations/subtract.rb"))
+
+            expect(calculator.add(1, 2)).to eq(3)
+            cov2_coverage = cov2.stop
+            expect(cov2_coverage.keys).to include(
+              absolute_path("calculator/operations/subtract.rb"),
+              absolute_path("calculator/operations/add.rb")
+            )
+          end
 
           it "collects coverage for background threads" do
             cov = thread_local_cov

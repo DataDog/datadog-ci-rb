@@ -62,10 +62,9 @@ module Datadog
           end
 
           def stop_all_test_suites
-            @mutex.synchronize do
-              @test_suites.each_value(&:finish)
-              @test_suites.clear
-            end
+            suites = @mutex.synchronize { @test_suites.values }
+            suites.each(&:finish)
+            @mutex.synchronize { @test_suites.clear }
           end
 
           def deactivate_test_session!

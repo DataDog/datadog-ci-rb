@@ -274,4 +274,28 @@ RSpec.describe Datadog::CI::TestSuite do
       it { is_expected.to be true }
     end
   end
+
+  describe "#expected_test_done!" do
+    before do
+      allow(tracer_span).to receive(:get_tag).with(Datadog::CI::Ext::Test::TAG_STATUS).and_return(Datadog::CI::Ext::Test::Status::PASS)
+    end
+
+    it "records completions that arrive before set_expected_tests! and finishes once remaining tests complete" do
+      expect { ci_test_suite.expected_test_done!("test_a") }.not_to raise_error
+      expect(test_tracing).not_to have_received(:deactivate_test_suite)
+
+      ci_test_suite.set_expected_tests!(["test_a", "test_b"])
+      expect(test_tracing).not_to have_received(:deactivate_test_suite)
+
+      ci_test_suite.expected_test_done!("test_b")
+      expect(test_tracing).to have_received(:deactivate_test_suite).with(test_suite_name)
+    end
+
+    it "finishes immediately when all expected tests already completed before set_expected_tests!" do
+      ci_test_suite.expected_test_done!("test_a")
+      ci_test_suite.set_expected_tests!(["test_a"])
+
+      expect(test_tracing).to have_received(:deactivate_test_suite).with(test_suite_name)
+    end
+  end
 end
