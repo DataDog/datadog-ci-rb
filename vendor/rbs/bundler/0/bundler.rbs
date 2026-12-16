@@ -1,3 +1,11 @@
 module Bundler
+  VERSION: String
+
   def self.bundle_path: () -> Pathname
+  def self.with_unbundled_env: [A] () { () -> A } -> A
+end
+
+class Bundler::LockfileParser
+  def initialize: (String) -> void
+  def platforms: () -> Array[Gem::Platform | String]
 end

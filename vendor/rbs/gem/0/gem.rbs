@@ -1,9 +1,13 @@
 class Gem::Platform
+  def self.new: ("ruby") -> String
+              | (String) -> Gem::Platform
   def self.local: () -> Gem::Platform
+
+  def ===: (Gem::Platform) -> bool
 
   def os: () -> String
   def cpu: () -> String
-  def version: () -> String
+  def version: () -> String?
 end
 
 class Gem::Platform

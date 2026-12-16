@@ -55,8 +55,12 @@ jobs:
         run: bundle install
       - name: Generate gemfiles
         run: bundle exec appraisal generate
+      - name: Add supported platforms to lockfiles
+        run: bundle exec ruby tasks/appraisal_platforms.rb add gemfiles/${{ matrix.engine.name }}_${{ matrix.engine.version }}_*.gemfile
       - name: Update to the latest versions
         run: bundle exec appraisal update
+      - name: Check lockfile platforms
+        run: bundle exec ruby tasks/appraisal_platforms.rb check gemfiles/${{ matrix.engine.name }}_${{ matrix.engine.version }}_*.gemfile
       - name: Upload artifact
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:

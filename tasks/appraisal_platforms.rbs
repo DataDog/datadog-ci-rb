@@ -1,0 +1,10 @@
+module AppraisalPlatforms
+  REQUIRED: Array[String]
+
+  interface _CommandRunner
+    def call: (*String) -> bool?
+  end
+
+  def self.add: (Array[String] gemfiles, ?runner: _CommandRunner) -> bool
+  def self.violations: (Array[String] gemfiles) -> Array[String]
+end

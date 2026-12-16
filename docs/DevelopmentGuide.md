@@ -112,6 +112,11 @@ After introducing a new group definition or changing existing one, run `bundle e
 
 To install dependencies, run `bundle exec appraisal install`.
 
+To update dependencies for a runtime, run `bundle exec rake 'appraisal:update[3.4]'` with the required Ruby version.
+This task generates the Gemfiles, adds the supported Linux and macOS platforms, updates and installs dependencies, and checks platform coverage.
+The nightly dependency workflow uses the same platform operation and rejects incomplete lockfiles before uploading artifacts.
+To add the supported platforms without requesting a dependency update, run `bundle exec rake 'appraisal:platform[3.4]'`.
+
 In addition, if you already know which appraisal group definition to work with, you can target a specific group operation with environment vairable `APPRAISAL_GROUP`, instead of all the groups from your environment. For example:
 
 ```bash
