@@ -26,6 +26,8 @@ module Datadog
         #   { "MySuite.mytest.a:1" => "pass" }
         @final_statuses_per_test = {}
         @tests_skipped_by_tia_count = 0
+        @expected_tests_set = nil
+        @completed_expected_tests = Set.new
       end
 
       # Adds files that Test Impact Analysis should consider capable of
@@ -69,6 +71,28 @@ module Datadog
           @custom_impacted_files.concat(file_paths)
         end
         nil
+      end
+
+      # Merges test-level custom impacted files into this suite in suite-skipping mode.
+      # Ignores late arrivals if the suite already locked its impacted files while finishing.
+      #
+      # @internal
+      # @param [Array<String>] file_paths
+      # @return [Boolean] true if merged, false if the suite was already locked
+      def merge_test_impacted_files(file_paths)
+        return true if file_paths.empty?
+
+        synchronize do
+          if @custom_impacted_files.frozen?
+            Datadog.logger.warn(
+              "Ignoring custom impacted files for finished test suite [#{name}]"
+            )
+            return false
+          end
+
+          @custom_impacted_files.concat(file_paths)
+          true
+        end
       end
 
       # Locks suite-level custom impacted files against further changes and
@@ -175,16 +199,26 @@ module Datadog
         synchronize do
           return if @expected_tests_set
 
-          @expected_tests_set = Set.new(expected_tests)
+          expected_tests_set = Set.new(expected_tests) - @completed_expected_tests
+          @expected_tests_set = expected_tests_set
+          @completed_expected_tests.clear
+
+          finish if expected_tests_set.empty?
         end
       end
 
       # @internal
       def expected_test_done!(test_name)
         synchronize do
-          @expected_tests_set.delete(test_name)
+          expected_tests_set = @expected_tests_set
+          if expected_tests_set.nil?
+            @completed_expected_tests.add(test_name)
+            return
+          end
 
-          finish if @expected_tests_set.empty?
+          expected_tests_set.delete(test_name)
+
+          finish if expected_tests_set.empty?
         end
       end
 

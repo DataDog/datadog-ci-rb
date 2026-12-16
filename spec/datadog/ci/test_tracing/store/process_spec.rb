@@ -274,6 +274,103 @@ RSpec.describe Datadog::CI::TestTracing::Store::Process do
       expect(subject.active_test_suite("suite1")).to be_nil
       expect(subject.active_test_suite("suite2")).to be_nil
     end
+
+    it "does not deadlock when a test suite finishes concurrently" do
+      suite_span = Datadog::Tracing::SpanOperation.new("concurrent.suite")
+      suite = Datadog::CI::TestSuite.new(suite_span)
+      suite_entered_finish = Queue.new
+      allow_suite_deactivate = Queue.new
+      test_tracing = double("test_tracing", shared_tags: {})
+
+      t_suite = nil
+      allow(test_tracing).to receive(:deactivate_test_suite) do |name|
+        if Thread.current == t_suite
+          suite_entered_finish << true
+          allow_suite_deactivate.pop
+        end
+        context.deactivate_test_suite!(name)
+      end
+      allow(suite).to receive(:test_tracing).and_return(test_tracing)
+
+      context.fetch_or_activate_test_suite("concurrent.suite") { suite }
+
+      t_suite = Thread.new { suite.finish }
+      suite_entered_finish.pop
+
+      t_stop = Thread.new { context.stop_all_test_suites }
+      # Give t_stop time to enter stop_all_test_suites and acquire Store::Process#@mutex
+      sleep(0.05)
+      allow_suite_deactivate << true
+
+      begin
+        expect(t_suite.join(1)).to eq(t_suite)
+        expect(t_stop.join(1)).to eq(t_stop)
+        expect(context.active_test_suite("concurrent.suite")).to be_nil
+      ensure
+        t_suite.kill if t_suite.alive?
+        t_stop.kill if t_stop.alive?
+      end
+    end
+
+    it "preserves a test suite registered while stopping existing suites" do
+      finish_started = Queue.new
+      allow_finish = Queue.new
+      test_suite3 = instance_double(Datadog::CI::TestSuite)
+      allow(test_suite3).to receive(:finish)
+
+      allow(test_suite1).to receive(:finish) do
+        finish_started << true
+        allow_finish.pop
+      end
+
+      t_stop = Thread.new { context.stop_all_test_suites }
+      finish_started.pop
+
+      context.fetch_or_activate_test_suite("suite3") { test_suite3 }
+      allow_finish << true
+
+      begin
+        expect(t_stop.join(1)).to eq(t_stop)
+        expect(test_suite1).to have_received(:finish)
+        expect(test_suite2).to have_received(:finish)
+        expect(test_suite3).not_to have_received(:finish)
+        expect(context.active_test_suite("suite1")).to be_nil
+        expect(context.active_test_suite("suite2")).to be_nil
+        expect(context.active_test_suite("suite3")).to be(test_suite3)
+      ensure
+        t_stop.kill if t_stop.alive?
+      end
+    end
+
+    it "preserves a replacement test suite registered under the same name after deactivation" do
+      finish_started = Queue.new
+      allow_finish = Queue.new
+      replacement_suite1 = instance_double(Datadog::CI::TestSuite)
+      allow(replacement_suite1).to receive(:finish)
+
+      allow(test_suite1).to receive(:finish) do
+        context.deactivate_test_suite!("suite1")
+        finish_started << true
+        allow_finish.pop
+      end
+
+      t_stop = Thread.new { context.stop_all_test_suites }
+      finish_started.pop
+
+      context.fetch_or_activate_test_suite("suite1") { replacement_suite1 }
+      allow_finish << true
+
+      begin
+        expect(t_stop.join(1)).to eq(t_stop)
+        expect(test_suite1).to have_received(:finish)
+        expect(test_suite2).to have_received(:finish)
+        expect(replacement_suite1).not_to have_received(:finish)
+        expect(context.active_test_suite("suite1")).to be(replacement_suite1)
+        expect(context.active_test_suite("suite2")).to be_nil
+      ensure
+        t_stop.kill if t_stop.alive?
+      end
+    end
   end
 
   describe "#deactivate_test_suite!" do

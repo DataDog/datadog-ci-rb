@@ -62,9 +62,12 @@ module Datadog
           end
 
           def stop_all_test_suites
+            suites = @mutex.synchronize { @test_suites.dup }
+            suites.each_value(&:finish)
             @mutex.synchronize do
-              @test_suites.each_value(&:finish)
-              @test_suites.clear
+              suites.each do |name, suite|
+                @test_suites.delete(name) if @test_suites[name].equal?(suite)
+              end
             end
           end
 

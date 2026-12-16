@@ -81,6 +81,7 @@ struct dd_cov_data {
   // In multi threaded mode line tracepoint will cover all threads. This mode is
   // enabled by default and is recommended for most applications.
   enum threading_mode threading_mode;
+  bool line_hook_active;
   // for single threaded mode: thread that is being covered
   VALUE th_covered;
 
@@ -162,6 +163,8 @@ static VALUE dd_cov_allocate(VALUE klass) {
     dd_cov_data->seen_filenames[i] = Qnil;
   }
   dd_cov_data->threading_mode = multi;
+  dd_cov_data->line_hook_active = false;
+  dd_cov_data->th_covered = Qnil;
 
   dd_cov_data->allocation_tracing_enabled = false;
   dd_cov_data->allocation_hook_active = false;
@@ -434,12 +437,15 @@ static VALUE dd_cov_start(VALUE self) {
   }
 
   // add line tracepoint
-  if (dd_cov_data->threading_mode == single) {
-    VALUE thval = rb_thread_current();
-    rb_thread_add_event_hook(thval, on_line_event, RUBY_EVENT_LINE, self);
-    dd_cov_data->th_covered = thval;
-  } else {
-    rb_add_event_hook(on_line_event, RUBY_EVENT_LINE, self);
+  if (!dd_cov_data->line_hook_active) {
+    if (dd_cov_data->threading_mode == single) {
+      VALUE thval = rb_thread_current();
+      rb_thread_add_event_hook(thval, on_line_event, RUBY_EVENT_LINE, self);
+      dd_cov_data->th_covered = thval;
+    } else {
+      rb_add_event_hook(on_line_event, RUBY_EVENT_LINE, self);
+    }
+    dd_cov_data->line_hook_active = true;
   }
 
   // Register the raw hook that TracePoint would wrap and dispatch directly to
@@ -467,16 +473,22 @@ static VALUE dd_cov_stop(VALUE self) {
                        dd_cov_data);
 
   // stop line tracepoint
-  if (dd_cov_data->threading_mode == single) {
-    VALUE thval = rb_thread_current();
-    if (!rb_equal(thval, dd_cov_data->th_covered)) {
-      rb_raise(rb_eRuntimeError, "Coverage was not started by this thread");
-    }
+  if (dd_cov_data->line_hook_active) {
+    if (dd_cov_data->threading_mode == single) {
+      VALUE thval = rb_thread_current();
+      if (!rb_equal(thval, dd_cov_data->th_covered)) {
+        rb_raise(rb_eRuntimeError, "Coverage was not started by this thread");
+      }
 
-    rb_thread_remove_event_hook(dd_cov_data->th_covered, on_line_event);
-    dd_cov_data->th_covered = Qnil;
-  } else {
-    rb_remove_event_hook(on_line_event);
+      rb_thread_remove_event_hook_with_data(dd_cov_data->th_covered,
+                                            on_line_event, self);
+      dd_cov_data->th_covered = Qnil;
+    } else {
+      // Remove only this collector's hook; other concurrently active collectors
+      // continue to receive line events.
+      rb_remove_event_hook_with_data(on_line_event, self);
+    }
+    dd_cov_data->line_hook_active = false;
   }
 
   // Remove only this collector's hook; other concurrently active collectors

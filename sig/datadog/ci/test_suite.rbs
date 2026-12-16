@@ -5,7 +5,8 @@ module Datadog
 
       @execution_stats_per_test: Hash[test_id, Hash[String, Integer]]
       @final_statuses_per_test: Hash[test_id, String]
-      @expected_tests_set: Set[String]
+      @expected_tests_set: Set[String]?
+      @completed_expected_tests: Set[String]
       @custom_impacted_files: Array[String]
       @tests_skipped_by_tia_count: Integer
 
@@ -14,6 +15,8 @@ module Datadog
       def incr_tests_skipped_by_tia_count: () -> void
 
       def add_impacted_files: (Array[String] file_paths) -> void
+
+      def merge_test_impacted_files: (Array[String] file_paths) -> bool
 
       def record_test_result: (test_id test_id, String datadog_test_status) -> void
 

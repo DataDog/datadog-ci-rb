@@ -144,9 +144,11 @@ module Datadog
             @context.trace_test(test_name, test_suite, service: service, tags: tags) do |test|
               test.apply_automation_exclusions(prevent_failure_suppression: prevent_failure_suppression, no_auto_retry: no_auto_retry)
               on_test_started(test)
-              res = block.call(test)
-              on_test_finished(test)
-              res
+              begin
+                block.call(test)
+              ensure
+                on_test_finished(test)
+              end
             end
           else
             test = @context.trace_test(test_name, test_suite, service: service, tags: tags)
