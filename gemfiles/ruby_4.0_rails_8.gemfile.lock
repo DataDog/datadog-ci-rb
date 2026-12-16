@@ -124,6 +124,8 @@ GEM
     erubi (1.13.1)
     ffi (1.17.4)
     ffi (1.17.4-aarch64-linux-gnu)
+    ffi (1.17.4-x86_64-darwin)
+    ffi (1.17.4-x86_64-linux-gnu)
     globalid (1.5.0)
       activesupport (>= 6.1)
     hashdiff (1.3.0)
@@ -138,9 +140,14 @@ GEM
     json (3.2.0)
     libdatadog (52.0.0.0.0)
     libdatadog (52.0.0.0.0-aarch64-linux)
+    libdatadog (52.0.0.0.0-x86_64-linux)
     libddwaf (2.0.1.0.1)
       ffi (~> 1.0)
     libddwaf (2.0.1.0.1-aarch64-linux)
+      ffi (~> 1.0)
+    libddwaf (2.0.1.0.1-x86_64-darwin)
+      ffi (~> 1.0)
+    libddwaf (2.0.1.0.1-x86_64-linux)
       ffi (~> 1.0)
     logger (1.7.0)
     loofah (2.25.3)
@@ -174,6 +181,10 @@ GEM
       racc (~> 1.4)
     nokogiri (1.19.7-aarch64-linux-gnu)
       racc (~> 1.4)
+    nokogiri (1.19.7-x86_64-darwin)
+      racc (~> 1.4)
+    nokogiri (1.19.7-x86_64-linux-gnu)
+      racc (~> 1.4)
     os (1.1.4)
     ostruct (0.6.3)
     pp (0.6.4)
@@ -181,6 +192,8 @@ GEM
     prettyprint (0.2.1)
     prism (2.2.0)
     prism (2.2.0-aarch64-linux-gnu)
+    prism (2.2.0-x86_64-darwin)
+    prism (2.2.0-x86_64-linux-gnu)
     public_suffix (7.1.0)
     racc (1.8.1)
     rack (3.2.9)
@@ -277,6 +290,8 @@ GEM
 PLATFORMS
   aarch64-linux
   ruby
+  x86_64-darwin
+  x86_64-linux
 
 DEPENDENCIES
   appraisal
@@ -332,6 +347,8 @@ CHECKSUMS
   erubi (1.13.1) sha256=a082103b0885dbc5ecf1172fede897f9ebdb745a4b97a5e8dc63953db1ee4ad9
   ffi (1.17.4) sha256=bcd1642e06f0d16fc9e09ac6d49c3a7298b9789bcb58127302f934e437d60acf
   ffi (1.17.4-aarch64-linux-gnu) sha256=b208f06f91ffd8f5e1193da3cae3d2ccfc27fc36fba577baf698d26d91c080df
+  ffi (1.17.4-x86_64-darwin) sha256=aa70390523cf3235096cf64962b709b4cfbd5c082a2cb2ae714eb0fe2ccda496
+  ffi (1.17.4-x86_64-linux-gnu) sha256=9d3db14c2eae074b382fa9c083fe95aec6e0a1451da249eab096c34002bc752d
   globalid (1.5.0) sha256=2b38ddb12f0765feba4a38b71032d8917ee341aaec0931f5d362eb5b192de4a3
   hashdiff (1.3.0) sha256=0b6724b8f3fef3961acc09489b175698ce0b7fd22c9cc5aa559d280cc6b65649
   i18n (1.15.2) sha256=00f9eb62412fe593b2a65a97daa75300d37abb8f7202ec748e94b6d46a9dd1b5
@@ -340,8 +357,11 @@ CHECKSUMS
   json (3.2.0) sha256=4a4e222a9ee6ffb296ab3171b6b39d85fec83afc4e7b57eee17edf68c74aec87
   libdatadog (52.0.0.0.0) sha256=c3ac28b6e18ce5a285eabb9ef63612a60da544500129ee20933f557da770818c
   libdatadog (52.0.0.0.0-aarch64-linux) sha256=f94481b999bd15bf733646e8a7f0ca7f186a94cc6596e676937282c69497b76b
+  libdatadog (52.0.0.0.0-x86_64-linux) sha256=a00b58379931dd9c52477f3a51fd2540d7ae5171281a82aba70f127a6a325bc4
   libddwaf (2.0.1.0.1) sha256=4d6f1a831df44b0df0948b40fff668efb871a34f59101a16f2b1d271adf6add6
   libddwaf (2.0.1.0.1-aarch64-linux) sha256=26696fc847614133de9d125347eae62bba994fcc5ffc510c9a41a28e8dd9ae01
+  libddwaf (2.0.1.0.1-x86_64-darwin) sha256=a788267c8784ac667099f2658005331ecaaa891587a916209fd4c8ac7769ea72
+  libddwaf (2.0.1.0.1-x86_64-linux) sha256=0d2813b88675f4fc7942e95a1ab4c63063f22b64647537f2285daa1a2dbb8543
   logger (1.7.0) sha256=196edec7cc44b66cfb40f9755ce11b392f21f7967696af15d274dde7edff0203
   loofah (2.25.3) sha256=545f14eef0cc2a7de80df560530d593232b7c07e515c5c4e37532d9cb5b0185c
   mail (2.9.1) sha256=06574eca475253d6c18145dd70af80d0eb970182d55053497c5f4d797ea160e8
@@ -357,12 +377,16 @@ CHECKSUMS
   nio4r (2.7.5) sha256=6c90168e48fb5f8e768419c93abb94ba2b892a1d0602cb06eef16d8b7df1dca1
   nokogiri (1.19.7) sha256=abe94507c54cb18f872777b16bdca4aad32b1abdc4c52fe843f1c80fbdf992b8
   nokogiri (1.19.7-aarch64-linux-gnu) sha256=8f5e15d299602456406e1f03a9f3456cceb33a0722811e818d2ee2214eb4c84a
+  nokogiri (1.19.7-x86_64-darwin) sha256=508e81e8c5f84aaa240dce981bf1c43faae60808726f0ce7024ee92effc5cafe
+  nokogiri (1.19.7-x86_64-linux-gnu) sha256=25865ccb462f714e712fdf8906fde07849cb6704a808e3d629d75baa5af5dd3b
   os (1.1.4) sha256=57816d6a334e7bd6aed048f4b0308226c5fb027433b67d90a9ab435f35108d3f
   ostruct (0.6.3) sha256=95a2ed4a4bd1d190784e666b47b2d3f078e4a9efda2fccf18f84ddc6538ed912
   pp (0.6.4) sha256=dfcb0fce700c41456265922884f9fe195d7fbb0674a3578e6c0f69588e82b570
   prettyprint (0.2.1) sha256=d555d57ea6d7cf001d4774b693546a6bd88bec1e778ddffb5c60b68ceec4b7d4
   prism (2.2.0) sha256=34e8bfae4d247e14d24e21b3db8486745d3e6683582d5103ceff6372f674d1c1
   prism (2.2.0-aarch64-linux-gnu) sha256=8b39a2c36d3bf2b377eddf9668bedbb814a40a7b753cc7f1eb2d59aa4dd23bfb
+  prism (2.2.0-x86_64-darwin) sha256=18459993aac1540c74ccc1972e59b8208fb0bda2b9f4e31b836b4d3c0527be17
+  prism (2.2.0-x86_64-linux-gnu) sha256=be8d63b7769a6c0fe78a17768f42ac9d1a747cb138dc1ea2440c7216e7969eaf
   public_suffix (7.1.0) sha256=065ce917c650e71ed3b79f29f950cc64bcec8bf360baf664e0d850a8f3d79db9
   racc (1.8.1) sha256=4a7f6929691dbec8b5209a0b373bc2614882b55fc5d2e447a21aaa691303d62f
   rack (3.2.9) sha256=8235c1d08f0c461bedcff4413bbeba888173e5b09e1332ae951c98f0ee460dcc
