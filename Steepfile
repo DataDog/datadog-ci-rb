@@ -1,9 +1,9 @@
 Ruby = Steep::Diagnostic::Ruby
 
 target :lib do
-  signature "sig"
+  signature "sig", "tasks/appraisal_platforms.rbs"
 
-  check "lib"
+  check "lib", "tasks/appraisal_platforms.rb"
 
   ignore "lib/datadog/ci/configuration/settings.rb"
 
