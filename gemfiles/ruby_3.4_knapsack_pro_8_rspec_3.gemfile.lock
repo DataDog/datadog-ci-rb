@@ -1,9 +1,9 @@
 GIT
   remote: https://github.com/DataDog/dd-trace-rb.git
-  revision: 44cf802eda56ba74bff3c797d133116fb3731069
+  revision: 0c147aaf792d8c3addb6b03882ead7af3f168497
   branch: master
   specs:
-    datadog (2.50.0.dev)
+    datadog (2.51.0.dev)
       cgi
       datadog-ruby_core_source (~> 3.5, >= 3.5.8)
       libdatadog (~> 52.0.0.0.0)
@@ -53,7 +53,7 @@ GEM
     ffi (1.17.4-x86_64-darwin)
     ffi (1.17.4-x86_64-linux-gnu)
     ffi (1.17.4-x86_64-linux-musl)
-    hashdiff (1.3.0)
+    hashdiff (2.0.0)
     io-console (0.9.6)
     irb (1.19.0)
       pp (>= 0.6.0)
@@ -128,11 +128,11 @@ GEM
     simplecov (1.3.2)
     thor (1.5.0)
     tsort (0.2.0)
-    webmock (5.1.0)
+    webmock (5.1.1)
       addressable (>= 2.8.0)
       crack (>= 0.4.6)
       diff-lcs (>= 1.3, < 3)
-      hashdiff (>= 0.4.0, < 2.0.0)
+      hashdiff (>= 0.4.0, < 3)
     yard (0.9.47)
 
 PLATFORMS
