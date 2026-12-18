@@ -1,9 +1,9 @@
 GIT
   remote: https://github.com/DataDog/dd-trace-rb.git
-  revision: 44cf802eda56ba74bff3c797d133116fb3731069
+  revision: 0c147aaf792d8c3addb6b03882ead7af3f168497
   branch: master
   specs:
-    datadog (2.50.0.dev)
+    datadog (2.51.0.dev)
       cgi
       datadog-ruby_core_source (~> 3.5, >= 3.5.8)
       libdatadog (~> 52.0.0.0.0)
@@ -62,7 +62,7 @@ GEM
     cucumber-messages (22.0.0)
     cucumber-tag-expressions (6.1.2)
     datadog-ruby_core_source (3.5.8)
-    date (3.7.0)
+    date (3.7.1)
     debug (1.12.0)
       irb (~> 1.10)
       reline (>= 0.3.8)
@@ -102,7 +102,7 @@ GEM
       prettyprint
     prettyprint (0.2.1)
     prism (2.3.0)
-    psych (5.5.4)
+    psych (5.5.5)
       date
       stringio
     public_suffix (5.1.1)
