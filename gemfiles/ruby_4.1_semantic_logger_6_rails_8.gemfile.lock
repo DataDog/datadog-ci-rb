@@ -1,12 +1,12 @@
 GIT
   remote: https://github.com/DataDog/dd-trace-rb.git
-  revision: 0c147aaf792d8c3addb6b03882ead7af3f168497
+  revision: cd531d4941764389f7c0495dde8207c8834ddd82
   branch: master
   specs:
     datadog (2.51.0.dev)
       cgi
       datadog-ruby_core_source (~> 3.5, >= 3.5.8)
-      libdatadog (~> 52.0.0.0.0)
+      libdatadog (~> 54.0.0.0.0)
       libddwaf (~> 2.0.1.1.0)
       logger
       msgpack
@@ -116,8 +116,8 @@ GEM
     csv (3.3.7)
     datadog-ruby_core_source (3.5.8)
     date (3.7.1)
-    debug (1.12.0)
-      irb (~> 1.10)
+    debug (1.13.2)
+      irb (~> 1.17)
       reline (>= 0.3.8)
     diff-lcs (1.6.2)
     drb (2.3.0)
@@ -136,10 +136,10 @@ GEM
       rdoc (>= 4.0.0)
       reline (>= 0.4.2)
     json (3.3.1)
-    libdatadog (52.0.0.0.0)
-    libdatadog (52.0.0.0.0-aarch64-linux)
-    libdatadog (52.0.0.0.0-arm64-darwin)
-    libdatadog (52.0.0.0.0-x86_64-linux)
+    libdatadog (54.0.0.0.0)
+    libdatadog (54.0.0.0.0-aarch64-linux)
+    libdatadog (54.0.0.0.0-arm64-darwin)
+    libdatadog (54.0.0.0.0-x86_64-linux)
     libddwaf (2.0.1.1.0)
       ffi (~> 1.0)
     libddwaf (2.0.1.1.0-aarch64-linux)
@@ -164,8 +164,8 @@ GEM
     mini_mime (1.1.5)
     mini_portile2 (2.8.9)
     minitest (5.27.0)
-    msgpack (1.8.7)
-    net-imap (0.6.9)
+    msgpack (1.8.8)
+    net-imap (0.7.0)
       date
       net-protocol
     net-pop (0.1.2)
@@ -242,7 +242,7 @@ GEM
       tsort
     reline (0.8.0)
       io-console (~> 0.9)
-    rexml (3.4.8)
+    rexml (3.5.0)
     rspec (3.13.2)
       rspec-core (~> 3.13.0)
       rspec-expectations (~> 3.13.0)
@@ -342,7 +342,7 @@ CHECKSUMS
   datadog-ci (1.46.0)
   datadog-ruby_core_source (3.5.8) sha256=66734ef97bda26e5b0fba22b174e595733afa4b93b45049ab7dcf17dac839507
   date (3.7.1) sha256=43ee12d968755d823e88b146f226e4d82895988d213aeb3bba7b2583b5e9ded7
-  debug (1.12.0) sha256=5d59f4a5469958b112acf597219fad6ea9cf9283ed478723bd481369c8ee90ca
+  debug (1.13.2) sha256=6f55c806b0aec498cd021c177906c0f59ce974a3654715d27139a0572eea166b
   diff-lcs (1.6.2) sha256=9ae0d2cba7d4df3075fe8cd8602a8604993efc0dfa934cff568969efb1909962
   drb (2.3.0) sha256=f9565086a6f73af41499c3ccc051dc5211a8e085816eaae61802105cb42e6118
   erb (6.1.0) sha256=23b3069b7da84f36519eb4a18f40bb8e79b98efa9afacdaaf19e39eff350037b
@@ -354,10 +354,10 @@ CHECKSUMS
   io-console (0.9.6) sha256=1df4aee1622ab6666cd0a5ae5ad9ccc77bddd32d6c3a325fa452011ef1e4b9c1
   irb (1.19.0) sha256=55ee56acbdd6c9fe06a2e6909f46a24e5c41f45f16906bab04e8049cf46f1d27
   json (3.3.1) sha256=004ae4a1c1b110632839e176f9307b9fba95852ec92b27fbfe897e09db94ba04
-  libdatadog (52.0.0.0.0) sha256=c3ac28b6e18ce5a285eabb9ef63612a60da544500129ee20933f557da770818c
-  libdatadog (52.0.0.0.0-aarch64-linux) sha256=f94481b999bd15bf733646e8a7f0ca7f186a94cc6596e676937282c69497b76b
-  libdatadog (52.0.0.0.0-arm64-darwin) sha256=acd02c7dda5f26eeb9d97f9526401c26686ba218f7d06946ee17c394b71bde54
-  libdatadog (52.0.0.0.0-x86_64-linux) sha256=a00b58379931dd9c52477f3a51fd2540d7ae5171281a82aba70f127a6a325bc4
+  libdatadog (54.0.0.0.0) sha256=1a79aafc6a76e0e849034598d9ab4625c9381656e6c213b5a302eea72daa6a75
+  libdatadog (54.0.0.0.0-aarch64-linux) sha256=9742a587e1107f47acb93c1791df032f87f60870d2a7f6d501e4810b94edadc6
+  libdatadog (54.0.0.0.0-arm64-darwin) sha256=cf42234c40bd4f58c8c199f71258085403f69b65893f69d570955eb25edfca38
+  libdatadog (54.0.0.0.0-x86_64-linux) sha256=87f1b60f6fd3abab4db85e6a5c3be1346194b4a347d33caf61bf6c9153f50b9c
   libddwaf (2.0.1.1.0) sha256=8d2c103c94506cf659c1cdec2e65fc41bdb7d5ad3f9eb5fffb31dd00b5092a59
   libddwaf (2.0.1.1.0-aarch64-linux) sha256=b022ee27adad8e008cd31952fb53a9a1ceebc64ea6353615b540bb0148ce3128
   libddwaf (2.0.1.1.0-arm64-darwin) sha256=064b34e5dbcc466eeb56973d5e2e3b82afad46ab7f37e5c47bb8fa1a3910de93
@@ -370,8 +370,8 @@ CHECKSUMS
   mini_mime (1.1.5) sha256=8681b7e2e4215f2a159f9400b5816d85e9d8c6c6b491e96a12797e798f8bccef
   mini_portile2 (2.8.9) sha256=0cd7c7f824e010c072e33f68bc02d85a00aeb6fce05bb4819c03dfd3c140c289
   minitest (5.27.0) sha256=2d3b17f8a36fe7801c1adcffdbc38233b938eb0b4966e97a6739055a45fa77d5
-  msgpack (1.8.7) sha256=dfefec761b5f9047e6e8d95d2c7f8af4b3725d984a01942adc533aa819a2df33
-  net-imap (0.6.9) sha256=1972c1ea679fd01b6fe340163ddfb5706ea75f57e3c7f207b94d6c3cf00950bc
+  msgpack (1.8.8) sha256=c7eab4ba08d2b272bf1d8bf1c2f9342b90d8e7a230efd2bf66389052f123320e
+  net-imap (0.7.0) sha256=9ae3951a7a293678b7270496024354c8aae77e1040a2bc78f7245439fe35c5f7
   net-pop (0.1.2) sha256=848b4e982013c15b2f0382792268763b748cce91c9e91e36b0f27ed26420dff3
   net-protocol (0.4.0) sha256=f9f90c8c6f64794a45160bf422177a336db12809de3beeeaa26b88fcd2e8c853
   net-smtp (0.5.2) sha256=35103cc04d6b2d94632f9928ede07483c24b70b9c0db1f231fea43909b678f3c
@@ -398,7 +398,7 @@ CHECKSUMS
   rbs (4.3.0) sha256=b8d2b93b10b13599251ffc47545773b10856ca42be83b1339c743e28ed4c9ee0
   rdoc (8.1.0) sha256=befc37880a5cfd36dcb176c748b5fd5ee39dd3536a75e81824e4972ce230f60a
   reline (0.8.0) sha256=20788797551cb692dfb7a6b7e2b7e4de8560f31ba96c13582b359c5851f59837
-  rexml (3.4.8) sha256=bea035564803d2b68ec88d389c0adfc04f425ce1367b10e50b6eda70622ad5ee
+  rexml (3.5.0) sha256=d63d2e8236c2e84e5b57cd0f2dca948b37552672601d63b7a84492501264555c
   rspec (3.13.2) sha256=206284a08ad798e61f86d7ca3e376718d52c0bc944626b2349266f239f820587
   rspec-collection_matchers (1.2.1) sha256=ff7626d2bbf16ac237fbb46439694c78b7d9c6dc49c4b216df437968133b56a2
   rspec-core (3.13.7) sha256=c64ff16d9788119805cbc6a3f4b6d87cc22417c2d25976a3330de136896b5469
