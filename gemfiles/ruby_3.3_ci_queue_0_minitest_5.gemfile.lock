@@ -1,6 +1,6 @@
 GIT
   remote: https://github.com/DataDog/dd-trace-rb.git
-  revision: cd531d4941764389f7c0495dde8207c8834ddd82
+  revision: e3bb41f046c3c133720553aa63ee2d32bbe1c621
   branch: master
   specs:
     datadog (2.51.0.dev)
@@ -41,19 +41,19 @@ GEM
     crack (1.0.1)
       bigdecimal
       rexml
-    csv (3.3.8)
+    csv (3.4.0)
     datadog-ruby_core_source (3.5.8)
     debug (1.13.3)
       irb (~> 1.17)
       reline (>= 0.3.8)
     diff-lcs (1.6.2)
-    drb (2.3.0)
+    drb (2.3.2)
     erb (6.1.0)
     ffi (1.17.4-aarch64-linux-gnu)
     ffi (1.17.4-arm64-darwin)
     ffi (1.17.4-x86_64-darwin)
     ffi (1.17.4-x86_64-linux-gnu)
-    hashdiff (2.0.0)
+    hashdiff (2.0.1)
     io-console (0.9.6)
     irb (1.19.0)
       pp (>= 0.6.0)
@@ -93,18 +93,18 @@ GEM
     rake (13.4.2)
     rake-compiler (1.3.4)
       rake
-    rbs (4.3.0)
+    rbs (4.4.0)
       logger
       prism (>= 1.6.0)
       tsort
-    rdoc (8.1.0)
+    rdoc (8.2.0)
       erb
       prism (>= 1.6.0)
       rbs (>= 4.0.0)
       tsort
     reline (0.8.0)
       io-console (~> 0.9)
-    rexml (3.5.1)
+    rexml (3.5.3)
     rspec (3.13.2)
       rspec-core (~> 3.13.0)
       rspec-expectations (~> 3.13.0)
@@ -123,7 +123,7 @@ GEM
     rspec_junit_formatter (0.8.0)
       rspec-core (>= 3.13, < 4)
     ruby-progressbar (1.13.0)
-    simplecov (1.3.2)
+    simplecov (1.3.3)
     thor (1.5.0)
     tsort (0.2.0)
     webmock (6.0.0)
