@@ -1,6 +1,6 @@
 GIT
   remote: https://github.com/DataDog/dd-trace-rb.git
-  revision: cd531d4941764389f7c0495dde8207c8834ddd82
+  revision: e3bb41f046c3c133720553aa63ee2d32bbe1c621
   branch: master
   specs:
     datadog (2.51.0.dev)
@@ -113,14 +113,14 @@ GEM
       bigdecimal
       rexml
     crass (1.0.10)
-    csv (3.3.8)
+    csv (3.4.0)
     datadog-ruby_core_source (3.5.8)
     date (3.7.1)
     debug (1.13.3)
       irb (~> 1.17)
       reline (>= 0.3.8)
     diff-lcs (1.6.2)
-    drb (2.3.0)
+    drb (2.3.2)
     erb (6.1.0)
     erubi (1.13.1)
     ffi (1.17.4)
@@ -134,7 +134,7 @@ GEM
     ffi (1.17.4-x86_64-linux-musl)
     globalid (1.5.0)
       activesupport (>= 6.1)
-    hashdiff (2.0.0)
+    hashdiff (2.0.1)
     i18n (1.15.2)
       concurrent-ruby (~> 1.0)
     io-console (0.9.6)
@@ -184,25 +184,9 @@ GEM
       timeout
     net-smtp (0.5.2)
       net-protocol
-    nio4r (2.7.5)
-    nokogiri (1.19.7)
+    nio4r (2.8.1)
+    nokogiri (1.19.8)
       mini_portile2 (~> 2.8.2)
-      racc (~> 1.4)
-    nokogiri (1.19.7-aarch64-linux-gnu)
-      racc (~> 1.4)
-    nokogiri (1.19.7-aarch64-linux-musl)
-      racc (~> 1.4)
-    nokogiri (1.19.7-arm-linux-gnu)
-      racc (~> 1.4)
-    nokogiri (1.19.7-arm-linux-musl)
-      racc (~> 1.4)
-    nokogiri (1.19.7-arm64-darwin)
-      racc (~> 1.4)
-    nokogiri (1.19.7-x86_64-darwin)
-      racc (~> 1.4)
-    nokogiri (1.19.7-x86_64-linux-gnu)
-      racc (~> 1.4)
-    nokogiri (1.19.7-x86_64-linux-musl)
       racc (~> 1.4)
     os (1.1.4)
     ostruct (0.6.3)
@@ -254,18 +238,18 @@ GEM
     rake (13.4.2)
     rake-compiler (1.3.4)
       rake
-    rbs (4.3.0)
+    rbs (4.4.0)
       logger
       prism (>= 1.6.0)
       tsort
-    rdoc (8.1.0)
+    rdoc (8.2.0)
       erb
       prism (>= 1.6.0)
       rbs (>= 4.0.0)
       tsort
     reline (0.8.0)
       io-console (~> 0.9)
-    rexml (3.5.1)
+    rexml (3.5.3)
     rspec (3.13.2)
       rspec-core (~> 3.13.0)
       rspec-expectations (~> 3.13.0)
@@ -280,7 +264,7 @@ GEM
     rspec-mocks (3.13.9)
       diff-lcs (>= 1.2.0, < 2.0)
       rspec-support (~> 3.13.0)
-    rspec-rails (8.1.0)
+    rspec-rails (8.1.2)
       actionpack (>= 7.2)
       activesupport (>= 7.2)
       railties (>= 7.2)
@@ -297,7 +281,8 @@ GEM
       railties (>= 5.2, < 8.2)
       rspec-core (>= 2.14)
     securerandom (0.4.1)
-    simplecov (1.3.2)
+    simplecov (1.4.0)
+      prism (>= 1.5, < 3)
     thor (1.5.0)
     timeout (0.6.1)
     tsort (0.2.0)
@@ -376,14 +361,14 @@ CHECKSUMS
   connection_pool (2.5.5) sha256=e54ff92855753df1fd7c59fa04a398833355f27dd14c074f8c83a05f72a716ad
   crack (1.0.1) sha256=ff4a10390cd31d66440b7524eb1841874db86201d5b70032028553130b6d4c7e
   crass (1.0.10) sha256=2265b74cc2ed5ebce23a0253fc51041ed37049bd48ad9669d330fd1b036306f1
-  csv (3.3.8) sha256=1cac2923c8aace44c53f43953ab4ba38f347f4edccccec31c1e6036c09bf8a07
+  csv (3.4.0) sha256=b5f6653536dc787c8c8b9fe10ca6b8b9d2a8382ff93ee147662b3a085c7a21b2
   datadog (2.51.0.dev)
   datadog-ci (1.46.0)
   datadog-ruby_core_source (3.5.8) sha256=66734ef97bda26e5b0fba22b174e595733afa4b93b45049ab7dcf17dac839507
   date (3.7.1) sha256=43ee12d968755d823e88b146f226e4d82895988d213aeb3bba7b2583b5e9ded7
   debug (1.13.3) sha256=21dacdbe35bcfca030f47f3c6c1888f20524e5afbf4195911f295e6e4eb218dd
   diff-lcs (1.6.2) sha256=9ae0d2cba7d4df3075fe8cd8602a8604993efc0dfa934cff568969efb1909962
-  drb (2.3.0) sha256=f9565086a6f73af41499c3ccc051dc5211a8e085816eaae61802105cb42e6118
+  drb (2.3.2) sha256=14c535ddc25c0a3eebace5b61d30697bd55762d6accf53fa95bca18109e318ef
   erb (6.1.0) sha256=23b3069b7da84f36519eb4a18f40bb8e79b98efa9afacdaaf19e39eff350037b
   erubi (1.13.1) sha256=a082103b0885dbc5ecf1172fede897f9ebdb745a4b97a5e8dc63953db1ee4ad9
   ffi (1.17.4) sha256=bcd1642e06f0d16fc9e09ac6d49c3a7298b9789bcb58127302f934e437d60acf
@@ -396,7 +381,7 @@ CHECKSUMS
   ffi (1.17.4-x86_64-linux-gnu) sha256=9d3db14c2eae074b382fa9c083fe95aec6e0a1451da249eab096c34002bc752d
   ffi (1.17.4-x86_64-linux-musl) sha256=3fdf9888483de005f8ef8d1cf2d3b20d86626af206cbf780f6a6a12439a9c49e
   globalid (1.5.0) sha256=2b38ddb12f0765feba4a38b71032d8917ee341aaec0931f5d362eb5b192de4a3
-  hashdiff (2.0.0) sha256=2cb12ed1740f3c4a8047ded55aa01772532d6d5d09724f2797fbd50ad568596d
+  hashdiff (2.0.1) sha256=3c87c4ab7991b7481de66616081821f4785246c49bc3e40e7aed014e041cf55d
   i18n (1.15.2) sha256=00f9eb62412fe593b2a65a97daa75300d37abb8f7202ec748e94b6d46a9dd1b5
   io-console (0.9.6) sha256=1df4aee1622ab6666cd0a5ae5ad9ccc77bddd32d6c3a325fa452011ef1e4b9c1
   irb (1.19.0) sha256=55ee56acbdd6c9fe06a2e6909f46a24e5c41f45f16906bab04e8049cf46f1d27
@@ -422,16 +407,8 @@ CHECKSUMS
   net-pop (0.1.2) sha256=848b4e982013c15b2f0382792268763b748cce91c9e91e36b0f27ed26420dff3
   net-protocol (0.4.0) sha256=f9f90c8c6f64794a45160bf422177a336db12809de3beeeaa26b88fcd2e8c853
   net-smtp (0.5.2) sha256=35103cc04d6b2d94632f9928ede07483c24b70b9c0db1f231fea43909b678f3c
-  nio4r (2.7.5) sha256=6c90168e48fb5f8e768419c93abb94ba2b892a1d0602cb06eef16d8b7df1dca1
-  nokogiri (1.19.7) sha256=abe94507c54cb18f872777b16bdca4aad32b1abdc4c52fe843f1c80fbdf992b8
-  nokogiri (1.19.7-aarch64-linux-gnu) sha256=8f5e15d299602456406e1f03a9f3456cceb33a0722811e818d2ee2214eb4c84a
-  nokogiri (1.19.7-aarch64-linux-musl) sha256=efe0c3602e6e54521bc21c681930ce5568e2d11203de17400710b2b3ca2e4cb4
-  nokogiri (1.19.7-arm-linux-gnu) sha256=7fd1907125691aa89e838cc91161761c758b4e17bb32f0dd9b5515a82cc759af
-  nokogiri (1.19.7-arm-linux-musl) sha256=28d0ff0c87b6bb2e56580323a6fb049d5d4a02b94f0958fdd47e9ac146991c77
-  nokogiri (1.19.7-arm64-darwin) sha256=f27d7f25f4873fbc3aa35a2cc2fb680c98555fec1925348da439d0869d541142
-  nokogiri (1.19.7-x86_64-darwin) sha256=508e81e8c5f84aaa240dce981bf1c43faae60808726f0ce7024ee92effc5cafe
-  nokogiri (1.19.7-x86_64-linux-gnu) sha256=25865ccb462f714e712fdf8906fde07849cb6704a808e3d629d75baa5af5dd3b
-  nokogiri (1.19.7-x86_64-linux-musl) sha256=464d1f3dfb0d53cf54c0c6a7e23e8e91cf68ec3cafc2b27dc4a7682f2d9bf546
+  nio4r (2.8.1) sha256=7ca970108771a5e390395774201714678765f8f7d887dfdc460c517cad465709
+  nokogiri (1.19.8) sha256=b0ad8493e2cadfa57aa0491661e163290e1620666d696b3ef046e1cf8e9c3f00
   os (1.1.4) sha256=57816d6a334e7bd6aed048f4b0308226c5fb027433b67d90a9ab435f35108d3f
   ostruct (0.6.3) sha256=95a2ed4a4bd1d190784e666b47b2d3f078e4a9efda2fccf18f84ddc6538ed912
   pp (0.6.4) sha256=dfcb0fce700c41456265922884f9fe195d7fbb0674a3578e6c0f69588e82b570
@@ -449,21 +426,21 @@ CHECKSUMS
   railties (7.2.4) sha256=e4b754edc7b42c9f3d6cc3048832efe634d727aa59093a03bf8a78096917f121
   rake (13.4.2) sha256=cb825b2bd5f1f8e91ca37bddb4b9aaf345551b4731da62949be002fa89283701
   rake-compiler (1.3.4) sha256=ae49a24545ed32d14941f71afd9544d50cc19660a397ad8c34466ac42776680a
-  rbs (4.3.0) sha256=b8d2b93b10b13599251ffc47545773b10856ca42be83b1339c743e28ed4c9ee0
-  rdoc (8.1.0) sha256=befc37880a5cfd36dcb176c748b5fd5ee39dd3536a75e81824e4972ce230f60a
+  rbs (4.4.0) sha256=4e33e5fb6735a0a0bae8acc726c34f0cc404c47dd0895ec27c0b317f59b5463a
+  rdoc (8.2.0) sha256=c5dd59a5bec8d5eb2fda9e1de9fa9613576039ee42eaf73d209e2fb6cc67d70c
   reline (0.8.0) sha256=20788797551cb692dfb7a6b7e2b7e4de8560f31ba96c13582b359c5851f59837
-  rexml (3.5.1) sha256=4403168ff667e7506ed1f325a5ac4da95ba674fd340c578635337ef84571c4fc
+  rexml (3.5.3) sha256=ba00c7031849b0b8a9f5d950da713c806fef2aee7e74e8f44f1320d9b261d510
   rspec (3.13.2) sha256=206284a08ad798e61f86d7ca3e376718d52c0bc944626b2349266f239f820587
   rspec-collection_matchers (1.2.1) sha256=ff7626d2bbf16ac237fbb46439694c78b7d9c6dc49c4b216df437968133b56a2
   rspec-core (3.13.7) sha256=c64ff16d9788119805cbc6a3f4b6d87cc22417c2d25976a3330de136896b5469
   rspec-expectations (3.13.6) sha256=bf538ca6d367ff5b0d85a87fdb5c0c6038f2cd1308a0eeba07476caa02d22f35
   rspec-mocks (3.13.9) sha256=ea5c7ff3054a6098ca6039aacef80aec69d5a8a3ef80be8fc88337359b672a30
-  rspec-rails (8.1.0) sha256=5e6c6a4e7f7d644b56e412d410824f6480c1e5a9c61b8448998236b4a4dbf3be
+  rspec-rails (8.1.2) sha256=b521cbd3c36fd3a6773f83bcb2748517a1fda3cd5ededd8f256ebc66583d3934
   rspec-support (3.13.8) sha256=e4160030309b7e3e9d9863dfe720a35dfcc577162f5402cd68fc8c5258a0ffd6
   rspec_junit_formatter (0.8.0) sha256=2c505d4a79713d298bc8361532cc3eb3427d9279ffe3f8ceeeeeb72ffc279a20
   rswag-specs (2.17.0) sha256=a3b2bdf6df89f8741fe4a4ee47ceb1e77dc13e1c96bbe07352117d6e61afa9e3
   securerandom (0.4.1) sha256=cc5193d414a4341b6e225f0cb4446aceca8e50d5e1888743fac16987638ea0b1
-  simplecov (1.3.2) sha256=2a22ec1759f1b8db60881a2e038758956fc69ef93ed669be0bde0678de6d0e85
+  simplecov (1.4.0) sha256=117ba07643c5f3a26faa127ef622740c0f07c07c11c132d53fc9c26512376bf4
   thor (1.5.0) sha256=e3a9e55fe857e44859ce104a84675ab6e8cd59c650a49106a05f55f136425e73
   timeout (0.6.1) sha256=78f57368a7e7bbadec56971f78a3f5ecbcfb59b7fcbb0a3ed6ddc08a5094accb
   tsort (0.2.0) sha256=9650a793f6859a43b6641671278f79cfead60ac714148aabe4e3f0060480089f

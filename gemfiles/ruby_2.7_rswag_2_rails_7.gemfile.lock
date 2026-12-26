@@ -1,6 +1,6 @@
 GIT
   remote: https://github.com/DataDog/dd-trace-rb.git
-  revision: cd531d4941764389f7c0495dde8207c8834ddd82
+  revision: e3bb41f046c3c133720553aa63ee2d32bbe1c621
   branch: master
   specs:
     datadog (2.51.0.dev)
@@ -119,7 +119,7 @@ GEM
       bigdecimal
       rexml
     crass (1.0.10)
-    csv (3.3.8)
+    csv (3.4.0)
     datadog-ruby_core_source (3.5.8)
     date (3.7.1)
     debug (1.13.3)
@@ -182,7 +182,7 @@ GEM
       timeout
     net-smtp (0.5.2)
       net-protocol
-    nio4r (2.7.5)
+    nio4r (2.8.1)
     nokogiri (1.15.7-aarch64-linux)
       racc (~> 1.4)
     nokogiri (1.15.7-arm64-darwin)
@@ -250,7 +250,7 @@ GEM
       tsort
     reline (0.8.0)
       io-console (~> 0.9)
-    rexml (3.5.1)
+    rexml (3.5.3)
     rspec (3.13.2)
       rspec-core (~> 3.13.0)
       rspec-expectations (~> 3.13.0)
